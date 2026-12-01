@@ -1751,6 +1751,8 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
  const has=k=>Object.values(IMG).some(L=>L.some(p=>p[1].includes(k))),add=(id,l,ids)=>ids.split(',').filter(k=>!has(k)).forEach((k,i,A)=>IMG[id].push([l+(A.length>1?' '+(i+1):''),'t:'+k]));
  IMG.A03=IMG.A03||[];add('A03','세가·아틀러스 부스 안내','HXSZBvWbQAAeMBh,HXSZBvPaEAAAHdE,HXSZBvea4AA6SlP,HXSZBvVbUAALJTW');
  add('A03','P4R 프로듀서 토크 스테이지 (블루 스테이지)','HYB1wL9bYAAaAuT,HWph1o3agAASvSb')})();
+// 2026-12-01: 로스트 소드(위메이드커넥트) AGF 행사 안내 영상 — 상세 공지는 카페 로그인 필요
+(()=>{const b=B.find(x=>x.id==='A15');if(b){b.more=b.more||[];b.more.unshift(['로스트 소드 AGF 안내 영상','https://youtube.com/shorts/isNdlOKq5SE'],['로스트 소드 카페 공지 (로그인 필요)','https://cafe.naver.com/lostsword/222008'])}})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2184,7 +2186,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b65';
+const BUILD='b66';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
