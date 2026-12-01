@@ -781,6 +781,12 @@ main>section>.hint{margin-top:-4px}
   body.mt .chap .sum{display:none}
   body.mt #chaps{min-height:100vh}
 }
+
+/* ===== v61: 모바일 썸네일 높이 조정 (가로 이미지의 빈 여백 줄임) ===== */
+@media (max-width:640px){
+  body.mt .gal a:not(.noimg){height:76vw;background:#f6f7fa}
+  body.mt .gal .crop{width:min(100%,calc(76vw * var(--ar,1)))}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -2138,7 +2144,7 @@ function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+Stri
  if(allday.length)h+=`<p class="nall"><b>종일 운영</b> ${allday.map(e=>gob(e.id)+' '+esc(e.t)).join(' · ')}</p>`;
  $('#nowlist').innerHTML=h||(nowK==='F'?'<p class="note">찜한 부스의 일정이 없습니다. 지도나 부스 슬라이드에서 ☆를 눌러 찜해 두면 여기 모입니다.</p>':'<p class="note">이 시각 이후에는 확인된 일정이 없습니다.</p>');
  $('#nowchips').innerHTML='<button class="tg" data-now="-1">지금</button>'+[10,11,12,13,14,15,16,17].map(c=>`<button class="tg" data-now="${c*60}" aria-pressed="${c*60===nowT}">${c}시</button>`).join('')+'<span class="nsep"></span>'+[['A','전체'],['T','레드·블루'],['S','부스 무대'],['F','★ 찜한 부스']].map(c=>`<button class="tg" data-nk="${c[0]}" aria-pressed="${nowK===c[0]}">${c[1]}</button>`).join('')}
-function showStage(k){if(window.setTab)setTab('map',true);closeSheet();const need=k==='R'?(PORT?1.1:.9):(PORT?2.4:1.6);if(ppu()<need)setZoom(zoomFor(need));$('#map').scrollIntoView();const g=svg.querySelector('.stg-g.st'+k);if(!g)return;
+function showStage(k){if(window.setTab)setTab('map',true);closeSheet();const need=k==='R'?(PORT?1.7:1.2):(PORT?2.3:1.7);if(z<need)setZoom(need);$('#map').scrollIntoView();const g=svg.querySelector('.stg-g.st'+k);if(!g)return;
  requestAnimationFrame(()=>{const r=g.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left+r.width/2-(q.left+q.width/2);sc.scrollTop+=r.top+r.height/2-(q.top+q.height/2);g.classList.add('hot');setTimeout(()=>g.classList.remove('hot'),3200)})}
 $('#nowlist').addEventListener('click',e=>{if(e.target.closest('[data-goto],a,button'))return;const r=e.target.closest('[data-stg]');if(r)showStage(r.dataset.stg)});
 $('#nowr').addEventListener('input',e=>{nowT=+e.target.value;drawNow()});
@@ -2147,7 +2153,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b60';
+const BUILD='b61';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
