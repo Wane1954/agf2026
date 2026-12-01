@@ -733,6 +733,16 @@ main>section>.hint{margin-top:-4px}
 #sheet .simg:empty{display:none}
 #sheet .simg{margin:8px 0 10px}
 #sheet .simg h4{margin-top:0}
+
+/* ===== v54: 모바일 지도 도구줄 — 분류 버튼 한 줄, 조작 버튼 한 줄 (겹침 수정) ===== */
+@media (max-width:640px){
+  body.mt .zoom,body.mt #mapwrap.big .zoom{flex-wrap:wrap;overflow:visible;gap:6px}
+  body.mt #zoom #legend{order:-3;flex:0 0 100%;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:5px 5px;margin:0 -3px}
+  body.mt #zoom #legend::-webkit-scrollbar{display:none}
+  body.mt .zoom [data-myroute],body.mt .zoom [data-reset],body.mt .zoom [data-big]{order:0;flex:1 1 auto;justify-content:center;min-height:40px;padding:6px 10px;font-size:14px}
+  body.mt .zoom [data-z]{order:0;flex:0 0 40px;width:40px;min-height:40px}
+  body.mt #mcount,body.mt #mapwrap.big #mcount{order:-1;flex:0 0 auto}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -2092,7 +2102,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b53';
+const BUILD='b54';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
