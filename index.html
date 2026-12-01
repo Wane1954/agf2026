@@ -329,6 +329,23 @@ html.noscroll{overflow:hidden}
 .bt rect{stroke-width:1px} .bt:hover rect{stroke-width:2px} .bt:focus-visible rect{stroke-width:3px}
 .bt.sel rect,#mapsvg.hassel .bt.sel rect{stroke:#151b2c;stroke-width:4px}
 .bt .dm{stroke-width:.5}
+
+/* ===== v15: 슬라이드 ↔ 지도 ===== */
+.locrow{display:grid;grid-template-columns:minmax(260px,480px) 1fr;gap:18px;align-items:center;margin-top:14px;background:var(--soft);border-radius:12px;padding:12px}
+.locrow:empty{display:none}
+.locbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:0;cursor:pointer;overflow:hidden;display:block}
+.locbtn:hover{border-color:#b9c2d6;transform:translateY(-2px);box-shadow:0 6px 18px rgba(21,27,44,.10)}
+.locsvg{display:block;width:100%;height:auto;font-family:var(--f)}
+.ping{fill:rgba(224,45,107,.14);stroke:var(--accent);stroke-width:5}
+@media (prefers-reduced-motion:no-preference){.ping{animation:ping 1.8s ease-in-out infinite}@keyframes ping{50%{stroke-opacity:.25;fill:rgba(224,45,107,.04)}}}
+.loctx{min-width:0;line-height:1.5}
+.loctx>b{display:block;font-size:18px;margin-bottom:8px}
+.loctx>span{display:block;font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.loctx em{font-style:normal;font-size:15px}
+.loctx .gob{margin-bottom:4px}
+.loctx .tg{margin-top:10px}
+.toslide{margin:4px 0 2px;background:var(--navy);border-color:var(--navy);color:#fff}
+@media (max-width:640px){.locrow{grid-template-columns:1fr;gap:10px}}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1076,7 +1093,7 @@ function openBooth(id){const b=byId[id];if(!b)return;sel=id;applyMap();
  sheet.style.setProperty('--cc',MC[b.cat]);
  sheet.innerHTML=`<div class="shead"><span class="code" style="${cstyle(b.cat)}">${b.code}</span>${b.hall?`<span class="hallb" style="--hc:var(--h${b.hall})">${b.hall}홀</span>`:''}<span class="sp"></span>
   <button class="star" aria-pressed="${fav.has(id)}" aria-label="찜" data-fav="${id}">${fav.has(id)?'★':'☆'}</button><button class="xbtn" data-close aria-label="닫기">✕</button></div>
-  <h3>${esc(b.name)}</h3><div class="btags">${b.tags.map(t=>`<span>${t}</span>`).join('')}</div>${gains(id)}<p>${esc(b.desc)}</p>${detail(id)}${links(b)}`;
+  <h3>${esc(b.name)}</h3><div class="btags">${b.tags.map(t=>`<span>${t}</span>`).join('')}</div>${gains(id)}<p>${esc(b.desc)}</p>${CHAP.some(c=>c[0]===id)?`<button class="tg toslide" data-slide="${id}">공략 슬라이드로 보기</button>`:''}${detail(id)}${links(b)}`;
  sheet.hidden=false;const g=svg.querySelector(`[data-id="${id}"]`);
  if(g){const r=g.getBoundingClientRect(),w=$('#mapwrap').getBoundingClientRect();sheet.classList.toggle('left',r.left+r.width/2>w.left+w.width/2)}}
 const ppu=()=>z*sc.clientWidth/1374;
@@ -1094,6 +1111,22 @@ svg.addEventListener('click',e=>{const g=e.target.closest('.bt');if(g){centerOn(
  if(e.target.closest('[data-stage]')){$('#stage').scrollIntoView();return}closeSheet()});
 svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('bt')){e.preventDefault();openBooth(e.target.dataset.id)}});
 
+/* ---------- 슬라이드 속 위치 약도 ---------- */
+const LOCBASE=(()=>{let s='<rect x="37" y="300" width="1359" height="752" rx="6" fill="#fff" stroke="#c9d0df" stroke-width="2"/>';
+ HALLX.slice(1,5).forEach(x=>s+=`<line x1="${x}" y1="306" x2="${x}" y2="1046" stroke="#c9d0df" stroke-width="2" stroke-dasharray="8 8"/>`);
+ [180,428,698,967,1227].forEach((x,i)=>s+=`<text x="${x}" y="1036" font-size="28" font-weight="700" fill="#8a93a6" text-anchor="middle">${i+1}홀 입구</text>`);
+ s+='<rect x="1145" y="310" width="151" height="68" fill="#f3c9dc"/><polygon points="1112,398 1330,398 1365,432 1365,599 1077,599 1077,432" fill="#f3c9dc"/><text x="1221" y="508" font-size="26" font-weight="700" fill="#b0568a" text-anchor="middle">RED</text><rect x="1181" y="665" width="97" height="126" fill="#cfe6f5"/><text x="1229" y="738" font-size="24" font-weight="700" fill="#3d86b3" text-anchor="middle">BLUE</text>';
+ for(const k in POS){const p=POS[k];s+=`<rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" fill="#dde2ec"/>`}return s})();
+function locator(id){const p=POS[id];if(!p)return '';const b=byId[id],cx=p[0]+p[2]/2,cy=p[1]+p[3]/2,R=Math.max(p[2],p[3])/2+30,up=p[1]>=380;
+ const tag=up?`<g transform="translate(${cx},${p[1]-16})"><rect x="-52" y="-46" width="104" height="44" rx="9" fill="#151b2c"/><text y="-15" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">${b.code}</text><path d="M-10,-3 L10,-3 L0,12 Z" fill="#151b2c"/></g>`
+  :`<g transform="translate(${cx},${p[1]+p[3]+16})"><path d="M-10,3 L10,3 L0,-12 Z" fill="#151b2c"/><rect x="-52" y="2" width="104" height="44" rx="9" fill="#151b2c"/><text y="34" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">${b.code}</text></g>`;
+ return `<svg class="locsvg" viewBox="30 292 1374 766" role="img" aria-label="${b.code} 위치: ${b.hall}홀">${LOCBASE}<circle class="ping" cx="${cx}" cy="${cy}" r="${R}"/><rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" fill="${MC[b.cat]}" stroke="#151b2c" stroke-width="4"/>${tag}</svg>`}
+function whereText(id){const p=POS[id],b=byId[id],h=b.hall,cx=p[0]+p[2]/2,cy=p[1]+p[3]/2,f=(cx-HALLX[h-1])/(HALLX[h]-HALLX[h-1]);
+ return `${h}홀 입구로 들어가 ${f<.34?'왼쪽':f>.66?'오른쪽':'가운데'}, ${cy<470?'가장 안쪽':cy<690?'중간쯤':'입구 가까이'}`}
+function nearBooths(id){const p=POS[id],cx=p[0]+p[2]/2,cy=p[1]+p[3]/2;
+ return Object.keys(POS).filter(k=>k!==id&&byId[k]&&byId[k].cat!=='R').map(k=>{const q=POS[k];return [k,Math.hypot(q[0]+q[2]/2-cx,q[1]+q[3]/2-cy)]}).sort((a,b)=>a[1]-b[1]).slice(0,3).map(x=>x[0])}
+function locRow(id){if(!POS[id])return '';return `<button class="locbtn" data-goto="${id}" aria-label="큰 지도에서 ${id} 보기">${locator(id)}</button><div class="loctx"><b>${esc(whereText(id))}</b><span>가까운 부스</span><div>${nearBooths(id).map(k=>`${gob(k)} <em>${esc(short(byId[k]))}</em>`).join('<br>')}</div><button class="tg" data-goto="${id}">큰 지도에서 보기</button></div>`}
+
 /* ---------- 부스별 공략 (영상 순서) ---------- */
 const CHAP=[['A14','파레이돌리아','스탬프 3개가 금방 끝나고 보상이 큽니다. 서클백은 센터장 등록 화면만 있으면 됩니다.'],['A33','아스트라에 오라티오','폴딩 카트를 노리면 여기부터. 스탬프 6개가 필요해 시간이 걸립니다.'],['A16','아주르 프로밀리아','대형 트롤리 가방을 노리면 여기부터. 추가 미션 2개까지 끝내야 합니다.'],['A17','승리의 여신: 니케','무대 프로그램이 촘촘합니다. 보고 싶은 시간에 맞춰 가세요.'],['A02','실버 팰리스','방문만 해도 웰컴 키트. 토트백은 시연 참가 보상입니다.'],['A05','소녀전선: 블루코버넌트','미션 3개가 짧습니다. 지나는 길에 들르기 좋습니다.'],['A11','카오스 제로 나이트메어 · 미래시','체험보다 무대 위주. 미래시 가챠 1등은 스위치 2.'],['A12','브라운더스트2','굿즈와 무대 위주. 구매 금액별 특전이 있습니다.'],['A04','요스타 (스텔라 소라 · 명일방주 · 작혼)','요일마다 특전이 다릅니다. 스텔라 소라 40레벨 이상이면 인증 필수.'],['A06','페이트/그랜드 오더','공개된 정보가 적습니다. 12/5 13:00 레드 스테이지가 핵심.'],['A10','트릭컬 (에피드게임즈 비공식)','버터 백팩을 노리면 일찍. SNS 인증만 하면 됩니다.'],['A35','아우터플레인 · 지니뮤직','니케 CD 플레이어를 살 사람은 필수.'],['B02','굿즈샵 · 애니플러스 샵','블루 아카이브와 니케 굿즈가 같은 자리에 있습니다.'],['B03','굿즈샵 · 학산 (대원미디어 그룹)','블루 아카이브 세미나 굿즈 선행 판매. 입장만 해도 오리지널 티켓.'],['C25','굿즈샵 · GNFTOYZ & 솜꼬리','니케 작가 협업 장패드.'],['A03','세가 / 아틀러스','영상에는 없지만 특전이 확인된 부스.'],['A09','고양이와 스프','영상에는 없지만 100% 당첨 뽑기가 있는 부스.']];
 Object.keys(DETAIL).filter(k=>!CHAP.some(c=>c[0]===k)&&byId[k]).sort().forEach(k=>CHAP.push([k,short(byId[k]),'']));
@@ -1105,6 +1138,7 @@ $('#chaps').innerHTML=CHAP.map((c,i)=>{const id=c[0],b=byId[id],d=DETAIL[id]||{}
  return `<article class="chap" id="ch-${id}" style="--cc:${MC[b.cat]}"><header><span class="no">${String(i+1).padStart(2,'0')}</span><div><h3>${esc(c[1])}</h3><p>${gob(id)} <span class="hallb" style="--hc:var(--h${b.hall})">${b.hall}홀</span> ${b.tags.map(t=>`<span class="tp">${t}</span>`).join('')}</p></div>
   <button class="star" aria-pressed="${fav.has(id)}" aria-label="찜" data-fav="${id}">${fav.has(id)?'★':'☆'}</button></header>
   ${c[2]?`<p class="tip">${esc(c[2])}</p>`:''}
+  <div class="locrow" data-loc="${id}"></div>
   ${imgs(id)}
   <div class="cgrid">${d.map?`<div class="cc"><h4>부스 안 약도</h4>${mini(d)}</div>`:''}
   ${col('구성',d.zones&&d.zones.map(z=>`<span class="tp">${esc(z)}</span>`).join(''))}
@@ -1118,7 +1152,8 @@ $('#chaps').innerHTML=CHAP.map((c,i)=>{const id=c[0],b=byId[id],d=DETAIL[id]||{}
 
 let sl=0;const slides=[...document.querySelectorAll('.chap')];
 function showSlide(n,scroll){sl=(n+slides.length)%slides.length;slides.forEach((x,i)=>x.hidden=i!==sl);
- $('#slno').textContent=(sl+1)+' / '+slides.length;$('#slname').textContent=CHAP[sl][1];$('#sprog').style.width=((sl+1)/slides.length*100)+'%';
+ const lr=slides[sl].querySelector('.locrow');if(lr&&!lr.firstChild)lr.innerHTML=locRow(lr.dataset.loc);
+ $('#slno').textContent=(sl+1)+' / '+slides.length;$('#slname').textContent=CHAP[sl][1]+(byId[CHAP[sl][0]]?' · '+byId[CHAP[sl][0]].hall+'홀 '+CHAP[sl][0]:'');$('#sprog').style.width=((sl+1)/slides.length*100)+'%';
  document.querySelectorAll('#chapidx a').forEach((a,i)=>a.classList.toggle('on',i===sl));
  const cur=document.querySelector('#chapidx a.on');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});
  if(scroll)$('#slidebar').scrollIntoView({block:'start'})}
@@ -1181,6 +1216,7 @@ function draw(){const k=$('#q').value.trim().toLowerCase(),c=$('#fCat').value,f=
 $('#fFav').addEventListener('click',e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');draw()});
 
 document.addEventListener('click',e=>{
+ const ts=e.target.closest('[data-slide]');if(ts){const i=CHAP.findIndex(c=>c[0]===ts.dataset.slide);if($('#mapwrap').classList.contains('big'))$('[data-big]').click();closeSheet();if(i>=0)showSlide(i,true);return}
  const g=e.target.closest('[data-goto]');if(g){focusBooth(g.dataset.goto);return}
  if(e.target.closest('[data-close]')){closeSheet();return}
  const s=e.target.closest('[data-fav]');if(!s)return;const id=s.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);store.set('agf26fav',[...fav]);
