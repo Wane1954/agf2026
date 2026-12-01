@@ -1984,6 +1984,7 @@ let sl=0;const slides=[...document.querySelectorAll('.chap')];
 const aKey=e=>e.matches('details')?'d:'+((e.querySelector('h4')||{}).textContent||''):(e.className&&String(e.className).split(' ')[0])||e.tagName;
 const aList=s=>[...s.querySelectorAll(':scope > header, .gal, .locrow, details.acc')].filter(e=>e.offsetParent);
 function showSlide(n,scroll){let anc=null;if(!scroll&&slides[sl]&&!slides[sl].hidden&&document.body.dataset.tab!=='map'&&$('#slidebar').getBoundingClientRect().top<=(parseFloat(getComputedStyle($('#slidebar')).top)||0)+1){const top=$('#slidebar').getBoundingClientRect().bottom,L=aList(slides[sl]),e=L.find(e=>{const r=e.getBoundingClientRect();return r.top>=top-4&&r.top<innerHeight-120})||L.find(e=>e.getBoundingClientRect().bottom>top+8);if(window.__anc&&Math.abs(window.scrollY-window.__anc.sy)<2)anc=window.__anc;else if(e)anc={k:aKey(e),y:e.getBoundingClientRect().top}}
+ {const cb=$('#chaps');cb.style.minHeight=scroll?'':Math.max(0,Math.ceil(window.innerHeight-cb.getBoundingClientRect().top+2))+'px'}
  sl=(n+slides.length)%slides.length;slides.forEach((x,i)=>x.hidden=i!==sl);
  const lr=slides[sl].querySelector('.locrow');if(lr&&!lr.firstChild)lr.innerHTML=locRow(lr.dataset.loc);if(lr&&PORT)lr.classList.toggle('open',!!window.__locOpen);
  $('#slno').textContent=(sl+1)+' / '+slides.length;$('#slname').textContent=CHAP[sl][1]+(byId[CHAP[sl][0]]?' · '+byId[CHAP[sl][0]].hall+'홀 '+CHAP[sl][0]:'');$('#sprog').style.width=((sl+1)/slides.length*100)+'%';
@@ -2223,7 +2224,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b69';
+const BUILD='b70';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
