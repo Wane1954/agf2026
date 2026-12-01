@@ -296,6 +296,13 @@ header.top .wrap>*{animation:enter .5s ease-out both} header.top .ticket{animati
   .gob,.star,.xbtn{min-height:40px;min-width:40px;display:inline-flex;align-items:center;justify-content:center}
   .check{padding:10px 0}
 }
+
+/* 부스를 고르면 나머지를 살짝 흐리게 */
+#mapsvg.hassel .bt:not(.sel){opacity:.34}
+#mapsvg.hassel .bt.dim{opacity:.1}
+#mapsvg.hassel .fac,#mapsvg.hassel .stg-g,#mapsvg.hassel .hlabel{opacity:.45}
+#mapsvg .fac,#mapsvg .stg-g,#mapsvg .hlabel{transition:opacity .15s}
+#mapsvg.hassel .bt.sel rect{stroke:#151b2c;stroke-width:4}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -941,6 +948,28 @@ addD('D22',{zones:['이치방쿠지 17종','TCG 박스·서플라이·싱글카�
  const set=(t,c)=>STAGE.forEach(d=>[d[1],d[2]].forEach(l=>l.forEach(x=>{if(x[1].includes(t))x[2]=c})));
  set('선행 상영회 Vol.1','〈BLESS〉, 〈신경 쓰이는 사람이 남자가 아니었다〉');set('선행 상영회 Vol.2','〈마슐〉 삼마 대항 신각자 최종 시험 편');set('LIGHTSUM','상아, 초원, 나영, 히나, 주현, 유정');set('VO6 ON STAGE','큐랑, 니야, 만디 · 게스트 오토카도 루키')})();
 
+// 2026-12-01 추가 조사: 트릭컬 공식 X 글(이미지 전용)과 새로 찾은 공식 계정
+DETAIL.A10.zones=['대형 무인 굿즈 부스 (블루 스테이지 바로 옆)','A ZONE 자판기 (굿즈 16종)','B ZONE 자판기 (굿즈 16종)','매직미러 (SNS 인증)'];
+DETAIL.A10.note+=' 출전 코스어: 린땅(리뉴아), 샘솔(에르핀 왕도), 노솜(버터), 희야(죠안), 하루이누(스피키), 봉·용빵·하빈(에르핀). 보너스 경품 우로롱 쿠션은 약 1.5m라 직접 들고 가야 합니다. 자판기 굿즈 가격은 공식 이미지에 있습니다.';
+IMG.A10=[['출전 안내','t:HYHsaswbcAA6PnR'],['부스 위치·디자인','t:HYHsivqaMAA_PUt'],['A·B ZONE 굿즈 목록','t:HYHsryfaYAEUPxE'],['SNS 이벤트 참여 방법','t:HYHs4kGaoAEQe1F'],['보너스 이벤트','t:HYHtLX5bIAAoeFF'],['출전 코스어','t:HYH_X46a8AARocw'],['키 비주얼','t:HYHuP9baAAAGzqt']];
+addX('A10',['공식 X 참여 안내','Trickcal_Re/status/2126243531400585314']);
+addD('A30',{zones:['코스플레이어와 미니게임','WEPIX 캐릭터 9명'],gifts:[['부스에서 코스플레이어와 미니게임','상품'],['현장 방문 이벤트','랜덤 경품 (상세는 공지 이미지)']],note:'참여 코스어 공지 기준 운영 시간은 12:00–18:00입니다.'});
+addX('A30',['2차 이벤트','WHIF_official/status/2125153679003029833'],['WEPIX 캐릭터','WHIF_official/status/2125175705260752929']);addI('A30',['이벤트 안내','t:HX4PlqFasAAFIMT']);
+addD('B07',{note:'출전 기념 팔로우 & RT 이벤트로 50명에게 애니메이션 굿즈를 랜덤 증정합니다(온라인).'});addX('B07',['출전 기념 이벤트','animefreaks_kr/status/2126224510391091327']);addI('B07',['출전 기념 이벤트','t:HYHbI-SawAAH0st']);
+addD('C26',{gifts:[['52TOYS 상품 5만 원 이상 구매','캐릭터 굿즈 랜덤 증정']],buy:['화모선 한정판: 론 섀도우 나이트메어 팬텀 버전','화모선 한정판: 로사도 리틀 버드 블러디 릴리'],note:'1·2홀 입구에서 직진 후 왼쪽, 블로키 부스 바로 옆입니다.'});
+addX('C26',['52TOYS 현장 이벤트','asl__store/status/2127276192718024892'],['화모선 한정판','asl__store/status/2127330888426135858']);addI('C26',['52TOYS 1','t:HYWaTmjaIAAQNVJ'],['52TOYS 2','t:HYWaTmmbQAAO4S3'],['화모선 1','t:HYXL8A3aYAEsriJ'],['화모선 2','t:HYXL8A2a4AEXOMC']);
+addD('C27',{buy:['랜덤박스 (하루 50박스 한정)'],gifts:[['구매','구매 사은품']],note:'1·2홀 입구에서 직진 후 오른쪽입니다.'});
+addX('C27',['블로키 부스 가이드','asl__store/status/2127288624861548729']);addI('C27',['부스 가이드 1','t:HYWlgQHbgAAKMN1'],['부스 가이드 2','t:HYWlgQEaYAAmgZW'],['부스 가이드 3','t:HYWlkPba8AAs15w']);
+addD('D08',{gifts:[['부스 방문','물에 젖으면 변하는 포토카드 랜덤 1종 + 스티커팩 5종 세트']],note:'맥심 코리아 협업 부스입니다. 코스어: 애순이·은지(비비), 바비앙(은비), 새하(단비). 판매 굿즈 목록은 공지 이미지.'});
+addX('D08',['한정 굿즈 안내','babechat_kr/status/2127304602571956511'],['코스어 라인업','babechat_kr/status/2127417381911974269']);addI('D08',['코스어·굿즈 1','t:HYX9zFyboAAlcpg'],['코스어·굿즈 2','t:HYX9zF1bQAAndJi']);
+addD('D17',{times:['포토타임(무료) 매일 15:00–16:00','체키 촬영 매일 16:00–17:00'],zones:['아카데미에서 살아남기','아카데미 플레이어를 죽였다','프롤로그에서 30년이 흘렀다'],buy:['자사 작품 공식 굿즈 (MD 리스트는 공지 이미지)']});
+addX('D17',['부스 위치·코스프레 모델','mai_chan_cos/status/2122996136378343451']);addI('D17',['부스 안내 1','t:HXZiO3UakAAW9Tm'],['부스 안내 2','t:HXZiP7gawAAApXA'],['부스 안내 3','t:HXZiQ9ubUAAImtE']);
+addD('D19',{zones:['TCG 체험회 (무료, 사전 예약 필수)'],times:['12/4 11:45–12:30 블루 스테이지: 새 멤버 공개, 현장 퀴즈 경품'],gifts:[['부스 체험회 참여','신규 멤버가 포함된 포토카드']],buy:['AGF 한정 플레이매트 4종 (큐랑·니야·이와 에고·만디), 각 30,000원, 1인당 디자인별 1장'],note:'체험회는 예약자가 회차 시작 3분 뒤까지 오지 않을 때만 현장 대기자가 들어갑니다. VO6는 자기 무대의 비상업 촬영을 허용한다고 공지했지만, AGF 공식 안내는 모든 스테이지 촬영 금지이니 현장 안내를 따르세요.'});
+addX('D19',['한정 플레이매트','vo6tcg/status/2123722027437826455'],['체험회 안내','vo6tcg/status/2124810172262440961'],['블루 스테이지','vo6tcg/status/2126968565760934335']);addI('D19',['플레이매트','t:HXj5JdNWEAAejpd'],['체험회','t:HXzXcQOXwAAkueg'],['블루 스테이지','t:HYSB2oKbUAA6IJy']);
+addD('A08',{times:['매일 14:00 부스 스페셜 스테이지 (탤런트 하루 2명)'],note:'출연: 로보코, AZKi, 노엘, 라플라스, 카나데, 하지메. 카나데·하지메는 6일. 홀로나츠 굿즈는 B02 애니플러스 샵에서 판매합니다. 무대 시각과 출연진은 팬 정리 글 기준이라 공식 채널로 확인하세요.'});
+addD('D07',{times:['12/4 14:00 일러스트레이터 유콘 방문'],note:'유콘 본인 X 기준. 유콘의 그림을 활용한 프로그램이 부스에서 진행됩니다.'});
+addD('B01',{note:'〈포그랜드〉 POGO 작가 팬사인회가 있습니다(작가 X 기준, 시간 미확인).'});
+
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
 const q=encodeURIComponent, byId=Object.fromEntries(B.map(b=>[b.id,b]));
@@ -977,7 +1006,7 @@ const S={tag:-1,q:'',fav:false,set:null,label:'',det:false}; let sel=null, z=1;
 const match=b=>(S.tag<0||MT[S.tag][1].some(t=>b.tags.includes(t)))&&(!S.q||(b.code+' '+b.name+' '+b.desc).toLowerCase().includes(S.q))&&(!S.fav||fav.has(b.id))&&(!S.set||S.set.has(b.id))&&(!S.det||!!DETAIL[b.id]);
 function applyMap(){const on=S.tag>=0||S.q||S.fav||S.set||S.det;let n=0;
  svg.querySelectorAll('.bt').forEach(g=>{const b=byId[g.dataset.id],m=match(b);if(m)n++;g.classList.toggle('dim',!!on&&!m);g.classList.toggle('fav',fav.has(b.id));g.classList.toggle('sel',sel===b.id)});
- $('#mcount').textContent=on?n+'곳':'';
+ svg.classList.toggle('hassel',!!sel);$('#mcount').textContent=on?n+'곳':'';
  $('#mtags').innerHTML=MT.map((t,i)=>`<button class="tg" aria-pressed="${S.tag===i}" data-mt="${i}">${t[0]}</button>`).join('')+`<button class="tg" aria-pressed="${S.det}" data-mt="det">● 세부 조사한 부스</button><button class="tg" aria-pressed="${S.fav}" data-mt="fav">★ 찜</button>`+(S.set?`<button class="tg clr" data-mt="clr">${esc(S.label)} 표시 중 ✕</button>`:'')}
 $('#mtags').addEventListener('click',e=>{const t=e.target.closest('[data-mt]');if(!t)return;const v=t.dataset.mt;
  if(v==='fav')S.fav=!S.fav;else if(v==='det')S.det=!S.det;else if(v==='clr'){S.set=null}else S.tag=S.tag===+v?-1:+v;applyMap()});
