@@ -828,6 +828,18 @@ main>section>.hint{margin-top:-4px}
 #mapwrap.big #zoom [data-favf]{display:inline-flex;align-items:center;flex:0 0 auto;white-space:nowrap}
 #mapwrap.big #zoom [data-favf][aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 @media (max-width:640px){ body.mt #mapwrap.big #zoom [data-favf]{order:-2;min-height:40px;padding:6px 10px;font-size:13.5px} }
+
+/* ===== v80: 모바일 도구줄 한 줄 유지, 돌려 보는 크게 보기는 도구줄 한 줄 ===== */
+@media (max-width:640px){
+  body.mt .zoom [data-myroute],body.mt .zoom [data-reset],body.mt .zoom [data-big],body.mt #zoom [data-rot]{flex:1 1 0;min-width:0;padding:6px 3px;font-size:13px;white-space:nowrap}
+  body.mt .zoom [data-z]{flex:0 0 34px;width:34px}
+  body.mt #mapwrap.big.turn #zoom{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-items:center}
+  body.mt #mapwrap.big.turn #zoom::-webkit-scrollbar{display:none}
+  body.mt #mapwrap.big.turn #zoom #legend{order:0;flex:0 1 auto;min-width:140px;margin:0}
+  body.mt #mapwrap.big.turn #zoom>button{flex:0 0 auto;padding:6px 10px}
+  body.mt #mapwrap.big.turn #zoom [data-z]{flex:0 0 38px;width:38px;padding:0}
+  body.mt #mapwrap.big.turn.fold #zoom{overflow:visible}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -2274,7 +2286,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b79';
+const BUILD='b80';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
