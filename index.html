@@ -1279,7 +1279,7 @@ document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')
 let lbS=null;
 function lbShow(id,i,dir){window.lbReset&&lbReset();const L=IMG[id];i=(i+L.length)%L.length;lbS={id,i};let b=$('#lb');if(!b){b=document.createElement('div');b.id='lb';document.body.appendChild(b)}
  b.className='';b.innerHTML=`<div class="lbtop"><span>${i+1} / ${L.length} · ${esc(L[i][0])}</span><button data-lb="-1" aria-label="이전 이미지">◀</button><button data-lb="1" aria-label="다음 이미지">▶</button><a href="${iurl(L[i][1],'4096x4096')}" target="_blank" rel="noopener">원본</a><button data-lb="x" aria-label="닫기">닫기</button></div><div class="lbimg">${L[i][2]?`<div class="zt lbcrop" data-ar="${1/((L[i][2][1]-L[i][2][0])*L[i][2][2])}"><img referrerpolicy="no-referrer" src="${L[i][1]}" alt="${esc(L[i][0])}" style="margin-top:-${(L[i][2][0]*L[i][2][2]*100).toFixed(2)}%"></div>`:`<img class="zt" referrerpolicy="no-referrer" src="${iurl(L[i][1],'opng')}" data-fb="${iurl(L[i][1],'4096x4096')}" alt="${esc(L[i][0])}">`}</div>${L.length>1?`<div class="lbdots">${L.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:''}`;b.hidden=false;
- const cz=b.querySelector('.lbcrop');if(cz){const r=b.querySelector('.lbimg').getBoundingClientRect(),ar=+cz.dataset.ar;let w=Math.min(r.width,r.height*ar);if(ar<.66){w=Math.min(r.width,640);b.classList.add('lbtall')}cz.style.width=w+'px';cz.style.height=(w/ar)+'px'}
+ const cz=b.querySelector('.lbcrop');if(cz){const r=b.querySelector('.lbimg').getBoundingClientRect(),ar=+cz.dataset.ar;let w=Math.min(r.width,r.height*ar);if(ar<.66){w=Math.min(r.width,640);b.classList.add('lbtall')}const fit=()=>{cz.style.width=w+'px';cz.style.height=(w/ar)+'px'};fit();const ci=cz.querySelector('img'),cap=()=>{const m=ci.naturalWidth*1.35;if(m&&w>m){w=m;fit()}};if(ci.complete)cap();else ci.addEventListener('load',cap)}
  if(dir)b.querySelector('.lbimg .zt').style.animation=(dir>0?'lbR':'lbL')+' .22s ease-out';
  [i-1,i+1].forEach(k=>{const n=L[(k+L.length)%L.length];if(n){const im=new Image();im.referrerPolicy='no-referrer';im.src=iurl(n[1],'4096x4096')}})}
 (()=>{let g=null,S={s:1,x:0,y:0},last=0;window.lbReset=()=>{S={s:1,x:0,y:0};last=0};
@@ -1639,14 +1639,14 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
  HYIoTa7bAAERhI6:[2.999,[[0,.445,'구매 시 타포린백'],[.445,1,'금액별 특전']]],
  HX8gV4vbIAAq06k:[3.001,[[0,.385,'자판기 캔'],[.385,.667,'캔 디자인'],[.667,1,'구매 특전']]],
- HX8hzP6a0AAbeed:[3.001,[[0,.425,'자판기 캔'],[.425,.648,'캔 디자인'],[.648,1,'구매 특전']]],
- HYHuBrCasAAdCoU:[3.001,[[0,.405,'자판기 캔'],[.405,.615,'캔 디자인'],[.615,1,'구매 특전']]],
- 'HXjv_-5aYAAhxiu':[3.001,[[0,.368,'자판기 캔'],[.368,.657,'캔 디자인'],[.657,1,'구매 특전']]],
+ HX8hzP6a0AAbeed:[3.001,[[0,.436,'자판기 캔'],[.436,.648,'캔 디자인'],[.648,1,'구매 특전']]],
+ HYHuBrCasAAdCoU:[3.001,[[0,.431,'자판기 캔'],[.431,.615,'캔 디자인'],[.615,1,'구매 특전']]],
+ 'HXjv_-5aYAAhxiu':[3.001,[[0,.375,'자판기 캔'],[.375,.657,'캔 디자인'],[.657,1,'구매 특전']]],
  'HYBZKIbbkAA-aDG':[2.999,[[0,.303,'안내'],[.303,1,'참여 방법']]],
  HYBZMLkb0AAZsdO:[2.999,[[0,.297,'안내'],[.297,1,'참여 방법']]],
- HXeiYzTbYAAvoqj:[2.566,[[0,.61,'굿즈'],[.61,1,'특전']]],
- HXegWUzbQAAl1_K:[2.281,[[0,.725,'굿즈'],[.725,1,'특전']]],
- HXiLLyOasAAi8YB:[2.247,[[0,.73,'굿즈'],[.73,1,'특전']]],
+ HXeiYzTbYAAvoqj:[2.566,[[0,.623,'굿즈'],[.623,1,'특전']]],
+ HXegWUzbQAAl1_K:[2.281,[[0,.717,'굿즈'],[.717,1,'특전']]],
+ HXiLLyOasAAi8YB:[2.247,[[0,.715,'굿즈'],[.715,1,'특전']]],
  HXiUySsbgAAh6Uy:[2.733,[[0,.371,''],[.371,.764,''],[.764,1,'']]],
  HYH5585aoAAHzpU:[2,[[0,.5425,''],[.5425,1,'']]],
  HYH559AagAAdftg:[2,[[0,.705,''],[.705,1,'']]]};
@@ -2059,7 +2059,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b45';
+const BUILD='b46';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
