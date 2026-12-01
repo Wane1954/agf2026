@@ -539,6 +539,33 @@ details.acc[open]>summary{margin-bottom:8px}
   body.mt #sheet h3{font-size:17px;margin:6px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   body.mt #sheet .toslide{min-height:40px;padding:6px 12px}
 }
+
+/* ===== v23: 통합 시간표 ===== */
+.nowp{padding:14px 16px;margin-bottom:14px}
+.nowhead{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.nowhead b{font:700 30px/1 var(--fn,inherit);letter-spacing:.01em;min-width:92px}
+.nowhead input{flex:1;accent-color:#e02d6b;height:32px;min-width:0}
+#nowchips{margin-bottom:8px;align-items:center}
+#nowchips .nsep{flex:0 0 1px;align-self:stretch;background:var(--line);margin:4px 4px}
+.ngrp{border-top:1px solid var(--line);padding:4px 0}
+.ngrp>summary{list-style:none;cursor:pointer;font-weight:700;padding:10px 0;display:flex;align-items:center;gap:8px}
+.ngrp>summary::-webkit-details-marker{display:none}
+.ngrp>summary::before{content:'';width:9px;height:9px;border-radius:50%;background:#9aa3b5;flex:none}
+.ngrp.on>summary::before{background:#e02d6b} .ngrp.soon>summary::before{background:#e08a00}
+.ngrp>summary em{font-style:normal;font-size:13px;color:var(--muted);font-weight:600}
+.nrow{display:flex;gap:12px;align-items:flex-start;padding:9px 12px;margin:0 0 6px;border:1px solid var(--line);border-left:4px solid #9aa3b5;border-radius:10px;background:var(--card)}
+.nrow.kR{border-left-color:#d04a35} .nrow.kB{border-left-color:#1560cf} .nrow.kS{border-left-color:#0f8a8a}
+.nrow time{flex:0 0 52px;font:700 15px/1.25 var(--fn,inherit)} .nrow time small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+.nrow b{display:block;line-height:1.35;overflow-wrap:anywhere} .nrow span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+.nrow .gob{min-height:0!important;min-width:0!important;padding:1px 7px;font-size:12px;vertical-align:baseline}
+@media (min-width:900px){#nowlist{display:grid;grid-template-columns:repeat(3,1fr);gap:0 18px;align-items:start} .ngrp{border-top:0}}
+@media (max-width:640px){
+  .nowp{padding:12px}
+  .nowhead b{font-size:26px;min-width:80px}
+  #nowchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} #nowchips::-webkit-scrollbar{display:none}
+  body.mt #stage>.hint{display:none}
+  body.mt #nowp>.note{display:none}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -611,8 +638,11 @@ details.acc[open]>summary{margin-bottom:8px}
 
 <section id="stage" style="--sec:#1560cf">
   <h2 data-en="TIME TABLE">스테이지</h2>
-  <p class="hint">블록을 누르면 출연진이 나옵니다. 레드는 좌석 예매 필수, 블루는 자유 관람입니다.</p>
+  <p class="hint">시각을 고르면 그때 진행 중인 무대와 곧 시작할 무대가 나옵니다. 레드는 좌석 예매 필수, 블루는 자유 관람입니다.</p>
   <div class="daytabs" id="daytabs"></div>
+  <div class="nowp panel" id="nowp"><div class="nowhead"><b id="nowt">10:30</b><input type="range" id="nowr" min="570" max="1080" step="15" value="630" aria-label="보고 싶은 시각"></div>
+    <div class="tagbar" id="nowchips"></div><div id="nowlist"></div>
+    <p class="note">레드·블루 스테이지와 부스 자체 무대를 한데 모았습니다. 부스 무대는 시각이 확인된 것만 들어 있습니다.</p></div>
   <div class="tlscroll"><div class="tl" id="tl"></div></div>
   <div class="panel" id="tlinfo"></div>
   <h3 class="sub">부스 자체 무대</h3>
@@ -1330,6 +1360,22 @@ addX('D09',['SOOP 굿즈 판매 안내','soopagf/status/2121100193412292834'],['
 addX('D08',['맥심 협업 애니메이션','babechat_kr/status/2127310674741395851']);
 addD('D10',{times:['12/4 (금) 14:15 블루 스테이지 (지한·이비·수아·카나·초은)'],note:'무대 시각은 공식 인터뷰 공개 글과 팬 정리 기준입니다.'});
 
+// 2026-12-02: 스테이지 대조와 추가 확인
+DETAIL.A06.times=null;
+addD('A06',{days:[['12/4 (금)',['10:30–11:30 퀴즈 오브 페이트','11:30–12:30 RZ COS 코스프레 스테이지','12:30–13:30 퀴즈 오브 페이트','13:30–14:30 코스프레 페스티벌','14:30–15:30 퀴즈 오브 페이트','15:30–16:30 RZ COS 코스프레 스테이지','16:30–18:00 대미지 트라이얼']],['12/5 (토)',['10:30–11:30 퀴즈 오브 페이트','11:30–12:30 RZ COS 코스프레 스테이지','13:00–13:45 레드 스테이지 성우 토크쇼 현장 중계','14:15–16:00 현장 공식 방송 1부·2부','16:00–17:00 코스프레 페스티벌','17:00–18:00 대미지 트라이얼']],['12/6 (일)',['11:30–12:30 RZ COS 코스프레 스테이지','12:30–13:30 퀴즈 오브 페이트','13:30–14:30 코스프레 페스티벌','14:30–15:30 퀴즈 오브 페이트','15:30–16:30 RZ COS 코스프레 스테이지','16:30–18:00 대미지 트라이얼']]],note:'부스 무대 시간표는 팬 제작 지도 사이트의 정리를 옮긴 것이라 공식 카페 공지로 한 번 더 확인하세요. 12/6 오전 첫 회차는 확인하지 못했습니다.',src:[['부스 무대 시간 (팬 제작 AGF 지도)','https://agf-map.pages.dev/']]});
+DETAIL.A08.times=['12/4 (금) 14:00 홀로드리 스테이지: 로보코, AZKi','12/5 (토) 14:00 홀로드리 스테이지: 시로가네 노엘, 라플라스 다크니스','12/6 (일) 14:00 홀로드리 스테이지: 오토노세 카나데, 토도로키 하지메'];
+DETAIL.A08.note='무대는 매일 14:00에 탤런트 2명씩 나오고 홀로드리 공식 유튜브로도 생중계됩니다(공식 발표 이미지). 부스에서는 게임 시연과 한정 플라이어 배포가 있습니다. 홀로나츠 굿즈는 여기가 아니라 5홀 B02 애니플러스 샵에서 팝니다.';
+addD('A08',{zones:['게임 시연','한정 플라이어 배포','홀로드리 스테이지'],src:[['화면 너머 관측소 정리 (팬)','https://x.com/beyondscreen_kr/status/2126517242091409500'],['버토리 정리 (팬)','https://x.com/hgsyqgi12/status/2126484516399399356']]});
+addI('A08',['스테이지 일정 (공식 이미지)','t:HYLnzZMagAE0NMG'],['A08·B02 위치 (팬 정리)','t:HYLnzgrboAAkddL']);
+addD('B02',{buy:['홀로나츠 파라다이스: 캔뱃지 4종 각 6,000원, 미니 색지 4종 각 9,000원, 카드 홀더 4종 각 13,000원, 라이트박스 마그넷 4종 각 9,000원, 응원봉(캐릭터 시트 7종 포함) 35,000원'],gifts:[['홀로나츠(SUNRISEPOP × hololive) 굿즈 결제 20,000원마다','PVC 미니 부채 1개 랜덤 (8종)'],['홀로나츠 굿즈 결제 50,000원마다','종이 쇼핑백 1개 랜덤 (2종)']]});
+addI('B02',['홀로나츠 구매 특전','t:HYCv1ChaQAAZi6u']);
+addD('C01',{gifts:[['부시로드 크리에이티브 상품 구매 (결제 1회당 1개)','특제 쇼핑백 Bushiroad EXPO 2026'],['부시로드 크리에이티브 1회 결제 40,000원 이상','아크릴 코스터 랜덤 1개 (수령은 D02 부시로드 부스)']],buy:['부시로드 크리에이티브 국내 선행 판매: Roselia 아시아 투어, 뱅드림! 아워 노트(디오라마 아크릴 스탠드·클리어 파일·사복 ver. 아크릴 스탠드), MyGO!!!!! × Ave Mujica 합동 라이브 상품']});
+addX('C01',['부시로드 크리에이티브 선행 판매·특전','BushiCreativeKR/status/2127712877339656594']);addI('C01',['부시로드 선행 판매','t:HYcnlVDbMAAa4Ms'],['부시로드 구매 특전','t:HYcnlVOacAAeL16'],['아워 노트 상품','t:HYcnMszawAAe8wm']);
+addD('D02',{gifts:[['프레젠스월드(C01)에서 부시로드 크리에이티브 상품을 1회 40,000원 이상 결제','아크릴 코스터 랜덤 1개를 이 부스에서 수령']],note:'부시로드 크리에이티브 상품 판매는 C01 프레젠스월드 부스에서 합니다(공식 X).'});
+addX('D02',['선행 판매·특전 안내','BushiCreativeKR/status/2127712877339656594']);addI('D02',['구매 특전','t:HYcnlVOacAAeL16']);
+addD('B03',{note:'니벨아레나 코스어 런웨이 시각은 공식 안내 이미지(메인 무대 11:00·15:00)와 같은 글의 본문(13:00·16:00)이 서로 다릅니다. 여기서는 이미지를 따랐으니 현장에서 확인하세요.'});
+
+DETAIL.A25.times=['12/4·6 13:00–15:00 바운티 헌터 BP02','12/5 13:00–14:30 바운티 헌터 BP02','12/5 14:30–15:30 MAVAAM 작가 사인회'];
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
 const q=encodeURIComponent, byId=Object.fromEntries(B.map(b=>[b.id,b]));
@@ -1577,8 +1623,32 @@ document.querySelector('nav.jump').addEventListener('click',e=>{const b=e.target
  window.addEventListener('pointerup',()=>{if(el){el.classList.remove('dragging');const m=moved;el=null;if(m){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,true),80)}}});
  document.addEventListener('dragstart',e=>{if(e.target.closest('.chapidx,.gal,.tagbar,.daytabs'))e.preventDefault()})})();
 applyMap();drawTL();drawLoot();draw();
+
+/* ---------- 통합 시간표: 지금 진행 중 / 곧 시작 / 이후 ---------- */
+const EV=(()=>{const ev=[],mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RG=/(\d{1,2}:\d\d)(?:\s*[–~\-]\s*(\d{1,2}:\d\d))?/g;
+ STAGE.forEach((d,di)=>[[d[1],'레드 스테이지','R'],[d[2],'블루 스테이지','B']].forEach(([L,w,k])=>L.forEach(x=>{const m=x[0].split('–');ev.push({d:di,s:mx(m[0]),e:mx(m[1]),t:x[1],sub:x[2],w,k})})));
+ const add=(id,days,str)=>{const ms=[...str.matchAll(RG)];if(!ms.length)return;
+  const t=str.replace(RG,'').replace(/12\/\d(?:·\d)?(?:\s*\([금토일]\))?(?:만|은)?/g,'').replace(/매일|부터/g,'').replace(/\(\s*[,·]?\s*\)/g,'').replace(/^[\s,:·~]+|[\s,:·~]+$/g,'').replace(/\s{2,}/g,' ').replace(/\s+,/g,',');
+  ms.forEach(m=>{const st=mx(m[1]);if(st<540||st>1080)return;days.forEach(d=>ev.push({d,s:st,e:m[2]?mx(m[2]):st+30,t:t||byId[id].name,id,k:'S'}))})};
+ for(const id in DETAIL){const D=DETAIL[id];if(!byId[id])continue;
+  (D.days||[]).forEach(x=>{const dm=x[0].match(/12\/(\d)/);if(dm)x[1].forEach(v=>add(id,[dm[1]-4],v))});
+  (D.times||[]).forEach(v=>{const ds=[...v.matchAll(/12\/(\d)(?:·(\d))?/g)].flatMap(m=>[m[1],m[2]].filter(Boolean).map(n=>n-4)).filter(n=>n>=0&&n<3);add(id,ds.length?[...new Set(ds)]:[0,1,2],v)})}
+ return ev.sort((a,b)=>a.s-b.s||a.e-b.e)})();
+let nowT=630,nowK='A';
+function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('#nowt').textContent=hh(nowT);$('#nowr').value=nowT;
+ const L=EV.filter(e=>e.d===day&&(nowK==='A'||(nowK==='S'?e.k==='S':e.k!=='S')));
+ const on=L.filter(e=>e.s<=nowT&&nowT<e.e),soon=L.filter(e=>e.s>nowT&&e.s<=nowT+60),later=L.filter(e=>e.s>nowT+60);
+ const row=e=>`<div class="nrow k${e.k}"><time>${hh(e.s)}<small>~${hh(e.e)}</small></time><div><b>${esc(e.t)}</b><span>${e.id?gob(e.id)+' '+esc(short(byId[e.id])):esc(e.w)+(e.sub?' · '+esc(e.sub):'')}</span></div></div>`;
+ const grp=(t,a,open,c)=>a.length?`<details class="ngrp ${c}"${open?' open':''}><summary>${t} <em>${a.length}</em></summary>${a.map(row).join('')}</details>`:'';
+ $('#nowlist').innerHTML=(grp('지금 진행 중',on,1,'on')+grp('1시간 안에 시작',soon,1,'soon')+grp('이후 일정',later,!on.length&&!soon.length,'later'))||'<p class="note">이 시각 이후에는 확인된 일정이 없습니다.</p>';
+ $('#nowchips').innerHTML=[['지금',-1],['10:00',600],['12:00',720],['14:00',840],['16:00',960]].map(c=>`<button class="tg" data-now="${c[1]}" aria-pressed="${c[1]===nowT}">${c[0]}</button>`).join('')+'<span class="nsep"></span>'+[['A','전체'],['T','레드·블루'],['S','부스 무대']].map(c=>`<button class="tg" data-nk="${c[0]}" aria-pressed="${nowK===c[0]}">${c[1]}</button>`).join('')}
+$('#nowr').addEventListener('input',e=>{nowT=+e.target.value;drawNow()});
+$('#nowchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nk){nowK=b.dataset.nk}else if(+b.dataset.now<0){const d=new Date(),k=new Date(d.getTime()+(d.getTimezoneOffset()+540)*6e4);nowT=Math.min(1080,Math.max(570,Math.round((k.getHours()*60+k.getMinutes())/15)*15));if(k.getFullYear()===2026&&k.getMonth()===11&&k.getDate()>=4&&k.getDate()<=6&&day!==k.getDate()-4){day=k.getDate()-4;pick=null;drawTL()}}else nowT=+b.dataset.now;drawNow()});
+$('#daytabs').addEventListener('click',()=>drawNow());
+drawNow();
+
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b22';
+const BUILD='b23';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
@@ -1593,6 +1663,7 @@ if(PORT){const TAB={map:'map',guide:'guide',stage:'stage',loot:'loot'};
  document.querySelectorAll('main>section[data-tab=info]').forEach((sec,i)=>{sec.classList.add('fold');if(!i)sec.classList.add('open');const h=sec.querySelector('h2');h.setAttribute('role','button');h.tabIndex=0;
   const tg=()=>{const on=sec.classList.toggle('open');h.setAttribute('aria-expanded',on)};h.setAttribute('aria-expanded',!i);h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})});
  document.querySelectorAll('#stage h3.sub,#basics h3.sub').forEach(h=>{const d=document.createElement('details');d.className='more';const sm=document.createElement('summary');sm.textContent=h.textContent;h.replaceWith(d);d.appendChild(sm);let n;while((n=d.nextElementSibling)&&!n.matches('h3.sub,details,p.note'))d.appendChild(n)});
+ (()=>{const a=$('#stage .tlscroll'),b=$('#tlinfo');if(!a)return;const d=document.createElement('details');d.className='more';d.innerHTML='<summary>레드·블루 스테이지 표로 보기</summary>';a.before(d);d.appendChild(a);if(b)d.appendChild(b)})();
  let t0='map';try{t0=sessionStorage.getItem('agf26tab')||'map'}catch(e){} setTab(t0,true);if(t0==='map')fitMap();
  let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(document.body.dataset.tab==='map')fitMap()},150)})}
 
