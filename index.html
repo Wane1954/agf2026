@@ -566,6 +566,34 @@ details.acc[open]>summary{margin-bottom:8px}
   body.mt #stage>.hint{display:none}
   body.mt #nowp>.note{display:none}
 }
+/* ===== v26: 통합 시간표를 한 줄짜리 표로 ===== */
+#nowp{max-width:860px}
+#nowlist{display:block!important}
+.nhr{display:grid;grid-template-columns:44px 1fr;column-gap:10px;border-top:1px solid var(--line);padding:8px 0}
+.nhr>h4{grid-row:1/span 99;margin:6px 0 0;font:700 15px var(--f);color:var(--muted)}
+.nhr>.nrow{grid-column:2}
+.nrow{display:grid;grid-template-columns:108px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:6px 8px;margin:0;border:0;border-left:3px solid transparent;border-radius:6px;background:none}
+.nrow:hover{background:#f4f6fa}
+.nrow.kR{border-left-color:#d04a35;background:#fdf3f1} .nrow.kB{border-left-color:#1560cf;background:#f0f5fd} .nrow.kS{border-left-color:transparent}
+.nrow time{flex:none;font:700 14.5px/1.3 var(--fn,inherit);white-space:nowrap} .nrow time small{display:inline;font-weight:500;font-size:12.5px;color:var(--muted)}
+.nrow b{font-weight:600;font-size:15px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nrow span{display:block;margin:0;font-size:13px;color:var(--muted);white-space:nowrap;max-width:230px;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.nrow .stg{font-style:normal;font-weight:700;font-size:11px;border-radius:5px;padding:1px 6px;color:#fff} .stg.r{background:#d04a35} .stg.b{background:#1560cf}
+.ngrp{border-top:0;background:#fff7fa;border:1px solid #f6d3df;border-radius:10px;padding:0 10px;margin-bottom:8px}
+.ngrp>summary{padding:9px 0}
+.ngrp .nrow{padding-left:0;border-left:0;background:none}
+.nall{font-size:13.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:6px 0 0;line-height:1.9}
+.nall b{color:var(--ink);margin-right:6px}
+#nowchips .tg{padding:5px 12px}
+@media (max-width:640px){
+  .nhr{grid-template-columns:34px 1fr;column-gap:6px}
+  .nhr>h4{font-size:13.5px}
+  .nrow{grid-template-columns:92px minmax(0,1fr);gap:2px 8px;padding:7px 6px}
+  .nrow time{font-size:13.5px} .nrow time small{font-size:12px}
+  .nrow b{white-space:normal;font-size:14.5px}
+  .nrow span{grid-column:2;text-align:left;max-width:none}
+  #nowchips .tg{min-height:38px}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1645,7 +1673,7 @@ applyMap();drawTL();drawLoot();draw();
 const EV=(()=>{const ev=[],mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RG=/(\d{1,2}:\d\d)(?:\s*[–~\-]\s*(\d{1,2}:\d\d))?/g;
  STAGE.forEach((d,di)=>[[d[1],'레드 스테이지','R'],[d[2],'블루 스테이지','B']].forEach(([L,w,k])=>L.forEach(x=>{const m=x[0].split('–');ev.push({d:di,s:mx(m[0]),e:mx(m[1]),t:x[1],sub:x[2],w,k})})));
  const add=(id,days,str)=>{const ms=[...str.matchAll(RG)];if(!ms.length)return;
-  const t=str.replace(RG,'').replace(/12\/\d(?:·\d)?(?:\s*\([금토일]\))?(?:만|은)?/g,'').replace(/매일|부터/g,'').replace(/\(\s*[,·]?\s*\)/g,'').replace(/^[\s,:·~]+|[\s,:·~]+$/g,'').replace(/\s{2,}/g,' ').replace(/\s+,/g,',');
+  const t=str.replace(RG,'').replace(/12\/\d(?:·\d)?(?:\s*\([금토일]\))?(?:만|은)?/g,'').replace(/매일|부터/g,'').replace(/\(\s*[,·]?\s*\)/g,'').replace(/^[\s,:·~]+|[\s,:·~]+$/g,'').replace(/\s{2,}/g,' ').replace(/\s+,/g,',').replace(/\(\s+/g,'(').replace(/,\s*\(/g,' (');
   ms.forEach(m=>{const st=mx(m[1]);if(st<540||st>1080)return;days.forEach(d=>ev.push({d,s:st,e:m[2]?mx(m[2]):st+30,t:t||byId[id].name,id,k:'S'}))})};
  for(const id in DETAIL){const D=DETAIL[id];if(!byId[id])continue;
   (D.days||[]).forEach(x=>{const dm=x[0].match(/12\/(\d)/);if(dm)x[1].forEach(v=>add(id,[dm[1]-4],v))});
@@ -1653,19 +1681,24 @@ const EV=(()=>{const ev=[],mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RG=/(
  return ev.sort((a,b)=>a.s-b.s||a.e-b.e)})();
 let nowT=630,nowK='A';
 function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');$('#nowt').textContent=hh(nowT);$('#nowr').value=nowT;
- const L=EV.filter(e=>e.d===day&&(nowK==='A'||(nowK==='S'?e.k==='S':e.k!=='S')));
- const on=L.filter(e=>e.s<=nowT&&nowT<e.e),soon=L.filter(e=>e.s>nowT&&e.s<=nowT+60),later=L.filter(e=>e.s>nowT+60);
- const row=e=>`<div class="nrow k${e.k}"><time>${hh(e.s)}<small>~${hh(e.e)}</small></time><div><b>${esc(e.t)}</b><span>${e.id?gob(e.id)+' '+esc(short(byId[e.id])):esc(e.w)+(e.sub?' · '+esc(e.sub):'')}</span></div></div>`;
- const grp=(t,a,open,c)=>a.length?`<details class="ngrp ${c}"${open?' open':''}><summary>${t} <em>${a.length}</em></summary>${a.map(row).join('')}</details>`:'';
- $('#nowlist').innerHTML=(grp('지금 진행 중',on,1,'on')+grp('1시간 안에 시작',soon,1,'soon')+grp('이후 일정',later,!on.length&&!soon.length,'later'))||'<p class="note">이 시각 이후에는 확인된 일정이 없습니다.</p>';
- $('#nowchips').innerHTML=[['지금',-1],['10:00',600],['12:00',720],['14:00',840],['16:00',960]].map(c=>`<button class="tg" data-now="${c[1]}" aria-pressed="${c[1]===nowT}">${c[0]}</button>`).join('')+'<span class="nsep"></span>'+[['A','전체'],['T','레드·블루'],['S','부스 무대']].map(c=>`<button class="tg" data-nk="${c[0]}" aria-pressed="${nowK===c[0]}">${c[1]}</button>`).join('')}
+ const L=EV.filter(e=>e.d===day&&e.t!=='점심'&&(nowK==='A'||(nowK==='F'?(e.id&&fav.has(e.id)):nowK==='S'?e.k==='S':e.k!=='S')));
+ const allday=L.filter(e=>e.e-e.s>=180&&e.s<=nowT&&nowT<e.e),N=L.filter(e=>e.e-e.s<180);
+ const on=N.filter(e=>e.s<=nowT&&nowT<e.e),next=N.filter(e=>e.s>nowT);
+ const tag=e=>e.k==='R'?'<i class="stg r">RED</i>':e.k==='B'?'<i class="stg b">BLUE</i>':gob(e.id);
+ const row=e=>`<div class="nrow k${e.k}"><time>${hh(e.s)}<small>–${hh(e.e)}</small></time><b>${esc(e.t)}</b><span>${tag(e)} ${esc(e.id?short(byId[e.id]):e.sub||'')}</span></div>`;
+ let h='';
+ if(on.length)h+=`<details class="ngrp on"${on.length<=6?' open':''}><summary>지금 진행 중 <em>${on.length}</em></summary>${on.map(row).join('')}</details>`;
+ let hr=-1;next.forEach(e=>{const k=Math.floor(e.s/60);if(k!==hr){if(hr>=0)h+='</div>';hr=k;h+=`<div class="nhr"><h4>${k}시</h4>`}h+=row(e)});if(hr>=0)h+='</div>';
+ if(allday.length)h+=`<p class="nall"><b>종일 운영</b> ${allday.map(e=>gob(e.id)+' '+esc(e.t)).join(' · ')}</p>`;
+ $('#nowlist').innerHTML=h||(nowK==='F'?'<p class="note">찜한 부스의 일정이 없습니다. 지도나 부스 슬라이드에서 ☆를 눌러 찜해 두면 여기 모입니다.</p>':'<p class="note">이 시각 이후에는 확인된 일정이 없습니다.</p>');
+ $('#nowchips').innerHTML='<button class="tg" data-now="-1">지금</button>'+[10,11,12,13,14,15,16,17].map(c=>`<button class="tg" data-now="${c*60}" aria-pressed="${c*60===nowT}">${c}시</button>`).join('')+'<span class="nsep"></span>'+[['A','전체'],['T','레드·블루'],['S','부스 무대'],['F','★ 찜한 부스']].map(c=>`<button class="tg" data-nk="${c[0]}" aria-pressed="${nowK===c[0]}">${c[1]}</button>`).join('')}
 $('#nowr').addEventListener('input',e=>{nowT=+e.target.value;drawNow()});
 $('#nowchips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.nk){nowK=b.dataset.nk}else if(+b.dataset.now<0){const d=new Date(),k=new Date(d.getTime()+(d.getTimezoneOffset()+540)*6e4);nowT=Math.min(1080,Math.max(570,Math.round((k.getHours()*60+k.getMinutes())/15)*15));if(k.getFullYear()===2026&&k.getMonth()===11&&k.getDate()>=4&&k.getDate()<=6&&day!==k.getDate()-4){day=k.getDate()-4;pick=null;drawTL()}}else nowT=+b.dataset.now;drawNow()});
 $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b25';
+const BUILD='b26';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
