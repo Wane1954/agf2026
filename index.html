@@ -379,6 +379,14 @@ html.noscroll{overflow:hidden}
 }
 
 @media (max-width:640px){#mapwrap{scroll-margin-top:52px} .mapscroll{padding-bottom:0}}
+
+/* 가로 줄: 스크롤바 숨기고 붙잡아 끌기 */
+.chapidx,.gal,.tagbar,.daytabs{scrollbar-width:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.chapidx::-webkit-scrollbar,.gal::-webkit-scrollbar,.tagbar::-webkit-scrollbar,.daytabs::-webkit-scrollbar{display:none}
+.chapidx.dragging,.gal.dragging,.tagbar.dragging,.daytabs.dragging{cursor:grabbing}
+.chapidx.dragging a,.gal.dragging a{pointer-events:none}
+.chapidx{padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+.gal img{-webkit-user-drag:none}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1270,6 +1278,12 @@ document.addEventListener('click',e=>{
  if(id.startsWith('s:'))drawTL();else{draw();if(sel===id)openBooth(id);else applyMap()}});
 document.querySelector('nav.jump').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)document.getElementById(b.dataset.go).scrollIntoView()});
 
+// 가로 줄을 붙잡고 끌기 (마우스). 터치는 원래 밀어서 넘어간다.
+(()=>{let el=null,x0=0,l0=0,moved=false;
+ document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;const t=e.target.closest('.chapidx,.gal,.tagbar,.daytabs,nav.jump .wrap');if(!t||t.scrollWidth<=t.clientWidth)return;el=t;x0=e.clientX;l0=t.scrollLeft;moved=false});
+ window.addEventListener('pointermove',e=>{if(!el)return;const dx=e.clientX-x0;if(Math.abs(dx)>4){moved=true;el.classList.add('dragging')}if(moved){el.scrollLeft=l0-dx;e.preventDefault()}});
+ window.addEventListener('pointerup',()=>{if(el){el.classList.remove('dragging');const m=moved;el=null;if(m){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,true),80)}}});
+ document.addEventListener('dragstart',e=>{if(e.target.closest('.chapidx,.gal,.tagbar,.daytabs'))e.preventDefault()})})();
 applyMap();drawTL();drawLoot();draw();
 setZoom(1,0,0);hallBtn(0);
 </script>
