@@ -787,6 +787,10 @@ main>section>.hint{margin-top:-4px}
   body.mt .gal a:not(.noimg){height:76vw;background:#f6f7fa}
   body.mt .gal .crop{width:min(100%,calc(76vw * var(--ar,1)))}
 }
+
+/* ===== v71: 일정표의 부스 칩도 "위치 ›" 표시 (누르면 지도에서 위치) ===== */
+#nowlist .gob::after{content:" 위치 A";font-weight:600;opacity:.9}
+#nowlist .gob{white-space:nowrap}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -2224,7 +2228,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b70';
+const BUILD='b71';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
