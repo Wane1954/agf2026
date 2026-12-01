@@ -1744,6 +1744,13 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
   ['굿즈 4 · 태피스트리 포스터',C+'MjAyNjEwMjdfOTkg/MDAxNzkzMTAyNDI4NDE0.m4_gWEwsf9mLCn6iJYTSfXkboyQu2modFpBGZmb0deIg.Haca5Qz2mh2DU_MHySZogZnbACxagrIa0Bzd1QK_2ZEg.JPEG/4.jpg'+q],
   ['굿즈 5 · 한복 아크릴 블록',C+'MjAyNjEwMjdfMjgy/MDAxNzkzMTAyNDM2OTgz.KqDllW6G5LICaLgsO2HcsSga_Fgzx4bzjryH4EJqg_og.aj2miJgNYriQBTHB-t98Nu6SbpalTqpwzOevj0Z6MEEg.JPEG/5.jpg'+q],
   ['굿즈 6 · 구절판 디오라마',C+'MjAyNjEwMjdfODIg/MDAxNzkzMTAyNDQ5NTYz.aYRANdaQ-L8Tk5UuVCTaqZ7VwRm3tg3rU41FC4ZToYMg.eogO2g69dJz4tqpnOHvtu7SRVvDkrkoEIrXc4NDPjCAg.JPEG/6.jpg'+q])})();
+// 2026-12-01: 네오위즈 공식 보도자료 원본(1920px)으로 교체, 아틀러스 코리아(X) 부스 안내
+(()=>{const N='https://cdn.neowiz.com/neowiz-site/assets/media-content/';
+ IMG.A09=(IMG.A09||[]).filter(p=>!/newstoon/.test(p[1])).concat([['부스 조감도',N+'--1-2-AGF-2026---0hlah27y.jpg'],['키 비주얼 (고양이와 스프 · 브라운더스트2)',N+'---AGF-2026--99ufh8mv.jpg']]);
+ IMG.A12=(IMG.A12||[]).concat([['크리스마스 타운 부스 조감도',N+'--2-2-AGF-2026---60owstsa.jpg']]);
+ const has=k=>Object.values(IMG).some(L=>L.some(p=>p[1].includes(k))),add=(id,l,ids)=>ids.split(',').filter(k=>!has(k)).forEach((k,i,A)=>IMG[id].push([l+(A.length>1?' '+(i+1):''),'t:'+k]));
+ IMG.A03=IMG.A03||[];add('A03','세가·아틀러스 부스 안내','HXSZBvWbQAAeMBh,HXSZBvPaEAAAHdE,HXSZBvea4AA6SlP,HXSZBvVbUAALJTW');
+ add('A03','P4R 프로듀서 토크 스테이지 (블루 스테이지)','HYB1wL9bYAAaAuT,HWph1o3agAASvSb')})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2177,7 +2184,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b64';
+const BUILD='b65';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
