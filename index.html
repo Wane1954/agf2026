@@ -512,6 +512,7 @@ details.acc[open]>summary{margin-bottom:8px}
   body.mt .locrow.open .loctx>span,body.mt .locrow.open .loctx>div{flex-basis:100%}
   body.mt .locrow.open .locbtn{margin-bottom:10px;width:100%}
 }
+#lb:not(.zoomed){touch-action:none}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1059,7 +1060,7 @@ function lbShow(id,i,dir){const L=IMG[id];i=(i+L.length)%L.length;lbS={id,i};let
  b.className='';b.innerHTML=`<div class="lbtop"><span>${i+1} / ${L.length} · ${esc(L[i][0])}</span><button data-lb="-1" aria-label="이전 이미지">◀</button><button data-lb="1" aria-label="다음 이미지">▶</button><a href="${iurl(L[i][1],'large')}" target="_blank" rel="noopener">원본</a><button data-lb="x" aria-label="닫기">닫기</button></div><div class="lbimg"><img referrerpolicy="no-referrer" src="${iurl(L[i][1],'large')}" alt="${esc(L[i][0])}"></div>${L.length>1?`<div class="lbdots">${L.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:''}`;b.hidden=false;
  if(dir)b.querySelector('.lbimg img').style.animation=(dir>0?'lbR':'lbL')+' .22s ease-out';
  [i-1,i+1].forEach(k=>{const n=L[(k+L.length)%L.length];if(n){const im=new Image();im.referrerPolicy='no-referrer';im.src=iurl(n[1],'large')}})}
-(()=>{let t=null;document.addEventListener('touchstart',e=>{const b=e.target.closest('#lb .lbimg');if(!b||e.touches.length!==1||$('#lb').classList.contains('zoomed')){t=null;return}t={x:e.touches[0].clientX,y:e.touches[0].clientY,img:b.querySelector('img'),dx:0,dy:0}},{passive:true});
+(()=>{let t=null;document.addEventListener('touchstart',e=>{const b=e.target.closest('#lb');if(!b||b.hidden||e.target.closest('.lbtop')||e.touches.length!==1||b.classList.contains('zoomed')){t=null;return}t={x:e.touches[0].clientX,y:e.touches[0].clientY,img:b.querySelector('img'),dx:0,dy:0}},{passive:true});
  document.addEventListener('touchmove',e=>{if(!t)return;t.dx=e.touches[0].clientX-t.x;t.dy=e.touches[0].clientY-t.y;t.img.style.animation='none';t.img.style.transform=Math.abs(t.dx)>=Math.abs(t.dy)?`translateX(${t.dx}px)`:t.dy>0?`translateY(${t.dy}px)`:''},{passive:true});
  document.addEventListener('touchend',()=>{if(!t)return;const {dx,dy,img}=t;t=null;const n=IMG[lbS.id].length;
   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2&&n>1)lbShow(lbS.id,lbS.i+(dx<0?1:-1),dx<0?1:-1);else if(dy>110&&dy>Math.abs(dx)*1.5)$('#lb').hidden=true;else img.style.transform=''},{passive:true})})();
@@ -1531,6 +1532,9 @@ document.querySelector('nav.jump').addEventListener('click',e=>{const b=e.target
  window.addEventListener('pointerup',()=>{if(el){el.classList.remove('dragging');const m=moved;el=null;if(m){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,true),80)}}});
  document.addEventListener('dragstart',e=>{if(e.target.closest('.chapidx,.gal,.tagbar,.daytabs'))e.preventDefault()})})();
 applyMap();drawTL();drawLoot();draw();
+/* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
+const BUILD='b20';
+if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
 if(PORT){const TAB={map:'map',guide:'guide',stage:'stage',loot:'loot'};
