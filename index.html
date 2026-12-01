@@ -752,6 +752,13 @@ main>section>.hint{margin-top:-4px}
   body.mt .gal .crop{width:100%;height:auto;max-width:none;max-height:none}
   body.mt .gal .crop img{min-height:0;max-height:none;height:auto}
 }
+
+/* ===== v57: 모바일 썸네일 폭도 넓게 ===== */
+@media (max-width:640px){
+  body.mt .gal a,body.mt .gal a:has(.crop){flex:0 0 92%}
+  body.mt .gal a:only-child,body.mt .gal a:only-child:has(.crop){flex-basis:100%}
+  body.mt .gal a.noimg{flex-basis:auto}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1877,11 +1884,15 @@ $('#chaps').innerHTML=CHAP.map((c,i)=>{const id=c[0],b=byId[id],d=DETAIL[id]||{}
   <div class="lbtn">${b.url?`<a class="main" href="${esc(b.url)}" target="_blank" rel="noopener">공식</a>`:''}${DETAIL[id]?'':`<a href="https://x.com/search?q=${q('AGF '+short(b))}&f=live" target="_blank" rel="noopener">X에서 AGF 소식 검색</a><a href="https://search.naver.com/search.naver?query=${q('AGF2026 '+short(b))}" target="_blank" rel="noopener">네이버 검색</a>`}${(d.src||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">출처: ${esc(x[0])}</a>`).join('')}</div></article>`}).join('');
 
 let sl=0;const slides=[...document.querySelectorAll('.chap')];
-function showSlide(n,scroll){sl=(n+slides.length)%slides.length;slides.forEach((x,i)=>x.hidden=i!==sl);
+const aKey=e=>e.matches('details')?'d:'+((e.querySelector('h4')||{}).textContent||''):(e.className&&String(e.className).split(' ')[0])||e.tagName;
+const aList=s=>[...s.querySelectorAll(':scope > *, .gal, details.acc')].filter(e=>e.offsetParent);
+function showSlide(n,scroll){let anc=null;if(!scroll&&slides[sl]&&!slides[sl].hidden&&document.body.dataset.tab!=='map'){const top=$('#slidebar').getBoundingClientRect().bottom,e=aList(slides[sl]).find(e=>e.getBoundingClientRect().bottom>top+8);if(e)anc={k:aKey(e),y:e.getBoundingClientRect().top}}
+ sl=(n+slides.length)%slides.length;slides.forEach((x,i)=>x.hidden=i!==sl);
  const lr=slides[sl].querySelector('.locrow');if(lr&&!lr.firstChild)lr.innerHTML=locRow(lr.dataset.loc);if(lr&&PORT)lr.classList.toggle('open',!!window.__locOpen);
  $('#slno').textContent=(sl+1)+' / '+slides.length;$('#slname').textContent=CHAP[sl][1]+(byId[CHAP[sl][0]]?' · '+byId[CHAP[sl][0]].hall+'홀 '+CHAP[sl][0]:'');$('#sprog').style.width=((sl+1)/slides.length*100)+'%';
  document.querySelectorAll('#chapidx a').forEach((a,i)=>a.classList.toggle('on',i===sl));$('#slno').textContent+=sl>=NDET?' · 기본 정보':'';
  const cur=document.querySelector('#chapidx a.on');if(cur){const bx=cur.parentNode;if(PORT)bx.scrollLeft=cur.offsetLeft-bx.offsetLeft-(bx.clientWidth-cur.offsetWidth)/2;else if(cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'})}
+ if(anc){const e=aList(slides[sl]).find(e=>aKey(e)===anc.k);if(e){const dy=e.getBoundingClientRect().top-anc.y;if(Math.abs(dy)>1)window.scrollTo({top:window.scrollY+dy,behavior:'instant'})}}
  if(scroll)$('#slidebar').scrollIntoView({block:'start'})}
 $('#slidebar').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(b)showSlide(sl+ +b.dataset.sl)});
 $('#chaps').addEventListener('click',e=>{const b=e.target.closest('.loctx>b');if(b&&PORT)window.__locOpen=b.closest('.locrow').classList.toggle('open')});
@@ -2111,7 +2122,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b56';
+const BUILD='b57';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
