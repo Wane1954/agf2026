@@ -844,6 +844,15 @@ main>section>.hint{margin-top:-4px}
 /* ===== v81: 돌려 보는 크게 보기 — 지도가 세로로도 커지게, 손가락 이동은 직접 처리 ===== */
 #mapwrap.big.turn .mapscroll,body.mt #mapwrap.big.turn .mapscroll{display:block;touch-action:none;overflow:auto}
 #mapwrap.big.turn #mapsvg{display:block;margin:0 auto;height:auto;flex:none}
+
+/* ===== v83: 찜 별표를 "찜하기" 글자가 있는 버튼으로 ===== */
+.star{display:inline-flex;align-items:center;gap:5px;flex:none;min-width:0;min-height:36px;padding:5px 12px 5px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);color:#8b95a8;font-size:17px;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s,transform .12s}
+.star::after{content:"찜하기";font:700 13.5px var(--f);color:var(--ink)}
+.star:hover{border-color:#f2b400;transform:translateY(-1px)}
+.star:active{transform:scale(.97)}
+.star[aria-pressed=true]{background:#fff6d6;border-color:#f2b400;color:#f2b400}
+.star[aria-pressed=true]::after{content:"찜함";color:#8a6400}
+@media (max-width:640px){.star{min-height:40px;min-width:0;padding:6px 13px 6px 11px}}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -2307,7 +2316,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b82';
+const BUILD='b83';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
