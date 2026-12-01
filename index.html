@@ -789,7 +789,7 @@ main>section>.hint{margin-top:-4px}
 }
 
 /* ===== v71: 일정표의 부스 칩도 "위치 ›" 표시 (누르면 지도에서 위치) ===== */
-#nowlist .gob::after{content:" 위치 A";font-weight:600;opacity:.9}
+#nowlist .gob::after{content:" 위치 ›";font-weight:600;opacity:.9}
 #nowlist .gob{white-space:nowrap}
 </style>
 
@@ -1994,7 +1994,7 @@ function showSlide(n,scroll){let anc=null;if(!scroll&&slides[sl]&&!slides[sl].hi
  $('#slno').textContent=(sl+1)+' / '+slides.length;$('#slname').textContent=CHAP[sl][1]+(byId[CHAP[sl][0]]?' · '+byId[CHAP[sl][0]].hall+'홀 '+CHAP[sl][0]:'');$('#sprog').style.width=((sl+1)/slides.length*100)+'%';
  document.querySelectorAll('#chapidx a').forEach((a,i)=>a.classList.toggle('on',i===sl));$('#slno').textContent+=sl>=NDET?' · 기본 정보':'';
  const cur=document.querySelector('#chapidx a.on');if(cur){const bx=cur.parentNode;if(PORT)bx.scrollLeft=cur.offsetLeft-bx.offsetLeft-(bx.clientWidth-cur.offsetWidth)/2;else if(cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'})}
- if(anc){const e=aList(slides[sl]).find(e=>aKey(e)===anc.k);if(e){const dy=e.getBoundingClientRect().top-anc.y;if(Math.abs(dy)>1)window.scrollTo({top:window.scrollY+dy,behavior:'instant'})}}
+ if(anc){const e=aList(slides[sl]).find(e=>aKey(e)===anc.k);if(e){const sb=$('#slidebar'),lim=(parseFloat(getComputedStyle(sb).top)||0)+sb.offsetHeight,dy=Math.max(e.getBoundingClientRect().top-anc.y,$('#chaps').getBoundingClientRect().top-lim);if(Math.abs(dy)>1)window.scrollTo({top:window.scrollY+dy,behavior:'instant'})}}
  if(anc){anc.sy=window.scrollY;window.__anc=anc}else window.__anc=null;
  if(scroll)$('#slidebar').scrollIntoView({block:'start'})}
 $('#slidebar').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(b)showSlide(sl+ +b.dataset.sl)});
@@ -2228,7 +2228,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b71';
+const BUILD='b72';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
