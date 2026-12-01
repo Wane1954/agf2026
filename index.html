@@ -840,6 +840,10 @@ main>section>.hint{margin-top:-4px}
   body.mt #mapwrap.big.turn #zoom [data-z]{flex:0 0 38px;width:38px;padding:0}
   body.mt #mapwrap.big.turn.fold #zoom{overflow:visible}
 }
+
+/* ===== v81: 돌려 보는 크게 보기 — 지도가 세로로도 커지게, 손가락 이동은 직접 처리 ===== */
+#mapwrap.big.turn .mapscroll,body.mt #mapwrap.big.turn .mapscroll{display:block;touch-action:none;overflow:auto}
+#mapwrap.big.turn #mapsvg{display:block;margin:0 auto;height:auto;flex:none}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1943,12 +1947,19 @@ if('big' in b.dataset){const on=$('#mapwrap').classList.toggle('big');if(!on){$(
  const x0=HALLX[h-1],x1=HALLX[h];if(ROT){setZoom(Math.max(1,zoomFor(Math.min(sc.clientHeight/(x1-x0+16),2.3))),.5,((x0+x1)/2-30)/1374);return}
  setZoom(Math.max(1,zoomFor(Math.min(sc.clientWidth/(x1-x0+16),2.3))),((x0+x1)/2-30)/1374,0);sc.scrollTop=0});
 // 두 손가락으로 확대·축소
-(()=>{let p=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
- sc.addEventListener('touchstart',e=>{if(e.touches.length!==2)return;const r=sc.getBoundingClientRect(),mx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,my=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top,sr=svg.getBoundingClientRect();
-  p={d:dist(e.touches),z,fx:(mx+r.left-sr.left)/sr.width,fy:(my+r.top-sr.top)/sr.height,mx,my}},{passive:true});
- sc.addEventListener('touchmove',e=>{if(!p||e.touches.length!==2)return;e.preventDefault();setZoom(p.z*dist(e.touches)/p.d);const sw=svg.getBoundingClientRect().width,off=Math.max(0,(sc.clientWidth-sw)/2);
-  sc.scrollLeft=p.fx*sw+off-p.mx;sc.scrollTop=p.fy*svg.getBoundingClientRect().height-p.my;hallBtn(z>1.02?-1:0)},{passive:false});
- sc.addEventListener('touchend',e=>{if(e.touches.length<2)p=null},{passive:true})})();
+(()=>{let p=null,q=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ const turned=()=>$('#mapwrap').classList.contains('turn');
+ // 화면 좌표 → 지도 영역 안의 좌표 (크게 보기에서 90도 돌아가 있으면 축을 바꿔 준다)
+ const loc=(X,Y)=>{if(turned())return [Y-sc.offsetLeft,window.innerWidth-X-sc.offsetTop];const r=sc.getBoundingClientRect();return [X-r.left,Y-r.top]};
+ const off=()=>Math.max(0,(sc.clientWidth-svg.clientWidth)/2);
+ sc.addEventListener('touchstart',e=>{const T=e.touches;
+  if(T.length===2){q=null;const[mx,my]=loc((T[0].clientX+T[1].clientX)/2,(T[0].clientY+T[1].clientY)/2);
+   p={d:dist(T),z,fx:(sc.scrollLeft+mx-off())/Math.max(1,svg.clientWidth),fy:(sc.scrollTop+my)/Math.max(1,svg.clientHeight),mx,my}}
+  else if(T.length===1&&turned()){q={x:T[0].clientX,y:T[0].clientY,l:sc.scrollLeft,t:sc.scrollTop}}},{passive:true});
+ sc.addEventListener('touchmove',e=>{const T=e.touches;
+  if(p&&T.length===2){e.preventDefault();setZoom(p.z*dist(T)/p.d);sc.scrollLeft=p.fx*svg.clientWidth+off()-p.mx;sc.scrollTop=p.fy*svg.clientHeight-p.my;hallBtn(z>1.02?-1:0);return}
+  if(q&&T.length===1&&turned()){const dx=T[0].clientX-q.x,dy=T[0].clientY-q.y;if(e.cancelable)e.preventDefault();sc.scrollLeft=q.l-dy;sc.scrollTop=q.t+dx}},{passive:false});
+ sc.addEventListener('touchend',e=>{if(e.touches.length<2)p=null;if(!e.touches.length)q=null;else if(e.touches.length===1&&turned())q={x:e.touches[0].clientX,y:e.touches[0].clientY,l:sc.scrollLeft,t:sc.scrollTop}},{passive:true})})();
 // 마우스 드래그로 이동
 (()=>{let d=null,moved=false;sc.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;d={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};moved=false});
  window.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>5){moved=true;sc.classList.add('drag')}sc.scrollLeft=d.l-dx;sc.scrollTop=d.t-dy});
@@ -2286,7 +2297,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b80';
+const BUILD='b81';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
