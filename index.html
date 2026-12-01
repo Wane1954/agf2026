@@ -1630,10 +1630,10 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
  U4=B+'MjAyNjExMTlfMjU0/MDAxNzk1MDg5Njc4OTkz.1JpOJcai6dIJRVvY6sR7sC9dkvgwSiyQ4iNaO3VsuoMg.A7Y2u7UK_9LPl556R00YSKIuOeG8HkAljnt2Qw6c2Tog.JPEG/04_BLUE-STAGE.jpg'+q,
  c=(l,u,a,b,r)=>[l,u,[a,b,r]],R1=5800/750,R2=5500/750,R3=10,R4=2900/750;
  const keep=(IMG.A34||[]).filter(p=>!p[2]&&!/한눈에 보기/.test(p[0]));
- IMG.A34=[c('부스 위치',U1,.115,.245,R1),c('부스 디자인 시안',U1,.255,.455,R1),c('부스 이벤트 (프리 라이브 · 퍼즐 챌린지 · SNS 인증샷)',U1,.462,.805,R1),c('부스 이벤트 특전',U1,.805,.99,R1),
-  c('스테이지 디자인 시안',U2,.135,.262,R2),c('부스 스테이지 일정',U2,.272,.425,R2),c('스테이지 이벤트 참여 안내 (라이브 챌린지 · 퀴즈 · 협력 OR 대결)',U2,.435,.805,R2),c('스테이지 이벤트 특전',U2,.805,.985,R2),
-  c('블루 스테이지 위치·일시',U4,.03,.49,R4),c('블루 스테이지 출연 성우',U4,.49,.99,R4),
-  c('현장 구매 특전',U3,.095,.337,R3),c('판매 굿즈 · 특대 배지, 카드 케이스',U3,.345,.543,R3),c('판매 굿즈 · 트레이딩 캔뱃지',U3,.543,.671,R3),c('판매 굿즈 · 라이브 의상, 토트백',U3,.671,.87,R3),c('굿즈 구매 안내',U3,.872,.995,R3),...keep];IMG.A34.keep=true})();
+ IMG.A34=[c('부스 위치',U1,0,.245,R1),c('부스 디자인 시안',U1,.255,.455,R1),c('부스 이벤트 (프리 라이브 · 퍼즐 챌린지 · SNS 인증샷)',U1,.462,.805,R1),c('부스 이벤트 특전',U1,.805,.99,R1),
+  c('스테이지 디자인 시안',U2,0,.262,R2),c('부스 스테이지 일정',U2,.272,.425,R2),c('스테이지 이벤트 참여 안내 (라이브 챌린지 · 퀴즈 · 협력 OR 대결)',U2,.435,.805,R2),c('스테이지 이벤트 특전',U2,.805,.985,R2),
+  c('블루 스테이지 위치·일시',U4,0,.49,R4),c('블루 스테이지 출연 성우',U4,.49,.99,R4),
+  c('현장 구매 특전',U3,0,.337,R3),c('판매 굿즈 · 특대 배지, 카드 케이스',U3,.345,.543,R3),c('판매 굿즈 · 트레이딩 캔뱃지',U3,.543,.671,R3),c('판매 굿즈 · 라이브 의상, 토트백',U3,.671,.87,R3),c('굿즈 구매 안내',U3,.872,.995,R3),...keep];IMG.A34.keep=true})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -1651,14 +1651,14 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
  HYH5585aoAAHzpU:[2,[[0,.5425,''],[.5425,1,'']]],
  HYH559AagAAdftg:[2,[[0,.705,''],[.705,1,'']]]};
  for(const id in IMG){const out=[],kp=IMG[id].keep;IMG[id].forEach(p=>{const k=!p[2]&&p[1].startsWith('t:')?p[1].slice(2):'',t=T[k];if(!t){out.push(p);return}const u='https://pbs.twimg.com/media/'+k+'?format=jpg&name=4096x4096',n=t[1].length;
-  t[1].forEach((s,i)=>out.push([p[0]+(s[2]?' · '+s[2]:' ('+(i+1)+'/'+n+')'),u,[s[0],s[1],t[0]]]))});IMG[id]=out;if(kp)out.keep=true}})();
+  t[1].forEach((s,i)=>out.push([p[0]+(s[2]?' · '+s[2]:' ('+(i+1)+'/'+n+')'),u,[s[0],s[1],t[0]],p[0]]))});IMG[id]=out;if(kp)out.keep=true}})();
 // 이미지 정리: 같은 이미지는 한 번만, 브랜드별로 묶고 그 안에서 안내 → 이벤트·특전 → 무대·일정 → 굿즈 → 코스어 순서로
 (()=>{const BR=[['스텔라 소라'],['명일방주'],['작혼'],['카제나'],['미래시'],['스마일게이트'],['대원씨아이','포토존','특전 인증','사인지'],['학산','코믹팝','세미나','아트웍스','캘린더'],['니벨아레나','니벨','복권','김연우','코스어 라인업'],['AMNIBUS'],['이치방쿠지'],['굿스마일'],['메가하우스'],['부시로드','아워 노트'],['아우터플레인'],['지니뮤직'],['홀로나츠','홀로라이브'],['블루 아카이브'],['니케','도로롱'],['걸즈 밴드 크라이','걸밴크'],['헌터×헌터','나라홈데코'],['비스크 돌','박스판'],['트릭컬'],['ReGLOSS']];
  const brand=l=>BR.findIndex(a=>a.some(k=>l.includes(k)));
  const ty=l=>/키 ?비주얼/.test(l)?5:/코스어|출연진/.test(l)?4:/이벤트|특전|스탬프|미션|복권|추첨|경품|럭키드로우|가챠/.test(l)?1:/무대|타임|시간표|프로그램|스테이지|게스트|일정|DAY|세트리스트|상영관|시연/.test(l)?2:/위치|부스 공개|부스 안내|부스 가이드|가이드|조감|소개|참가 안내|출전 안내|행사 안내|총정리|타운|이벤트 맵/.test(l)?0:3;
  for(const id in IMG){const seen=new Set(),L=IMG[id].filter(p=>{const k=p[1]+(p[2]?'#'+p[2][0]:'');return !seen.has(k)&&seen.add(k)});const ord=[];L.forEach(p=>{const b=brand(p[0]);if(b>=0&&!ord.includes(b))ord.push(b)});
   if(IMG[id].keep){IMG[id]=L;continue}
-  IMG[id]=L.map((p,i)=>({p,i,b:brand(p[0])<0?-1:ord.indexOf(brand(p[0])),t:ty(p[0])})).sort((x,y)=>x.b-y.b||x.t-y.t||x.i-y.i).map(x=>x.p)}})();
+  IMG[id]=L.map((p,i)=>({p,i,b:brand(p[3]||p[0])<0?-1:ord.indexOf(brand(p[3]||p[0])),t:ty(p[3]||p[0])})).sort((x,y)=>x.b-y.b||x.t-y.t||x.i-y.i).map(x=>x.p)}})();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
 const q=encodeURIComponent, byId=Object.fromEntries(B.map(b=>[b.id,b]));
@@ -2059,7 +2059,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b46';
+const BUILD='b47';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
