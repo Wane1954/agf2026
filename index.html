@@ -791,6 +791,19 @@ main>section>.hint{margin-top:-4px}
 /* ===== v71: 일정표의 부스 칩도 "위치 ›" 표시 (누르면 지도에서 위치) ===== */
 #nowlist .gob::after{content:" 위치 ›";font-weight:600;opacity:.9}
 #nowlist .gob{white-space:nowrap}
+
+/* ===== v74: 크게 보기에서 도구줄 접기 ===== */
+#zoom [data-fold]{display:none}
+#mapwrap.big #zoom [data-fold]{display:inline-flex;align-items:center;flex:0 0 auto;white-space:nowrap}
+#mapwrap.big.fold #zoom{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:8px;left:auto;bottom:auto;z-index:7;background:transparent;border:0;padding:0;margin:0;width:auto;gap:6px;flex-wrap:nowrap;overflow:visible}
+#mapwrap.big.fold #zoom>*:not([data-fold]):not([data-big]){display:none!important}
+#mapwrap.big.fold #zoom button{box-shadow:0 2px 10px rgba(21,27,44,.28);flex:0 0 auto;width:auto}
+#mapwrap.big.fold #zoom [data-fold]{background:rgba(255,255,255,.96)}
+@media (max-width:640px){
+  body.mt #mapwrap.big #zoom [data-fold]{order:0;flex:0 0 auto;min-height:40px;padding:6px 10px;font-size:14px}
+  body.mt #mapwrap.big.fold #zoom{position:absolute;padding:0}
+  body.mt #mapwrap.big.fold #zoom [data-big]{flex:0 0 auto}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -843,7 +856,7 @@ main>section>.hint{margin-top:-4px}
     <div class="zoom" id="zoom">
       <div class="legend" id="legend"></div>
       <span class="sp"></span><span id="mcount"></span>
-      <button data-myroute aria-pressed="false">내 경로</button><button data-reset>초기화</button><button data-big aria-pressed="false">크게 보기</button><button data-z="-1" aria-label="축소">－</button><button data-z="1" aria-label="확대">＋</button>
+      <button data-myroute aria-pressed="false">내 경로</button><button data-reset>초기화</button><button data-big aria-pressed="false">크게 보기</button><button data-z="-1" aria-label="축소">－</button><button data-z="1" aria-label="확대">＋</button><button data-fold aria-pressed="false">▲ 접기</button>
     </div>
     <div class="mapscroll" id="mapscroll"><svg id="mapsvg" viewBox="30 292 1374 766" role="group" aria-label="AGF 2026 부스 배치도"></svg></div>
     <aside id="sheet" hidden aria-live="polite"></aside>
@@ -1881,7 +1894,8 @@ function fitMap(){if(!PORT)return;const big=$('#mapwrap').classList.contains('bi
 function hallBtn(h){document.querySelectorAll('#zoom [data-hall]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hall==h))}
 $('#zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#legend'))return;
  if('reset' in b.dataset){S.cat='';S.tag=-1;S.q='';S.fav=false;S.set=null;S.det=false;$('#mq').value='';if($('#mapwrap').classList.contains('big')){$('#mapwrap').classList.remove('big');document.documentElement.classList.remove('noscroll');const g=$('[data-big]');g.setAttribute('aria-pressed','false');g.textContent='크게 보기'}closeSheet();fitMap();setZoom(1,0,0);sc.scrollTop=0;sc.scrollLeft=0;hallBtn(0);return}
- if('big' in b.dataset){const on=$('#mapwrap').classList.toggle('big');try{const de=document.documentElement,fs=document.fullscreenElement||document.webkitFullscreenElement;if(on&&!fs){const rq=de.requestFullscreen||de.webkitRequestFullscreen;if(rq){const pr=rq.call(de);if(pr&&pr.catch)pr.catch(()=>{})}}else if(!on&&fs){const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex){const pr=ex.call(document);if(pr&&pr.catch)pr.catch(()=>{})}}}catch(err){}b.setAttribute('aria-pressed',on);b.textContent=on?'닫기':'크게 보기';document.documentElement.classList.toggle('noscroll',on);if(PORT){fitMap();setZoom(1,0,0);hallBtn(0);if(sel)centerOn(sel)}else if(on)setZoom(Math.max(z,zoomFor(1.6)));else{setZoom(1,0,0);hallBtn(0)}return}
+ if('fold' in b.dataset){const f=$('#mapwrap').classList.toggle('fold');b.setAttribute('aria-pressed',f);b.textContent=f?'▼ 도구':'▲ 접기';fitMap();return}
+if('big' in b.dataset){const on=$('#mapwrap').classList.toggle('big');if(!on){$('#mapwrap').classList.remove('fold');const fb=$('[data-fold]');fb.textContent='▲ 접기';fb.setAttribute('aria-pressed','false')}try{const de=document.documentElement,fs=document.fullscreenElement||document.webkitFullscreenElement;if(on&&!fs){const rq=de.requestFullscreen||de.webkitRequestFullscreen;if(rq){const pr=rq.call(de);if(pr&&pr.catch)pr.catch(()=>{})}}else if(!on&&fs){const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex){const pr=ex.call(document);if(pr&&pr.catch)pr.catch(()=>{})}}}catch(err){}b.setAttribute('aria-pressed',on);b.textContent=on?'닫기':'크게 보기';document.documentElement.classList.toggle('noscroll',on);if(PORT){fitMap();setZoom(1,0,0);hallBtn(0);if(sel)centerOn(sel)}else if(on)setZoom(Math.max(z,zoomFor(1.6)));else{setZoom(1,0,0);hallBtn(0)}return}
  if(b.dataset.z){setZoom(z*(b.dataset.z>0?1.45:1/1.45));hallBtn(-1);return}
  const h=+b.dataset.hall;hallBtn(h);if(!h){setZoom(1);return}
  const x0=HALLX[h-1],x1=HALLX[h];if(PORT){setZoom(Math.max(1,zoomFor(Math.min(sc.clientHeight/(x1-x0+16),2.3))),.5,((x0+x1)/2-30)/1374);return}
@@ -2229,7 +2243,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b73';
+const BUILD='b74';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
