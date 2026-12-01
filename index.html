@@ -804,6 +804,16 @@ main>section>.hint{margin-top:-4px}
   body.mt #mapwrap.big.fold #zoom{position:absolute;padding:0}
   body.mt #mapwrap.big.fold #zoom [data-big]{flex:0 0 auto}
 }
+
+/* ===== v76: 모바일 지도 회전 버튼 ===== */
+#zoom [data-rot]{display:none}
+@media (max-width:640px){
+  body.mt #zoom [data-rot]{display:inline-flex;order:0;flex:1 1 auto;justify-content:center;min-height:40px;padding:6px 8px;font-size:13.5px}
+  html.maprot body.mt #zoom [data-rot]{background:var(--navy);color:#fff;border-color:var(--navy)}
+  body.mt .zoom [data-myroute],body.mt .zoom [data-reset],body.mt .zoom [data-big]{padding:6px 8px;font-size:13.5px}
+  body.mt .zoom [data-z]{flex:0 0 36px;width:36px}
+  body.mt #mapwrap.big.fold #zoom [data-rot]{display:none}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -856,7 +866,7 @@ main>section>.hint{margin-top:-4px}
     <div class="zoom" id="zoom">
       <div class="legend" id="legend"></div>
       <span class="sp"></span><span id="mcount"></span>
-      <button data-myroute aria-pressed="false">내 경로</button><button data-reset>초기화</button><button data-big aria-pressed="false">크게 보기</button><button data-z="-1" aria-label="축소">－</button><button data-z="1" aria-label="확대">＋</button><button data-fold aria-pressed="false">▲ 접기</button>
+      <button data-myroute aria-pressed="false">내 경로</button><button data-reset>초기화</button><button data-rot aria-label="지도 회전">회전</button><button data-big aria-pressed="false">크게 보기</button><button data-z="-1" aria-label="축소">－</button><button data-z="1" aria-label="확대">＋</button><button data-fold aria-pressed="false">▲ 접기</button>
     </div>
     <div class="mapscroll" id="mapscroll"><svg id="mapsvg" viewBox="30 292 1374 766" role="group" aria-label="AGF 2026 부스 배치도"></svg></div>
     <aside id="sheet" hidden aria-live="polite"></aside>
@@ -1845,10 +1855,10 @@ const gob=(code)=>byId[code]&&POS[code]?`<button class="gob" style="${cstyle(cod
 const svg=$('#mapsvg'), sc=$('#mapscroll'), sheet=$('#sheet');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 // 휴대폰(세로)에서는 지도를 세로로 돌려 한 화면에 들어오게 한다. 글씨는 바로 선 채로 둔다.
-const PORT=matchMedia('(max-width:640px)').matches, MW=PORT?766:1374;
-const RT=(x,y,w,h)=>PORT?[1058-y-h,x-30,h,w]:[x,y,w,h];
-const PT=(x,y)=>PORT?[1058-y,x-30]:[x,y];
-if(PORT)svg.setAttribute('viewBox','0 0 766 1374');
+const PORT=matchMedia('(max-width:640px)').matches, ROT=PORT&&(()=>{try{return localStorage.getItem('agf26rot')==='1'}catch(e){return false}})(), MW=ROT?766:1374;
+const RT=(x,y,w,h)=>ROT?[1058-y-h,x-30,h,w]:[x,y,w,h];
+const PT=(x,y)=>ROT?[1058-y,x-30]:[x,y];
+if(ROT)svg.setAttribute('viewBox','0 0 766 1374');document.documentElement.classList.toggle('maprot',ROT);
 (()=>{const HC=['#1560cf','#0a8f7b','#e0590b','#b7791f','#d81b6a'];
  const rc=(x,y,w,h,ex)=>{const[a,b,c,d]=RT(x,y,w,h);return `<rect x="${a}" y="${b}" width="${c}" height="${d}" ${ex}/>`};
  const tx=(x,y,dy,fs,t)=>{const[a,b]=PT(x,y);return `<text x="${a}" y="${b+dy}" font-size="${fs}">${t}</text>`};
@@ -1889,16 +1899,18 @@ function setZoom(nz,cx,cy){const max=Math.max(1,5*MW/(sc.clientWidth*BASE||1));n
  z=nz;svg.style.width=(z*BASE*100)+'%';sc.scrollLeft=fx*sc.scrollWidth-sc.clientWidth/2;sc.scrollTop=fy*sc.scrollHeight-sc.clientHeight/2}
 const zoomFor=ppu=>ppu*MW/(sc.clientWidth*BASE); sc.addEventListener('wheel',e=>{if(e.ctrlKey)return;e.preventDefault();const r=sc.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top,fx=(sc.scrollLeft+px)/sc.scrollWidth,fy=(sc.scrollTop+py)/Math.max(1,sc.scrollHeight);setZoom(z*(e.deltaY<0?1.18:1/1.18));sc.scrollLeft=fx*sc.scrollWidth-px;sc.scrollTop=fy*sc.scrollHeight-py},{passive:false});
 function fitMap(){if(!PORT)return;const big=$('#mapwrap').classList.contains('big');
+ if(!ROT){sc.style.height='';sc.style.maxHeight=big?'':Math.max(300,window.innerHeight-(sc.getBoundingClientRect().top+window.scrollY)-122)+'px';BASE=1;setZoom(z);return}
  if(big)sc.style.height='';else{const top=sc.getBoundingClientRect().top+window.scrollY;sc.style.height=Math.max(300,window.innerHeight-top-122)+'px'}
  const H=sc.clientHeight,Wd=sc.clientWidth;if(!H||!Wd)return;const f=(H-4)*766/1374/Wd;BASE=f>=.78?Math.min(1,f):1;setZoom(z)}
 function hallBtn(h){document.querySelectorAll('#zoom [data-hall]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hall==h))}
 $('#zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#legend'))return;
  if('reset' in b.dataset){S.cat='';S.tag=-1;S.q='';S.fav=false;S.set=null;S.det=false;$('#mq').value='';if($('#mapwrap').classList.contains('big')){$('#mapwrap').classList.remove('big');document.documentElement.classList.remove('noscroll');const g=$('[data-big]');g.setAttribute('aria-pressed','false');g.textContent='크게 보기'}closeSheet();fitMap();setZoom(1,0,0);sc.scrollTop=0;sc.scrollLeft=0;hallBtn(0);return}
- if('fold' in b.dataset){const f=$('#mapwrap').classList.toggle('fold');b.setAttribute('aria-pressed',f);b.textContent=f?'▼ 도구':'▲ 접기';fitMap();return}
+ if('rot' in b.dataset){try{localStorage.setItem('agf26rot',ROT?'0':'1')}catch(err){}location.reload();return}
+if('fold' in b.dataset){const f=$('#mapwrap').classList.toggle('fold');b.setAttribute('aria-pressed',f);b.textContent=f?'▼ 도구':'▲ 접기';fitMap();return}
 if('big' in b.dataset){const on=$('#mapwrap').classList.toggle('big');if(!on){$('#mapwrap').classList.remove('fold');const fb=$('[data-fold]');fb.textContent='▲ 접기';fb.setAttribute('aria-pressed','false')}try{const de=document.documentElement,fs=document.fullscreenElement||document.webkitFullscreenElement;if(on&&!fs){const rq=de.requestFullscreen||de.webkitRequestFullscreen;if(rq){const pr=rq.call(de);if(pr&&pr.catch)pr.catch(()=>{})}}else if(!on&&fs){const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex){const pr=ex.call(document);if(pr&&pr.catch)pr.catch(()=>{})}}}catch(err){}b.setAttribute('aria-pressed',on);b.textContent=on?'닫기':'크게 보기';document.documentElement.classList.toggle('noscroll',on);if(PORT){fitMap();setZoom(1,0,0);hallBtn(0);if(sel)centerOn(sel)}else if(on)setZoom(Math.max(z,zoomFor(1.6)));else{setZoom(1,0,0);hallBtn(0)}return}
  if(b.dataset.z){setZoom(z*(b.dataset.z>0?1.45:1/1.45));hallBtn(-1);return}
  const h=+b.dataset.hall;hallBtn(h);if(!h){setZoom(1);return}
- const x0=HALLX[h-1],x1=HALLX[h];if(PORT){setZoom(Math.max(1,zoomFor(Math.min(sc.clientHeight/(x1-x0+16),2.3))),.5,((x0+x1)/2-30)/1374);return}
+ const x0=HALLX[h-1],x1=HALLX[h];if(ROT){setZoom(Math.max(1,zoomFor(Math.min(sc.clientHeight/(x1-x0+16),2.3))),.5,((x0+x1)/2-30)/1374);return}
  setZoom(Math.max(1,zoomFor(Math.min(sc.clientWidth/(x1-x0+16),2.3))),((x0+x1)/2-30)/1374,0);sc.scrollTop=0});
 // 두 손가락으로 확대·축소
 (()=>{let p=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
@@ -2243,7 +2255,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b75';
+const BUILD='b76';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
