@@ -648,6 +648,10 @@ details.acc[open]>summary{margin-bottom:8px}
   .ropts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap} .ropts::-webkit-scrollbar{display:none}
   .ropts>*{flex:none}
 }
+/* v29: 경로를 통로 따라 실선으로 */
+#rt .rcase{fill:none;stroke:#fff;stroke-width:7;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.95}
+#rt .rline{stroke:#e02d6b;stroke-width:3.5;stroke-dasharray:none;opacity:1}
+#rt .rn circle{fill:#1a2340}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1762,27 +1766,51 @@ applyMap();drawTL();drawLoot();draw();
 
 /* ---------- 내 경로 짜기: 찜한 부스를 도는 순서를 계산해 지도에 그린다 ---------- */
 const RS=Object.assign({on:false,start:3,prio:true,order:[],manual:false,edit:false},store.get('agf26route',{}));RS.on=false;RS.edit=false;
-const rCenter=id=>{const p=POS[id];return [p[0]+p[2]/2,p[1]+p[3]/2]}, rGate=h=>[(HALLX[h-1]+HALLX[h])/2,1052];
-const rDist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
+const rCenter=id=>{const p=POS[id];return [p[0]+p[2]/2,p[1]+p[3]/2]}, rGate=h=>[(HALLX[h-1]+HALLX[h])/2,1050];
+// 통로 길찾기: 부스·무대·시설을 장애물로 둔 격자에서 최단 거리를 구한다
+const NAV=(()=>{const C=6,X0=30,Y0=292,W=Math.ceil(1374/C),H=Math.ceil(766/C),blk=new Uint8Array(W*H);
+ const fill=(x,y,w,h)=>{const a=Math.max(0,Math.floor((x+1-X0)/C)),b=Math.min(W-1,Math.floor((x+w-1-X0)/C)),c=Math.max(0,Math.floor((y+1-Y0)/C)),d=Math.min(H-1,Math.floor((y+h-1-Y0)/C));for(let j=c;j<=d;j++)for(let i=a;i<=b;i++)blk[j*W+i]=1};
+ for(const id in POS){const p=POS[id];fill(p[0],p[1],p[2],p[3])}
+ FAC.forEach(f=>fill(f[1],f[2],f[3],f[4]));[[1145,310,151,68],[1077,398,288,201],[1198,665,62,28],[1181,698,97,93]].forEach(r=>fill(r[0],r[1],r[2],r[3]));
+ const cellOf=(x,y)=>{const i=Math.min(W-1,Math.max(0,Math.floor((x-X0)/C))),j=Math.min(H-1,Math.max(0,Math.floor((y-Y0)/C)));if(!blk[j*W+i])return j*W+i;
+  for(let r=1;r<40;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<W&&b<H&&!blk[b*W+a])return b*W+a}return 0};
+ const ring=id=>{const p=POS[id],a=Math.floor((p[0]+1-X0)/C)-1,b=Math.floor((p[0]+p[2]-1-X0)/C)+1,c=Math.floor((p[1]+1-Y0)/C)-1,d=Math.floor((p[1]+p[3]-1-Y0)/C)+1,o=[];
+  for(let j=c;j<=d;j++)for(let i=a;i<=b;i++){if(i>a&&i<b&&j>c&&j<d)continue;if(i>=0&&j>=0&&i<W&&j<H&&!blk[j*W+i])o.push(j*W+i)}return o.length?o:[cellOf(p[0]+p[2]/2,p[1]+p[3]/2)]};
+ const cache=new Map();
+ const field=(key,src)=>{if(key&&cache.has(key))return cache.get(key);const dist=new Int32Array(W*H).fill(1e9),prev=new Int32Array(W*H).fill(-1),B=[];const push=(c,d)=>{(B[d]||(B[d]=[])).push(c)};src.forEach(c=>{dist[c]=0;push(c,0)});
+  for(let d=0;d<B.length;d++){const q=B[d];if(!q)continue;for(let n=0;n<q.length;n++){const c=q[n];if(dist[c]!==d)continue;const i=c%W,j=(c-i)/W;
+   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;const a=i+di,b=j+dj;if(a<0||b<0||a>=W||b>=H)continue;const t=b*W+a;if(blk[t])continue;if(di&&dj&&(blk[j*W+a]||blk[b*W+i]))continue;const nd=d+(di&&dj?14:10);if(nd<dist[t]){dist[t]=nd;prev[t]=c;push(t,nd)}}}}
+  const f={dist,prev};if(key)cache.set(key,f);return f};
+ const node=k=>k[0]==='g'?{key:k,cells:[cellOf(rGate(+k.slice(1))[0],rGate(+k.slice(1))[1])]}:{key:k,cells:ring(k)};
+ const leg=(a,b)=>{const A=node(a),Bn=node(b),f=field(A.key,A.cells);let best=-1,bd=1e9;Bn.cells.forEach(c=>{if(f.dist[c]<bd){bd=f.dist[c];best=c}});return {d:bd,end:best,f}};
+ const path=(a,b)=>{const L=leg(a,b);if(L.end<0||L.d>=1e9)return null;const o=[];let c=L.end;while(c>=0){o.push([X0+(c%W+.5)*C,Y0+(Math.floor(c/W)+.5)*C]);c=L.f.prev[c]}return o.reverse()};
+ // 앞 구간이 끝난 자리에서 이어 걷는 전체 경로
+ const walk=seq=>{let cur=node(seq[0]).cells[0];const out=[[X0+(cur%W+.5)*C,Y0+(Math.floor(cur/W)+.5)*C]];for(let k=1;k<seq.length;k++){const f=field(null,[cur]),T=node(seq[k]).cells;let best=-1,bd=1e9;T.forEach(c=>{if(f.dist[c]<bd){bd=f.dist[c];best=c}});if(best<0)continue;const o=[];let c=best;while(c>=0&&c!==cur){o.push([X0+(c%W+.5)*C,Y0+(Math.floor(c/W)+.5)*C]);c=f.prev[c]}out.push(...o.reverse());cur=best}return out};
+ return {leg,path,walk,C}})();
 function planRoute(){const ids=[...fav].filter(id=>POS[id]);let head=[],rest=ids;
  if(RS.prio){head=PRIO.map(p=>p[0]).filter(id=>ids.includes(id));rest=ids.filter(id=>!head.includes(id))}
- let cur=head.length?rCenter(head[head.length-1]):rGate(RS.start);const out=[];rest=[...rest];
- while(rest.length){let bi=0,bd=1e9;rest.forEach((id,i)=>{const d=rDist(cur,rCenter(id));if(d<bd){bd=d;bi=i}});const id=rest.splice(bi,1)[0];out.push(id);cur=rCenter(id)}
- // 2-opt로 교차 줄이기 (머리 부분은 고정)
- const P=[head.length?rCenter(head[head.length-1]):rGate(RS.start),...out.map(rCenter)];let imp=true,g=0;
- while(imp&&g++<40){imp=false;for(let i=1;i<P.length-1;i++)for(let k=i+1;k<P.length;k++){const a=P[i-1],b=P[i],c=P[k],d=P[k+1];const before=rDist(a,b)+(d?rDist(c,d):0),after=rDist(a,c)+(d?rDist(b,d):0);if(after<before-1){const seg=P.slice(i,k+1).reverse(),so=out.slice(i-1,k).reverse();P.splice(i,seg.length,...seg);out.splice(i-1,so.length,...so);imp=true}}}
- return [...head,...out]}
+ const N=rest.length;if(!N)return head;const K=[head.length?head[head.length-1]:'g'+RS.start,...rest],D=K.map(a=>K.map(b=>a===b?0:NAV.leg(a,b).d));let order=[];
+ if(N<=13){const FULL=1<<N,dp=new Float64Array(FULL*N).fill(1e12),pr=new Int16Array(FULL*N).fill(-1);
+  for(let i=0;i<N;i++)dp[(1<<i)*N+i]=D[0][i+1];
+  for(let m=1;m<FULL;m++)for(let i=0;i<N;i++){if(!(m&(1<<i)))continue;const v=dp[m*N+i];if(v>=1e12)continue;for(let j=0;j<N;j++){if(m&(1<<j))continue;const nm=m|(1<<j),nv=v+D[i+1][j+1];if(nv<dp[nm*N+j]){dp[nm*N+j]=nv;pr[nm*N+j]=i}}}
+  let bi=0,bv=1e13;for(let i=0;i<N;i++)if(dp[(FULL-1)*N+i]<bv){bv=dp[(FULL-1)*N+i];bi=i}
+  let m=FULL-1,i=bi;while(i>=0){order.push(i);const p=pr[m*N+i];m^=(1<<i);i=p}order.reverse()}
+ else{const left=rest.map((_,i)=>i);let cur=0;while(left.length){let b=0,bd=1e12;left.forEach((i,k)=>{if(D[cur][i+1]<bd){bd=D[cur][i+1];b=k}});const i=left.splice(b,1)[0];order.push(i);cur=i+1}
+  const dd=(a,b)=>D[a][b];let imp=true,g=0;while(imp&&g++<60){imp=false;for(let i=0;i<order.length-1;i++)for(let k=i+1;k<order.length;k++){const a=i?order[i-1]+1:0,b=order[i]+1,c=order[k]+1,d=k+1<order.length?order[k+1]+1:-1;const before=dd(a,b)+(d<0?0:dd(c,d)),after=dd(a,c)+(d<0?0:dd(b,d));if(after<before-1){const seg=order.slice(i,k+1).reverse();order.splice(i,seg.length,...seg);imp=true}}}}
+ return [...head,...order.map(i=>rest[i])]}
 function syncRoute(){const ids=[...fav].filter(id=>POS[id]);if(RS.manual){RS.order=RS.order.filter(id=>ids.includes(id));ids.forEach(id=>{if(!RS.order.includes(id))RS.order.push(id)})}else RS.order=planRoute();
  store.set('agf26route',{start:RS.start,prio:RS.prio,order:RS.order,manual:RS.manual})}
 function drawRoute(){syncRoute();let g=svg.querySelector('#rt');if(g)g.remove();const btn=$('[data-myroute]');btn.setAttribute('aria-pressed',RS.on);$('#rpanel').hidden=!RS.on;
  if(!RS.on){if(PORT&&document.body.dataset.tab==='map')fitMap();return}
- const O=RS.order,pts=[rGate(RS.start),...O.map(rCenter)].map(p=>PT(p[0],p[1]));let len=0;for(let i=1;i<pts.length;i++)len+=Math.abs(pts[i][0]-pts[i-1][0])+Math.abs(pts[i][1]-pts[i-1][1]);
+ const O=RS.order,pts=[rGate(RS.start),...O.map(rCenter)].map(p=>PT(p[0],p[1]));
+ const seq=['g'+RS.start,...O];let line=NAV.walk(seq);
+ line=line.filter((p,i,A)=>{if(!i||i===A.length-1)return true;const a=A[i-1],b=A[i+1];return (p[0]-a[0])*(b[1]-p[1])!==(p[1]-a[1])*(b[0]-p[0])}).map(p=>PT(p[0],p[1]));
  $('#rstart').value=RS.start;$('#rprio').checked=RS.prio;$('[data-redit]').setAttribute('aria-pressed',RS.edit);$('#rlist').hidden=!RS.edit;
  $('#rsum').textContent=O.length?`${O.length}곳`+(RS.manual?' · 직접 정한 순서':''):'';
  $('#rstrip').innerHTML=O.length?`<span class="rgate">${RS.start}홀 입구</span>`+O.map((id,i)=>`<i>›</i><button class="rstop" data-goto="${id}" style="${cstyle(id[0])}"><b>${i+1}</b>${id}<em>${esc(short(byId[id]))}</em></button>`).join(''):'<p class="note">담은 부스가 없습니다. 지도에서 부스를 누른 뒤 ☆를 눌러 찜하면 여기에 순서가 만들어집니다.</p>';
  $('#rlist').innerHTML=O.map((id,i)=>`<li><b>${i+1}</b><span>${id} ${esc(short(byId[id]))}</span><button data-rmv="${i},-1" aria-label="위로"${i?'':' disabled'}>▲</button><button data-rmv="${i},1" aria-label="아래로"${i<O.length-1?'':' disabled'}>▼</button><button data-rdel="${id}" aria-label="경로에서 빼기">✕</button></li>`).join('');
  if(O.length){const NS='http://www.w3.org/2000/svg';g=document.createElementNS(NS,'g');g.id='rt';
-  g.innerHTML=`<polyline class="rline" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/><circle class="rs" cx="${pts[0][0]}" cy="${pts[0][1]}" r="${PORT?13:8}"/>`+pts.slice(1).map((p,i)=>`<g class="rn"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${PORT?17:11}"/><text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="${PORT?19:12}">${i+1}</text></g>`).join('');svg.appendChild(g)}
+  const lp=line.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');g.innerHTML=`<polyline class="rcase" points="${lp}"/><polyline class="rline" points="${lp}"/><circle class="rs" cx="${pts[0][0]}" cy="${pts[0][1]}" r="${PORT?13:8}"/>`+pts.slice(1).map((p,i)=>`<g class="rn"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${PORT?17:11}"/><text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="${PORT?19:12}">${i+1}</text></g>`).join('');svg.appendChild(g)}
  if(PORT&&document.body.dataset.tab==='map')fitMap()}
 $('#zoom').addEventListener('click',e=>{if(e.target.closest('[data-myroute]')){RS.on=!RS.on;drawRoute();if(RS.on&&!PORT)$('#rpanel').scrollIntoView({block:'nearest'})}});
 $('#rpanel').addEventListener('click',e=>{const t=e.target;
@@ -1826,7 +1854,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b28';
+const BUILD='b30';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
