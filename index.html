@@ -721,6 +721,13 @@ main>section>.hint{margin-top:-4px}
   body.mt #zoom #legend{flex-wrap:nowrap;margin:0;padding:4px 2px}
   body.mt #zoom #legend button{min-height:36px;padding:4px 11px}
 }
+
+/* ===== v50: 조각 이미지 확대 ===== */
+#lb .lbcrop img{cursor:zoom-in}
+#lb.zoomed .lbcrop img{cursor:zoom-out}
+#lb.zoomed .lbimg{overflow:auto}
+#lb.zoomed .lbcrop{margin:0 auto}
+@media (max-width:640px){#lb .lbcrop img{cursor:default}}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1279,7 +1286,7 @@ document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')
 let lbS=null;
 function lbShow(id,i,dir){window.lbReset&&lbReset();const L=IMG[id];i=(i+L.length)%L.length;lbS={id,i};let b=$('#lb');if(!b){b=document.createElement('div');b.id='lb';document.body.appendChild(b)}
  b.className='';b.innerHTML=`<div class="lbtop"><span>${i+1} / ${L.length} · ${esc(L[i][0])}</span><button data-lb="-1" aria-label="이전 이미지">◀</button><button data-lb="1" aria-label="다음 이미지">▶</button><a href="${iurl(L[i][1],'4096x4096')}" target="_blank" rel="noopener">원본</a><button data-lb="x" aria-label="닫기">닫기</button></div><div class="lbimg">${L[i][2]?`<div class="zt lbcrop" data-ar="${1/((L[i][2][1]-L[i][2][0])*L[i][2][2])}"><img referrerpolicy="no-referrer" src="${L[i][1]}" alt="${esc(L[i][0])}" style="margin-top:-${(L[i][2][0]*L[i][2][2]*100).toFixed(2)}%"></div>`:`<img class="zt" referrerpolicy="no-referrer" src="${iurl(L[i][1],'opng')}" data-fb="${iurl(L[i][1],'4096x4096')}" alt="${esc(L[i][0])}">`}</div>${L.length>1?`<div class="lbdots">${L.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:''}`;b.hidden=false;
- const cz=b.querySelector('.lbcrop');if(cz){const r=b.querySelector('.lbimg').getBoundingClientRect(),ar=+cz.dataset.ar;let w=Math.min(r.width,r.height*ar);if(ar<.3){w=Math.min(r.width,640);b.classList.add('lbtall')}const fit=()=>{cz.style.width=w+'px';cz.style.height=(w/ar)+'px'};fit();const ci=cz.querySelector('img'),cap=()=>{const m=ci.naturalWidth*1.35;if(m&&w>m){w=m;fit()}};if(ci.complete)cap();else ci.addEventListener('load',cap)}
+ const cz=b.querySelector('.lbcrop');if(cz){const r=b.querySelector('.lbimg').getBoundingClientRect(),ar=+cz.dataset.ar;let w=Math.min(r.width,r.height*ar);if(ar<.3){w=Math.min(r.width,640);b.classList.add('lbtall')}const fit=()=>{cz.dataset.w=w;cz.style.width=w+'px';cz.style.height=(w/ar)+'px'};fit();const ci=cz.querySelector('img'),cap=()=>{const m=ci.naturalWidth*1.35;if(m&&w>m){w=m;fit()}};if(ci.complete)cap();else ci.addEventListener('load',cap)}
  if(dir)b.querySelector('.lbimg .zt').style.animation=(dir>0?'lbR':'lbL')+' .22s ease-out';
  [i-1,i+1].forEach(k=>{const n=L[(k+L.length)%L.length];if(n){const im=new Image();im.referrerPolicy='no-referrer';im.src=iurl(n[1],'4096x4096')}})}
 (()=>{let g=null,S={s:1,x:0,y:0},last=0;window.lbReset=()=>{S={s:1,x:0,y:0};last=0};
@@ -1307,7 +1314,7 @@ function lbShow(id,i,dir){window.lbReset&&lbReset();const L=IMG[id];i=(i+L.lengt
   if(Math.abs(dx)+Math.abs(dy)<8&&e.target.tagName==='IMG'){if(now-last<340){const r=box();S.s=2.5;S.x=-(t.clientX-r.left-r.width/2)*1.5;S.y=-(t.clientY-r.top-r.height/2)*1.5;fix();put(true);last=0;return}last=now}
   put(true)},{passive:true})})();
 document.addEventListener('click',e=>{const a=e.target.closest('.gal a');if(a&&!a.classList.contains('noimg')){e.preventDefault();lbShow(a.parentNode.dataset.gal,+a.dataset.i);return}
- const b=e.target.closest('#lb');if(!b)return;const k=e.target.closest('[data-lb]');if(k){k.dataset.lb==='x'?b.hidden=true:lbShow(lbS.id,lbS.i+ +k.dataset.lb,+k.dataset.lb)}else if(e.target.tagName==='IMG'){if(!PORT&&!e.target.closest('.lbcrop'))b.classList.toggle('zoomed')}else if(e.target.classList.contains('lbimg'))b.hidden=true});
+ const b=e.target.closest('#lb');if(!b)return;const k=e.target.closest('[data-lb]');if(k){k.dataset.lb==='x'?b.hidden=true:lbShow(lbS.id,lbS.i+ +k.dataset.lb,+k.dataset.lb)}else if(e.target.tagName==='IMG'){if(!PORT){b.classList.toggle('zoomed');const cz=e.target.closest('.lbcrop');if(cz){const on=b.classList.contains('zoomed'),ar=+cz.dataset.ar,w0=+cz.dataset.w,li=cz.parentNode,w=on?Math.max(w0*1.9,Math.min(e.target.naturalWidth,li.clientWidth-20)):w0;cz.style.width=w+'px';cz.style.height=(w/ar)+'px';li.scrollTop=0}}}else if(e.target.classList.contains('lbimg'))b.hidden=true});
 document.addEventListener('keydown',e=>{const r=$('#rimg');if(r&&!r.hidden&&e.key==='Escape'){r.hidden=true;e.stopPropagation();return}const b=$('#lb');if(!b||b.hidden)return;if(e.key==='Escape')b.hidden=true;else if(e.key==='ArrowRight')lbShow(lbS.id,lbS.i+1,1);else if(e.key==='ArrowLeft')lbShow(lbS.id,lbS.i-1,-1);else return;e.stopPropagation();e.preventDefault()},true);
 const xp=id=>XP[id]?`<h4>공식 X 공지</h4><div class="lbtn">${XP[id].map(p=>`<a href="https://x.com/${p[1]}" target="_blank" rel="noopener">${esc(p[0])}</a>`).join('')}</div>`:'';
 
@@ -2059,7 +2066,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b49';
+const BUILD='b50';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
