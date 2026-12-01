@@ -1240,12 +1240,12 @@ C25:[['판매 리스트 1','t:HYBV3WdaUAAu6BG'],['판매 리스트 2','t:HYBV3vz
 D04:[['희망스피커','t:HXZjKEYbcAAKcg6']],D09:[['패러블 × SOOP','t:HYHpf4SaoAA0MGd']],D11:[['MD·이벤트','t:HXORbjNawAArDtj']],
 D16:[['겨울 상점 1','t:HXo1SNfacAADezL'],['겨울 상점 2','t:HXo1S5wasAEBq2O'],['겨울 상점 3','t:HXo1TzzaAAAYjXt']],D20:[['코스어 라인업','t:HX9VrZibsAANEcp'],['체키 타임테이블','t:HX9VsfKaQAEzt_M']],
 E01:[['아스오라 콜라보','t:HXNrM7KbMAACJFI']],E02:[['캔 드링크','t:HX8gV4vbIAAq06k'],['마도카 메뉴 1','t:HXegWUzbQAAl1_K'],['카제나 메뉴','t:HXiUySsbgAAh6Uy']]};
-const iurl=(p,sz)=>p.startsWith('t:')?'https://pbs.twimg.com/media/'+p.slice(2)+'?format=jpg&name='+sz:p;
+const iurl=(p,sz)=>p.startsWith('t:')?'https://pbs.twimg.com/media/'+p.slice(2)+(sz==='opng'?'?format=png&name=orig':'?format=jpg&name='+sz):p;
 const imgs=id=>IMG[id]?`<h4>공식 이미지 ${IMG[id].length}장</h4><div class="gal" data-gal="${id}">${IMG[id].map((p,i)=>`<a href="${iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}"><img loading="lazy" referrerpolicy="no-referrer" src="${iurl(p[1],PORT||devicePixelRatio>1.5?'medium':'small')}" alt="${esc(p[0])}"><span><i>${i+1}</i><b>${esc(p[0])}</b></span></a>`).join('')}</div>`:'';
-document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.parentNode&&t.closest('.gal'))t.parentNode.classList.add('noimg')},true);
+document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')return;if(t.dataset.fb){const f=t.dataset.fb;delete t.dataset.fb;t.src=f;return}if(t.parentNode&&t.closest('.gal'))t.parentNode.classList.add('noimg')},true);
 let lbS=null;
 function lbShow(id,i,dir){window.lbReset&&lbReset();const L=IMG[id];i=(i+L.length)%L.length;lbS={id,i};let b=$('#lb');if(!b){b=document.createElement('div');b.id='lb';document.body.appendChild(b)}
- b.className='';b.innerHTML=`<div class="lbtop"><span>${i+1} / ${L.length} · ${esc(L[i][0])}</span><button data-lb="-1" aria-label="이전 이미지">◀</button><button data-lb="1" aria-label="다음 이미지">▶</button><a href="${iurl(L[i][1],'4096x4096')}" target="_blank" rel="noopener">원본</a><button data-lb="x" aria-label="닫기">닫기</button></div><div class="lbimg"><img referrerpolicy="no-referrer" src="${iurl(L[i][1],'4096x4096')}" alt="${esc(L[i][0])}"></div>${L.length>1?`<div class="lbdots">${L.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:''}`;b.hidden=false;
+ b.className='';b.innerHTML=`<div class="lbtop"><span>${i+1} / ${L.length} · ${esc(L[i][0])}</span><button data-lb="-1" aria-label="이전 이미지">◀</button><button data-lb="1" aria-label="다음 이미지">▶</button><a href="${iurl(L[i][1],'4096x4096')}" target="_blank" rel="noopener">원본</a><button data-lb="x" aria-label="닫기">닫기</button></div><div class="lbimg"><img referrerpolicy="no-referrer" src="${iurl(L[i][1],'opng')}" data-fb="${iurl(L[i][1],'4096x4096')}" alt="${esc(L[i][0])}"></div>${L.length>1?`<div class="lbdots">${L.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:''}`;b.hidden=false;
  if(dir)b.querySelector('.lbimg img').style.animation=(dir>0?'lbR':'lbL')+' .22s ease-out';
  [i-1,i+1].forEach(k=>{const n=L[(k+L.length)%L.length];if(n){const im=new Image();im.referrerPolicy='no-referrer';im.src=iurl(n[1],'4096x4096')}})}
 (()=>{let g=null,S={s:1,x:0,y:0},last=0;window.lbReset=()=>{S={s:1,x:0,y:0};last=0};
@@ -1983,7 +1983,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b38';
+const BUILD='b39';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
