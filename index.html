@@ -822,6 +822,12 @@ main>section>.hint{margin-top:-4px}
 #mapwrap.big.turn,body.mt #mapwrap.big.turn{position:fixed;top:0;right:auto;bottom:auto;inset:auto;top:0;transform-origin:0 0;transform:rotate(90deg);padding-top:0}
 #mapwrap.big.turn .mapscroll{flex:1 1 auto;min-height:0;display:flex;justify-content:center}
 #mapwrap.big.turn #mapsvg{flex:none;margin:0 auto}
+
+/* ===== v79: 크게 보기 도구줄의 찜 필터 ===== */
+#zoom [data-favf]{display:none}
+#mapwrap.big #zoom [data-favf]{display:inline-flex;align-items:center;flex:0 0 auto;white-space:nowrap}
+#mapwrap.big #zoom [data-favf][aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+@media (max-width:640px){ body.mt #mapwrap.big #zoom [data-favf]{order:-2;min-height:40px;padding:6px 10px;font-size:13.5px} }
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -874,7 +880,7 @@ main>section>.hint{margin-top:-4px}
     <div class="zoom" id="zoom">
       <div class="legend" id="legend"></div>
       <span class="sp"></span><span id="mcount"></span>
-      <button data-myroute aria-pressed="false">내 경로</button><button data-reset>초기화</button><button data-rot aria-label="지도 회전">회전</button><button data-big aria-pressed="false">크게 보기</button><button data-z="-1" aria-label="축소">－</button><button data-z="1" aria-label="확대">＋</button><button data-fold aria-pressed="false">▲ 접기</button>
+      <button data-favf aria-pressed="false">★ 찜</button><button data-myroute aria-pressed="false">내 경로</button><button data-reset>초기화</button><button data-rot aria-label="지도 회전">회전</button><button data-big aria-pressed="false">크게 보기</button><button data-z="-1" aria-label="축소">－</button><button data-z="1" aria-label="확대">＋</button><button data-fold aria-pressed="false">▲ 접기</button>
     </div>
     <div class="mapscroll" id="mapscroll"><svg id="mapsvg" viewBox="30 292 1374 766" role="group" aria-label="AGF 2026 부스 배치도"></svg></div>
     <aside id="sheet" hidden aria-live="polite"></aside>
@@ -1893,7 +1899,7 @@ $('#legend').innerHTML=[['A','게임'],['B','애니메이션'],['C','굿즈·출
 const MT=[['굿즈',['굿즈']],['시연',['시연']],['체험',['체험']],['무대',['무대']],['스탬프·경품',['스탬프','경품']],['코스프레·포토',['코스프레','포토']],['뽑기',['뽑기']],['식음',['식음']],['휴게·충전',['휴게']]];
 const S={tag:-1,q:'',fav:false,set:null,label:'',det:false,cat:''}; let sel=null, z=1, BASE=1;
 const match=b=>(S.tag<0||MT[S.tag][1].some(t=>b.tags.includes(t)))&&(!S.q||(b.code+' '+b.name+' '+b.desc).toLowerCase().includes(S.q))&&(!S.fav||fav.has(b.id))&&(!S.set||S.set.has(b.id))&&(!S.det||!!DETAIL[b.id])&&(!S.cat||b.cat===S.cat);
-function applyMap(){const on=S.tag>=0||S.q||S.fav||S.set||S.det||S.cat;document.querySelectorAll('#legend [data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===S.cat));$('#legend').classList.toggle('has',!!S.cat);let n=0;
+function applyMap(){{const ff=document.querySelector('[data-favf]');if(ff)ff.setAttribute('aria-pressed',!!S.fav)}const on=S.tag>=0||S.q||S.fav||S.set||S.det||S.cat;document.querySelectorAll('#legend [data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===S.cat));$('#legend').classList.toggle('has',!!S.cat);let n=0;
  svg.querySelectorAll('.bt').forEach(g=>{const b=byId[g.dataset.id],m=match(b);if(m)n++;g.classList.toggle('dim',!!on&&!m);g.classList.toggle('fav',fav.has(b.id));g.classList.toggle('sel',sel===b.id)});
  svg.classList.toggle('hassel',!!sel);$('#mcount').textContent=on?n+'곳':'';
  $('#mtags').innerHTML=`<button class="tg" aria-pressed="${S.fav}" data-mt="fav">★ 찜</button>`+MT.map((t,i)=>`<button class="tg" aria-pressed="${S.tag===i}" data-mt="${i}">${t[0]}</button>`).join('')+(S.set?`<button class="tg clr" data-mt="clr">${esc(S.label)} 표시 중 ✕</button>`:'')}
@@ -1917,6 +1923,7 @@ function hallBtn(h){document.querySelectorAll('#zoom [data-hall]').forEach(b=>b.
 $('#zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#legend'))return;
  if('reset' in b.dataset){S.cat='';S.tag=-1;S.q='';S.fav=false;S.set=null;S.det=false;$('#mq').value='';if($('#mapwrap').classList.contains('big')){$('#mapwrap').classList.remove('big');document.documentElement.classList.remove('noscroll');const g=$('[data-big]');g.setAttribute('aria-pressed','false');g.textContent='크게 보기'}closeSheet();fitMap();setZoom(1,0,0);sc.scrollTop=0;sc.scrollLeft=0;hallBtn(0);return}
  if('rot' in b.dataset){const r=!ROT;try{localStorage.setItem('agf26rot',r?'1':'0')}catch(err){}closeSheet();setRot(r);z=1;fitMap();setZoom(1,0,0);return}
+if('favf' in b.dataset){S.fav=!S.fav;applyMap();return}
 if('fold' in b.dataset){const f=$('#mapwrap').classList.toggle('fold');b.setAttribute('aria-pressed',f);b.textContent=f?'▼ 도구':'▲ 접기';fitMap();return}
 if('big' in b.dataset){const on=$('#mapwrap').classList.toggle('big');if(!on){$('#mapwrap').classList.remove('fold');const fb=$('[data-fold]');fb.textContent='▲ 접기';fb.setAttribute('aria-pressed','false')}try{const de=document.documentElement,fs=document.fullscreenElement||document.webkitFullscreenElement;if(on&&!fs){const rq=de.requestFullscreen||de.webkitRequestFullscreen;if(rq){const pr=rq.call(de);if(pr&&pr.catch)pr.catch(()=>{})}}else if(!on&&fs){const ex=document.exitFullscreen||document.webkitExitFullscreen;if(ex){const pr=ex.call(document);if(pr&&pr.catch)pr.catch(()=>{})}}}catch(err){}b.setAttribute('aria-pressed',on);b.textContent=on?'닫기':'크게 보기';document.documentElement.classList.toggle('noscroll',on);if(PORT){if(on){window.__rotWas=ROT;setRot(false);turnFit(true)}else{turnFit(false);if(window.__rotWas){window.__rotWas=false;setRot(true)}}z=1;fitMap();setZoom(1,0,0);hallBtn(0);if(sel&&!on)centerOn(sel)}else if(on)setZoom(Math.max(z,zoomFor(1.6)));else{setZoom(1,0,0);hallBtn(0)}return}
  if(b.dataset.z){setZoom(z*(b.dataset.z>0?1.45:1/1.45));hallBtn(-1);return}
@@ -2267,7 +2274,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b78';
+const BUILD='b79';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
