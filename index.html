@@ -377,6 +377,8 @@ html.noscroll{overflow:hidden}
   .pr{padding:10px 12px 10px 44px} .pr i{left:12px;top:12px}
   .hint{font-size:14.5px}
 }
+
+@media (max-width:640px){#mapwrap{scroll-margin-top:52px} .mapscroll{padding-bottom:0}}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1073,7 +1075,7 @@ if(PORT)svg.setAttribute('viewBox','0 0 766 1374');
  s+=rc(1049,300,347,331,'class="szone"');
  s+='<g class="stg-g stR" data-stage="R">'+rc(1145,310,151,68,'class="a" rx="3"')+`<polygon class="b" points="${poly([[1112,398],[1330,398],[1365,432],[1365,599],[1077,599],[1077,432]])}"/>`+tx(1220,344,0,PORT?11:15,PORT?'RED':'RED STAGE')+tx(1221,500,-9,20,'좌석 · 예매 필수')+tx(1221,500,16,12,'누르면 시간표')+'</g>';
  s+='<g class="stg-g stB" data-stage="B">'+rc(1198,665,62,28,'class="a" rx="2"')+rc(1181,698,97,93,'class="b" rx="3"')+tx(1229,679,0,8.5,PORT?'BLUE':'BLUE STAGE')+tx(1229,745,-7,15,'스탠딩')+tx(1229,745,13,9.5,'누르면 시간표')+'</g>';
- FAC.forEach((f,i)=>{const n=f[0],[x,y,w,h]=RT(f[1],f[2],f[3],f[4]),cx=x+w/2,cy=y+h/2,rot=h>w*1.5,fs=Math.min(8.5,(rot?h:w)/(n.length*.98));
+ FAC.forEach((f,i)=>{const n=PORT?f[0].replace('메이크업·탈의실','탈의실').replace('참가사 라운지','라운지'):f[0],[x,y,w,h]=RT(f[1],f[2],f[3],f[4]),cx=x+w/2,cy=y+h/2,rot=h>w*1.5,fs=Math.min(8.5,(rot?h:w)/(n.length*.98));
   s+=`<g class="fac" data-faci="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/><text x="${cx}" y="${cy}" font-size="${fs.toFixed(1)}"${rot?` transform="rotate(-90 ${cx} ${cy})"`:''}>${n}</text></g>`});
  B.forEach(b=>{const p=POS[b.id];if(!p)return;const[x,y,w,h]=RT(p[0],p[1],p[2],p[3]),cx=x+w/2,cy=y+h/2,big=w>=58&&h>=34;
   const fs=clamp(Math.min(h*.62,w/1.95),5.4,17), nfs=clamp(w/7.5,9.5,15), nm=short(b), mx=Math.floor(w/(nfs*.98));
@@ -1141,7 +1143,7 @@ function openBooth(id){const b=byId[id];if(!b)return;sel=id;applyMap();
 const ppu=()=>z*sc.clientWidth/MW;
 function centerOn(id){const p=POS[id];if(!p)return;const need=p[2]<30?3.2:p[2]<70?2.2:1.6;if(ppu()<need)setZoom(zoomFor(need));
  const g=svg.querySelector(`[data-id="${id}"]`),r=g.getBoundingClientRect(),s=sc.getBoundingClientRect();
- sc.scrollLeft+=r.left-s.left-sc.clientWidth/2+r.width/2;sc.scrollTop+=r.top-s.top-sc.clientHeight/2+r.height/2}
+ sc.scrollLeft+=r.left-s.left-sc.clientWidth/2+r.width/2;sc.scrollTop+=r.top-s.top-(PORT?90:sc.clientHeight/2)+r.height/2}
 function closeSheet(){sheet.hidden=true;sel=null;applyMap()}
 function focusBooth(id){const p=POS[id];if(!p)return;S.set=null;S.q='';$('#mq').value='';S.tag=-1;S.fav=false;
  const need=zoomFor(p[2]<30?2.4:1.3);if(z<need)setZoom(need);hallBtn(-1);
@@ -1149,7 +1151,7 @@ function focusBooth(id){const p=POS[id];if(!p)return;S.set=null;S.q='';$('#mq').
  sc.scrollLeft+=r.left-s.left-sc.clientWidth/2+r.width/2;sc.scrollTop+=r.top-s.top-sc.clientHeight/2+r.height/2;
  $('#map').scrollIntoView();openBooth(id)}
 function showSet(ids,label){S.set=new Set(ids);S.label=label;S.tag=-1;S.q='';$('#mq').value='';S.fav=false;closeSheet();setZoom(1);hallBtn(0);$('#map').scrollIntoView()}
-svg.addEventListener('click',e=>{const g=e.target.closest('.bt');if(g){centerOn(g.dataset.id);hallBtn(-1);openBooth(g.dataset.id);return}
+svg.addEventListener('click',e=>{const g=e.target.closest('.bt');if(g){if(PORT)$('#mapwrap').scrollIntoView();centerOn(g.dataset.id);hallBtn(-1);openBooth(g.dataset.id);return}
  if(e.target.closest('[data-stage]')){$('#stage').scrollIntoView();return}closeSheet()});
 svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('bt')){e.preventDefault();openBooth(e.target.dataset.id)}});
 
