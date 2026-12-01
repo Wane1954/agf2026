@@ -1733,6 +1733,17 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
  add('2027 캘린더','HYWSLPlbQAI4-0n,HYWSLPkb0AAZmcc,HYWSLQIb0AA4qhi,HYWSLPna8AEj3yD,HYWSLPlbQAENNUm,HYWSLPnawAAkYPF,HYWSLPna8AAKpbe,HYWSLPhaEAASglj',2,'2027 캘린더');
  add('코믹팝 윈터 나이트 파티','HXeh8UIacAEvswM,HYH2mZuacAAu64v,HYH2pEuboAE3ble,HYH2qGNaYAA_PIK,HYH2rGRaUAEssq_,HYH2sBOb0AAYgVA');
  add('코믹팝 대원 모집 초콜릿','HYHZmEnaAAACnnP,HYHZoEhboAErVk1,HYHZpVdagAAY6Q7,HYHZqiAaQAAA0ul')})();
+// 2026-12-01: 아크시스템웍스 아시아(X) 나머지 이미지, FGO 9주년 굿즈(공식 카페 공지 4475270)
+(()=>{const j=IMG.A07.findIndex(p=>p[0]==='출전 안내 3');IMG.A07.splice(j<0?IMG.A07.length:j+1,0,...'HYGfSzZagAE2l1n,HYGfSxHbcAA5sga,HYGfSzbasAA02Sn'.split(',').map((k,i)=>['출전 안내 '+(i+4),'t:'+k]));
+ IMG.A07.push(['출전 결정','t:HW-VfiIbsAAQcv6'],...'HW-Vf-TbsAADtSw,HW-Vf-UaUAAhYch,HW-Vf-SbkAAcrzf,HW-Vf-aa8AAhsu-'.split(',').map((k,i)=>['출전 타이틀 '+(i+1),'t:'+k]));
+ const C='https://cafeptthumb-phinf.pstatic.net/',q='?type=w1600';
+ IMG.A06.push(['9주년 굿즈 한눈에',C+'MjAyNjEwMjdfMTAx/MDAxNzkzMTAyMzEzMDQ1.WJ_ncEkXZC4xrkKna8oz6QqDSexlNl-hSIO8rr58WwQg.Ti9Y59DjAQuFJq-5xK7Ko5PzKu_NFRHQT1gDPQrmiccg.PNG/%EA%B5%BF%EC%A6%88.png'+q],
+  ['굿즈 1 · 커맨드 카드 볼캡',C+'MjAyNjEwMjdfMjkg/MDAxNzkzMTAyNDAzMTM2.CjiL19qydNm8Aq4K_Axp6Zn7Ry4bK_NeLUayx0-ey84g.T2A9nsKIlzwiNtmgwFrLOvFinkcbZlcrg803i94dXxAg.JPEG/1.jpg'+q],
+  ['굿즈 2 · 커맨드 카드 키캡 세트',C+'MjAyNjEwMjdfMjU0/MDAxNzkzMTAyNDEzMTgz.NmKeQDxkDqdBRP4YuuZsst492itzzxnYj0D4IB8niykg.bgTscjEM15EFNc4YKGiDZfE64zi9F3TBsvld2_AxFVwg.JPEG/2.jpg'+q],
+  ['굿즈 3 · 축전 아크릴 피규어',C+'MjAyNjEwMjdfMTA1/MDAxNzkzMTAyNDIxMjY3.ugDOhzu3dGrRnKQo_Su5p4Amrb4SK6GByZMACytAUpMg.PltvOrB8b8U4GjSARWLZtaJqPmUHLjmJs57s2X1AQfkg.JPEG/3.jpg'+q],
+  ['굿즈 4 · 태피스트리 포스터',C+'MjAyNjEwMjdfOTkg/MDAxNzkzMTAyNDI4NDE0.m4_gWEwsf9mLCn6iJYTSfXkboyQu2modFpBGZmb0deIg.Haca5Qz2mh2DU_MHySZogZnbACxagrIa0Bzd1QK_2ZEg.JPEG/4.jpg'+q],
+  ['굿즈 5 · 한복 아크릴 블록',C+'MjAyNjEwMjdfMjgy/MDAxNzkzMTAyNDM2OTgz.KqDllW6G5LICaLgsO2HcsSga_Fgzx4bzjryH4EJqg_og.aj2miJgNYriQBTHB-t98Nu6SbpalTqpwzOevj0Z6MEEg.JPEG/5.jpg'+q],
+  ['굿즈 6 · 구절판 디오라마',C+'MjAyNjEwMjdfODIg/MDAxNzkzMTAyNDQ5NTYz.aYRANdaQ-L8Tk5UuVCTaqZ7VwRm3tg3rU41FC4ZToYMg.eogO2g69dJz4tqpnOHvtu7SRVvDkrkoEIrXc4NDPjCAg.JPEG/6.jpg'+q])})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2166,7 +2177,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b63';
+const BUILD='b64';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
