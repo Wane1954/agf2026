@@ -130,8 +130,8 @@ h4+.lbtn{margin-top:0}
 
 /* 이미지 */
 .gal{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
-.gal a{flex:none;display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);max-width:220px}
-.gal img{display:block;height:120px;width:auto;max-width:220px;object-fit:cover}
+.gal a{flex:none;display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft);max-width:420px}
+.gal img{display:block;height:230px;width:auto;max-width:420px;object-fit:cover}
 .gal span{display:block;font-size:12px;font-weight:600;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gal span i{font-style:normal;color:var(--muted);margin-right:5px;font-family:var(--fn)}
 .gal a.noimg img{display:none} .gal a.noimg{background:var(--card)} .gal a.noimg span{padding:6px 12px}
@@ -263,8 +263,13 @@ footer{margin-top:56px;background:var(--card);border-top:1px solid var(--line);c
   .chap{padding:16px} .chap h3{font-size:20px}
   .cgrid,.lootg,.minis,.g2,.g3,.booths{grid-template-columns:1fr}
   .dl{font-size:11.5px} .dl b{font-size:15px}
-  .gal img{height:100px}
+  .gal img{height:170px;max-width:300px} .gal a{max-width:300px}
 }
+
+.daycols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.daycols>div{background:var(--soft);border-radius:10px;padding:10px 12px;min-width:0}
+.daycols b{display:block;font-size:14px;margin-bottom:6px}
+.daycols .tp{display:block;background:var(--card);margin:0 0 4px}
 </style>
 
 <header class="top">
@@ -798,6 +803,58 @@ document.addEventListener('click',e=>{const a=e.target.closest('.gal a');if(a&&!
 document.addEventListener('keydown',e=>{const b=$('#lb');if(!b||b.hidden)return;if(e.key==='Escape')b.hidden=true;else if(e.key==='ArrowRight')lbShow(lbS.id,lbS.i+1);else if(e.key==='ArrowLeft')lbShow(lbS.id,lbS.i-1)});
 const xp=id=>XP[id]?`<h4>공식 X 공지</h4><div class="lbtn">${XP[id].map(p=>`<a href="https://x.com/${p[1]}" target="_blank" rel="noopener">${esc(p[0])}</a>`).join('')}</div>`:'';
 
+// 공식 이미지에서 직접 읽은 내용 (2026-12-01)
+DETAIL.A04.times=null;
+DETAIL.A04.days=[['12/4 (금)',['13:00–13:40 명일방주 성우 토크 쇼 〈로도스 라운지〉','14:00–14:50 스텔라 소라 드로잉 쇼 〈여행가의 스케치북〉','14:50–15:00 1차 럭키 드로우','15:00–15:15 스페셜 인터랙션','15:15–16:00 명일방주 디펜스 쇼 〈릴레이 디펜스〉','16:20–16:50 코스프레 쇼 〈올스타 앙상블〉','16:50–17:00 파이널 럭키 드로우']],
+['12/5 (토)',['13:00–13:50 명일방주 디펜스 쇼 〈릴레이 디펜스〉','14:10–14:25 스페셜 인터랙션','14:30–15:10 스텔라 소라 버라이어티 쇼 〈여행가들의 놀이터〉','15:10–15:20 1차 럭키 드로우','15:20–16:10 작혼 마작 쇼 〈함께 즐기는 작혼 페스타〉','16:20–16:50 코스프레 쇼 〈올스타 앙상블〉','16:50–17:00 파이널 럭키 드로우']],
+['12/6 (일)',['13:00–13:40 명일방주 성우 토크 쇼 〈로도스 라운지〉','14:00–14:40 명일방주 드로잉 쇼 〈로도스 아트 세션〉','14:40–14:55 1차 럭키 드로우','14:55–15:10 스페셜 인터랙션','15:10–16:00 작혼 마작 쇼 〈함께 즐기는 작혼 페스타〉','16:15–16:45 스텔라 소라 라이브 밴드 쇼 〈클라이맥스를 향해〉','17:00–17:30 코스프레 쇼 〈올스타 앙상블〉','17:30–17:40 파이널 럭키 드로우']]];
+DETAIL.A04.gifts=[['스텔라 소라 #1 · Lv.40 이상 마왕 인증','왕쇼핑백'],['스텔라 소라 #2 · 폭신폭신 대왕 주사위 굴리기','요일별로 다른 선물 (금·토·일)'],['스텔라 소라 #3 · 스탬프 랠리 완료','왕부채'],['명일방주 미니게임 (포토존)','요일별로 다른 스페셜 굿즈'],['명일방주·작혼 스탬프 미션 완료','왕부채'],['1차 럭키 드로우 (매일, 무료 추첨권)','굿즈 패키지, 체리 DW2380 세트, 체리 마우스 패드, 정관장 활기력 샷'],['파이널 럭키 드로우 (매일)','닌텐도 스위치 2, 갤럭시 버즈4 프로, 신세계 상품권 5만 원, 체리 K37 키보드'],['작혼 굿즈 1만 원 / 3만 원 이상 구매','기념 엽서 1장 / 포토 스틱 1개 (비매품)']];
+DETAIL.A04.buy=['작혼: 냉장고 자석, 아크릴 키링, SD 이모티콘 스티커 세트, 플러시 키링 세트','명일방주: 밴드 시리즈 뱃지, 아크릴 스탠드, 봉제 인형, 파일 폴더, 2027년 달력','스텔라 소라: AGF 첫 공개 신규 굿즈'];
+DETAIL.A04.note='세 게임이 한 무대를 번갈아 씁니다. 럭키 드로우는 하루 두 번이고 증정품은 일일 한정 수량입니다. 시간표와 경품은 공식 이미지에서 읽었고, 현장 상황에 따라 바뀔 수 있습니다.';
+DETAIL.A02.times=null;
+DETAIL.A02.days=[['12/4 (금)',['11:00–11:20 코스프레 갈라쇼 〈은빛 스테이지〉','11:30–12:30 추리쇼 〈늑대인간의 정체를 밝혀라!〉','13:00–14:00 성우 토크쇼 〈취조실 토크〉','14:30–15:30 퀴즈쇼 〈인물수첩〉','16:00–16:45 럭키드로우','17:15–17:35 코스프레 갈라쇼','17:45–18:00 클로징 인사']],
+['12/5 (토)',['11:00–11:20 코스프레 갈라쇼 〈은빛 스테이지〉','11:30–12:30 추리쇼 〈늑대인간의 정체를 밝혀라!〉','13:00–14:00 퀴즈쇼 〈인물수첩〉','14:30–15:30 드로잉쇼 〈오늘의 용의자〉','16:00–16:45 럭키드로우','17:15–17:35 코스프레 갈라쇼','17:45–18:00 클로징 인사']],
+['12/6 (일)',['11:00–11:20 코스프레 갈라쇼 〈은빛 스테이지〉','11:30–12:30 퀴즈쇼 〈인물수첩〉','13:00–14:00 드로잉쇼 〈오늘의 용의자〉','14:30–15:30 성우 토크쇼 〈취조실 토크〉','16:00–16:45 럭키드로우','17:15–17:35 코스프레 갈라쇼','17:45–18:00 클로징 인사']]];
+DETAIL.A02.mh=60;DETAIL.A02.map=[['⑦ 경품|수령처',4,4,20,26,'#f2c230'],['⑥ 이벤트 체험존',27,4,25,20,'#7a469b'],['⑤ 시연존',55,4,41,20,'#2f9e4f'],['④ 시연|대기존',72,27,24,14,'#55648a'],['③ 정류장|포토존',72,44,24,12,'#2a9bd6'],['② 메인 스테이지',25,30,44,24,'#d9479a'],['① 페가수스|포토존',4,36,18,20,'#2a9bd6']];
+DETAIL.A02.zones=['① LS 페가수스 포토존','② 메인 스테이지','③ 실버니아 정류장 포토존','④ 시연 대기존','⑤ 시연존','⑥ 이벤트 체험존','⑦ 경품 수령처'];
+DETAIL.A02.note='시간표와 부스 약도는 공식 이미지에서 읽었습니다. MC 도티·김효진. 드로잉쇼는 레바 작가.';
+DETAIL.A11.times=null;
+DETAIL.A11.days=[['12/4 (금) 카제나',['10:00 코스어 그리팅','11:00 퀴즈 타임 & 코스어 포토타임','12:30 오타게 배우기','13:00 디제잉 공연 (ESAI, 게스트 Mitsukiyo)','14:00 개발진과의 멀티 플레이','15:30 카시우스의 마술쇼','16:00 성우 라이브 더빙 (달리아 & 레노아)','17:00 개발진 OX 퀴즈 · 24K 골드 카드 럭키드로우']],
+['12/5 (토) 카제나',['10:00 코스어 그리팅','11:00 퀴즈 타임 & 코스어 포토타임','12:30 오타게 배우기','13:00 디제잉 공연 (ESAI, 게스트 Mitsukiyo)','14:00 개발진과의 멀티 플레이','16:00 밴드 공연 (도비비 & CielA)','17:00 개발진 OX 퀴즈 · 24K 골드 카드 럭키드로우']],
+['12/6 (일) 카제나',['10:00 코스어 그리팅','11:00 오타게 배우기','12:00 퀴즈 타임 & 코스어 포토타임','13:00 디제잉 공연 (ESAI, 게스트 Mitsukiyo)','14:00 개발진과의 멀티 플레이','16:00 밴드 공연 (도비비 & CielA)','17:00 개발진 OX 퀴즈 · 24K 골드 카드 럭키드로우']]];
+DETAIL.A11.gifts=[['카제나 · 함장 레벨 55 이상, 매일 10:00 부스 좌측 EVENT 존 (선착순 1일 150장)','핫피'],['카제나 · 함장 레벨 55 이상, 14:00부터','퍼스트존 입장 (무대 앞 우선 관람)'],['카제나 · 오타게 TIME 참여 (1일 50개)','카제나 응원봉'],['카제나 · 함장 인증 / SNS 팔로우&인증 / 돌발! 다이스 배틀','스킬 포토카드 팩 (랜덤 5매)'],['카제나 · 스탬프 릴레이 완주 또는 무대 프로그램 참여','게임 쿠폰'],['미래시 · X 팔로우 + 사전예약','왕 캔뱃지'],['미래시 · CBT 신청','행운 키링'],['미래시 · EVENT 참여','투명 포토카드 + 가챠권'],['미래시 · 최애 리터너 가챠','A상 스위치 2 + 이츠카 케이스, B상 리터너 키보드 + 마우스, C상 이츠카 담요, D상 말랑 키링, E상 L홀더']];
+DETAIL.A11.note='미래시는 코스어 런웨이 쇼와 코스어 사인회를 따로 진행합니다. 경품은 선착순이며 소진 시 조기 종료됩니다.';
+DETAIL.A25={zones:['스탬프 룰렛 (상시)','스태커배틀 강습회 (상시)','바운티 헌터 BP02','MAVAAM 작가 사인회'],
+ times:['바운티 헌터: 금·일 13:00–15:00, 토 13:00–14:30','MAVAAM 작가 사인회: 토요일만 14:30–15:30'],
+ gifts:[['스탬프 4개 모으기: 강습회 참가 / AGF 신규 플레이매트 구매 / 제품 구매·강습회 후기 SNS 인증 / 디스코드 입장 & X 팔로우 / 제품 4만 원 이상 구매','꽝 없는 룰렛 (부스터 박스, 스타터 덱, 프로모 슬리브 등)'],['룰렛 참가','프로모션 팩 1팩'],['바운티 헌터: 부스터 팩 1박스 구매 후 즉석 개봉','나온 카드 레어도에 따라 추가 경품']],
+ note:'사인회는 카드 또는 매시멀 상품 구매 후 스탬프를 받아야 참여할 수 있습니다.'};
+DETAIL.A26={zones:['EVENT 01 SNS 팔로우','EVENT 02 게임 체험','EVENT 03 설문조사 추첨'],
+ gifts:[['유튜브와 X 팔로우','캔뱃지'],['게임 참여 후 설문조사 참여','아크릴 키링 또는 아크릴 스탠드 (랜덤)'],['설문 참여자 중 5명 추첨 (행사 종료 후)','구글 기프트 카드 3만 원권']],note:'AGF 첫 참가.'};
+DETAIL.D20={zones:['코스어 7명 체키 촬영','전원 포토타임'],
+ times:['체키 11:00–12:00','전원 포토타임 12:00–12:30','체키 12:30–13:30','체키 13:30–14:30','전원 포토타임 14:30–15:00','체키 15:00–16:00','체키 16:00–17:00','체키 17:00–17:30','전원 포토타임 17:30–18:00'],
+ note:'체키는 회차마다 3명씩 교대합니다(요일별 조 편성은 이미지 참조). 참가 코스어: 정제니, 미오, 정다별이, 온양갱, 자몽, kkom, 심유이.'};
+DETAIL.A07.times=null;
+DETAIL.A07.days=[['12/4 (금)',['11:30–12:30 「가르쳐줘! 시나맨 선생님」','15:30–16:30 「가르쳐줘! 시나맨 선생님」']],['12/5 (토)',['10:30–11:30 「가르쳐줘! 시나맨 선생님」']],['12/6 (일)',['10:30–11:30 「가르쳐줘! 시나맨 선생님」','15:30–16:30 「가르쳐줘! 시나맨 선생님」']]];
+DETAIL.A07.note='시나맨이 시연존 체험판을 직접 플레이하는 무대입니다. 시간은 소폭 바뀔 수 있습니다.';
+DETAIL.A35.gifts.unshift(['아우터플레인 부스 방문','배포 굿즈 (재고 소진 시 종료)']);
+DETAIL.A35.times=['코스어 RORO·죠미 포토존 09:30–18:00 (30분 교대)','12:00–12:30 점심','14:30–15:30 체키타임 (금요일 기준)'];
+DETAIL.A13.zones=['무대·스크린','보상 데스크','SCON STORE','SCON FICTION','LAVANG 체험','puding AI'];
+DETAIL.A13.gifts=[['SCON QUEST: 부스 QR로 접속해 캐릭터 생성 → 퀘스트를 깨며 꾸미기 파츠 해금','컴플리트 특별 굿즈']];
+BST.splice(0,BST.length,
+ ['A17','니케 · 매일',['11:00 퀴즈 쇼','12:00 성우 토크','13:30 날개호 탑승','13:50 미니 게임','14:50 날개호 탑승','15:30 미니 콘서트'],'12/5 16:30 코스프레 미니 퍼레이드'],
+ ['A14','파레이돌리아 · 매일',['11:00 호흡 테스트','12:30 상영회','13:00 개발자 토크','15:30 리스닝 파티','17:00 상영회'],''],
+ ['A33','아스오라 · 매일',['10:00 웰컴','11:30 퀴즈·게스트','13:30 웰컴','15:00 퀴즈·게스트','16:30 럭키 드로우'],'게스트: 4일 앙리형·고뇨, 5일 마재·강퀴, 6일 김나성'],
+ ['A04','요스타 · 날짜별',['13:00 명일방주 무대','14:00대 드로잉·버라이어티 쇼','15:10 작혼 마작 쇼 (토·일)','16:20 코스프레 쇼 (일 17:00)','럭키 드로우 하루 2회'],'일 16:15 스텔라 소라 라이브 밴드'],
+ ['A02','실버 팰리스 · 매일',['11:00 갈라쇼','11:30 추리쇼·퀴즈쇼','13:00·14:30 토크쇼·드로잉쇼','16:00 럭키드로우','17:15 갈라쇼'],'날짜마다 순서가 다릅니다'],
+ ['A11','카제나 · 매일',['10:00 코스어 그리팅','13:00 디제잉 공연','14:00 개발진 멀티 플레이','16:00 더빙(금)·밴드(토·일)','17:00 OX 퀴즈·럭키드로우'],'금 15:30 마술쇼'],
+ ['A16','아주르 프로밀리아 · 매일',['11:00 코스어 전원 쇼','코스프레 쇼 3회 추가','퀴즈쇼·타임어택'],'정확한 시각은 미확인'],
+ ['A07','아크시스템웍스',['금 11:30, 15:30','토 10:30','일 10:30, 15:30'],'「가르쳐줘! 시나맨 선생님」'],
+ ['A25','스태커배틀',['바운티 헌터 13:00','토 14:30 작가 사인회'],''],
+ ['D20','미스틱뮤즈 · 매일',['12:00 전원 포토타임','14:30 전원 포토타임','17:30 전원 포토타임'],'그 사이는 체키 촬영'],
+ ['A12','브라운더스트2',['12/5 개발진과의 만남','오디오 쇼 2종','도전! 쁘든벨','피날레 공연'],'시각은 미확인'],
+ ['A10','트릭컬 비공식 부스',['10:00–18:00 매 정각 깜짝 타임','17:00 쿠션 추첨'],'']);
+const dayblock=d=>d.days?`<div class="daycols">${d.days.map(x=>`<div><b>${esc(x[0])}</b>${x[1].map(t=>`<span class="tp t">${esc(t)}</span>`).join('')}</div>`).join('')}</div>`:'';
+
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
 const q=encodeURIComponent, byId=Object.fromEntries(B.map(b=>[b.id,b]));
@@ -862,7 +919,7 @@ function mini(d){if(!d.map)return '';const H=d.mh||60;
 function detail(id){const d=DETAIL[id];if(!d)return imgs(id)+xp(id);
  return (d.map?`<h4>부스 안 약도</h4>${mini(d)}`:'')+
   (d.zones?`<h4>구성</h4><div>${d.zones.map(z=>`<span class="tp">${esc(z)}</span>`).join('')}</div>`:'')+
-  (d.times?`<h4>부스 무대·프로그램</h4><div>${d.times.map(z=>`<span class="tp t">${esc(z)}</span>`).join('')}</div>`:'')+
+  (d.days?`<h4>부스 무대 · 날짜별</h4>${dayblock(d)}`:'')+(d.times?`<h4>부스 무대·프로그램</h4><div>${d.times.map(z=>`<span class="tp t">${esc(z)}</span>`).join('')}</div>`:'')+
   (d.gifts?`<h4>받을 수 있는 것</h4>${d.gifts.map(g=>`<div class="gain"><span>${esc(g[0])}<b>${esc(g[1])}</b></span></div>`).join('')}`:'')+
   (d.buy?`<h4>파는 것</h4><div>${d.buy.map(z=>`<span class="tp b">${esc(z)}</span>`).join('')}</div>`:'')+
   (d.note?`<p class="note">${esc(d.note)}</p>`:'')+
@@ -908,7 +965,8 @@ $('#chaps').innerHTML=CHAP.map((c,i)=>{const id=c[0],b=byId[id],d=DETAIL[id]||{}
   ${col('받을 수 있는 것',d.gifts&&d.gifts.map(g=>`<div class="gain"><span>${esc(g[0])}<b>${esc(g[1])}</b></span></div>`).join(''))}
   ${col('파는 것',d.buy&&d.buy.map(z=>`<span class="tp b">${esc(z)}</span>`).join(''))}
   ${col('무대·프로그램',d.times&&d.times.map(z=>`<span class="tp t">${esc(z)}</span>`).join(''))}
-  ${d.zones||d.gifts||d.buy||d.times?'':`<div class="cc"><p>${esc(b.desc)}</p></div>`}</div>
+  ${d.zones||d.gifts||d.buy||d.times||d.days?'':`<div class="cc"><p>${esc(b.desc)}</p></div>`}</div>
+  ${d.days?`<h4>부스 무대 · 날짜별</h4>${dayblock(d)}`:''}
   ${d.note?`<p class="note">${esc(d.note)}</p>`:''}${xp(id)}
   <div class="lbtn">${b.url?`<a class="main" href="${esc(b.url)}" target="_blank" rel="noopener">공식</a>`:''}${(d.src||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">출처: ${esc(x[0])}</a>`).join('')}</div></article>`}).join('');
 
