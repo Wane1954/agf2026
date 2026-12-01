@@ -1538,6 +1538,12 @@ addD('D04',{note:'팬 제작 지도는 한정 굿즈를 판매가 아니라 현�
 addD('D10',{note:'팬레터 전달, 현장 구독 인증 이벤트가 있습니다(팬 제작 지도 정리).',src:[REF]});
 addD('D11',{note:'12/6 파트너즈 팬미팅은 11:00–18:00에 진행됩니다(팬 제작 지도 정리).'});
 
+// 이미지 정리: 같은 이미지는 한 번만, 브랜드별로 묶고 그 안에서 안내 → 이벤트·특전 → 무대·일정 → 굿즈 → 코스어 순서로
+(()=>{const BR=[['스텔라 소라'],['명일방주'],['작혼'],['카제나'],['미래시'],['스마일게이트'],['대원씨아이','포토존','특전 인증','사인지'],['학산','코믹팝','세미나','아트웍스','캘린더'],['니벨아레나','니벨','복권','김연우','코스어 라인업'],['AMNIBUS'],['이치방쿠지'],['굿스마일'],['메가하우스'],['부시로드','아워 노트'],['아우터플레인'],['지니뮤직'],['홀로나츠','홀로라이브'],['블루 아카이브'],['니케','도로롱'],['걸즈 밴드 크라이','걸밴크'],['헌터×헌터','나라홈데코'],['비스크 돌','박스판'],['트릭컬'],['ReGLOSS']];
+ const brand=l=>BR.findIndex(a=>a.some(k=>l.includes(k)));
+ const ty=l=>/키 ?비주얼/.test(l)?5:/코스어|출연진/.test(l)?4:/이벤트|특전|스탬프|미션|복권|추첨|경품|럭키드로우|가챠/.test(l)?1:/무대|타임|시간표|프로그램|스테이지|게스트|일정|DAY|세트리스트|상영관|시연/.test(l)?2:/위치|부스 공개|부스 안내|부스 가이드|가이드|조감|소개|참가 안내|출전 안내|행사 안내|총정리|타운|이벤트 맵/.test(l)?0:3;
+ for(const id in IMG){const seen=new Set(),L=IMG[id].filter(p=>!seen.has(p[1])&&seen.add(p[1]));const ord=[];L.forEach(p=>{const b=brand(p[0]);if(b>=0&&!ord.includes(b))ord.push(b)});
+  IMG[id]=L.map((p,i)=>({p,i,b:brand(p[0])<0?-1:ord.indexOf(brand(p[0])),t:ty(p[0])})).sort((x,y)=>x.b-y.b||x.t-y.t||x.i-y.i).map(x=>x.p)}})();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
 const q=encodeURIComponent, byId=Object.fromEntries(B.map(b=>[b.id,b]));
@@ -1907,7 +1913,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b33';
+const BUILD='b34';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
