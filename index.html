@@ -1720,6 +1720,19 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
  a('B10',['크런치롤 부스 (보도 사진)','https://static.inven.co.kr/column/2026/11/13/news/i1049134052.jpg']);
  a('A15',['출품작 3종 키 비주얼','https://static.inven.co.kr/column/2026/10/28/news/i1139019333.jpg']);
  a('A09',['부스 조감도','https://cdn.newstoon.co.kr/news/photo/202611/82049_105837_1943.png'],['키 비주얼','https://cdn.newstoon.co.kr/news/photo/202611/82049_105836_1933.jpg'])})();
+// 2026-12-01: 학산(@haksan_comic) 계정 재조사 — 각 공지의 2번째 이후 이미지까지 모두
+(()=>{const add=(l,ids,from)=>ids.split(',').forEach((k,i,A)=>IMG.B03.push([l+(A.length>1||from?' '+(i+(from||1)):''),'t:'+k]));
+ add('학산 윈터 페스타 안내','HWWBb7pasAAqtAF,HXeZ7SybsAAPikz');
+ add('학산 부스 안내','HX4Da9hbkAEn9MG,HX4Da9sbIAAux59,HX4Da9ebsAAAXXg');
+ add('학산 입장 특전','HX4DTj3bUAE-lFE,HX4DTk0aoAAQISc,HX4DTkQbAAA8njW,HX4DTkHaoAAQR4-,HX4DTj5bUAAdn9B,HX4DTkAasAAQtXn,HX4DTkNbkAAAP-k,HX4DZXKaQAAslJT',2);
+ add('학산 원화존','HYCjDNuaIAA-1Da,HYCjDNpaMAE5vX-,HYCjDNdbgAA5i5W,HYCjHxVboAAuVCR,HYCjHxabwAADZ2V,HYCjHx1aAAAPLYx',2);
+ add('학산 코믹 라인업','HWqoRqsa8AAMrgr,HWqoRq_a8AATqGP');
+ add('학산 라이징 만화','HYIx39GbYAA0ncA,HYIx4EmakAAQVeK,HYIx4EhawAAJQ7q,HYIx4EiaMAAfnIy');
+ add('학산 웹툰 MD','HXaIsfma4AAx9E6,HXaIsdKagAMM5b_,HXaIsfqaQAAmH79,HXaIsf5bwAAn-Is,HXaIsf1aIAArFJm,HXaIsfjbUAAFmTT,HXaIsf3bgAA4Icv,HXaIsfnbMAA3s18');
+ add('아트웍스 3권 미리보기','HYcYkD2a4AAlqPp,HYcYkD2aUAAL0LG,HYcYkD3b0AAjFg4,HYcYkD5a8AAMgJn,HYcYkD3aQAAuVHL,HYcYkDwbMAAdL54',2);
+ add('2027 캘린더','HYWSLPlbQAI4-0n,HYWSLPkb0AAZmcc,HYWSLQIb0AA4qhi,HYWSLPna8AEj3yD,HYWSLPlbQAENNUm,HYWSLPnawAAkYPF,HYWSLPna8AAKpbe,HYWSLPhaEAASglj',2);
+ add('코믹팝 윈터 나이트 파티','HXeh8UIacAEvswM,HYH2mZuacAAu64v,HYH2pEuboAE3ble,HYH2qGNaYAA_PIK,HYH2rGRaUAEssq_,HYH2sBOb0AAYgVA');
+ add('코믹팝 대원 모집 초콜릿','HYHZmEnaAAACnnP,HYHZoEhboAErVk1,HYHZpVdagAAY6Q7,HYHZqiAaQAAA0ul')})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2153,7 +2166,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b61';
+const BUILD='b62';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
