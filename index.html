@@ -675,6 +675,19 @@ main>section>.hint{margin-top:-4px}
 .legend.has button[aria-pressed=false]{opacity:.35}
 .legend button[aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--cc)}
 @media (max-width:640px){.legend button{min-height:36px;padding:4px 11px} body.mt #map .legend{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -4px 0;padding:4px} body.mt #map .legend::-webkit-scrollbar{display:none} body.mt #map .legend>*{flex:none}}
+
+/* ===== v36: 경로 표시 강화 ===== */
+.ropts label{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#mapsvg.rton .bt:not(.rsel){opacity:.3}
+#mapsvg.rton .bt.rsel rect{stroke:#1a2340;stroke-width:2;vector-effect:non-scaling-stroke}
+#rt .rcase{stroke-width:9}
+#rt .rline{stroke:#e02d6b;stroke-width:4.5}
+#rt .ra{fill:#fff;stroke:#e02d6b;stroke-width:1.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#rt .rn circle{fill:#1a2340;stroke:#fff;stroke-width:2.5}
+#rt .rn.last circle{fill:#e02d6b}
+#rt .rtag rect{fill:#1a2340;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+#rt .rtag.e rect{fill:#e02d6b}
+#rt .rtag text{fill:#fff;font-weight:700;font-family:var(--f,sans-serif);text-anchor:middle;dominant-baseline:central}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -715,9 +728,11 @@ main>section>.hint{margin-top:-4px}
   <div class="tagbar" id="mtags"></div>
   <div class="rpanel panel" id="rpanel" hidden>
     <div class="rhead"><b>내 경로</b><span id="rsum"></span><button class="xbtn" data-rclose aria-label="내 경로 닫기">✕</button></div>
-    <div class="ropts"><label>출발 <select id="rstart"><option value="1">1홀 입구</option><option value="2">2홀 입구</option><option value="3">3홀 입구</option><option value="4">4홀 입구</option><option value="5">5홀 입구</option></select></label>
+    <div class="ropts"><label>출발 <select id="rstart"><option value="0">자동 (가장 짧은 입구)</option><option value="1">1홀 입구</option><option value="2">2홀 입구</option><option value="3">3홀 입구</option><option value="4">4홀 입구</option><option value="5">5홀 입구</option></select></label>
+      <label>도착 <select id="rend"><option value="">상관없음</option><option value="back">출발한 입구로</option><option value="1">1홀 입구</option><option value="2">2홀 입구</option><option value="3">3홀 입구</option><option value="4">4홀 입구</option><option value="5">5홀 입구 (스테이지 쪽)</option></select></label>
+      <label>방식 <select id="rmode"><option value="short">가장 짧게</option><option value="hall">홀 순서대로</option></select></label>
       <label class="rchk"><input type="checkbox" id="rprio"> 수량 한정 먼저</label>
-      <button class="tg" data-rauto>가까운 순으로 다시 짜기</button><button class="tg" data-redit aria-pressed="false">순서 바꾸기</button><button class="tg" data-rimg>이미지로 저장</button></div>
+      <button class="tg" data-rauto>다시 계산</button><button class="tg" data-redit aria-pressed="false">순서 바꾸기</button><button class="tg" data-rimg>이미지로 저장</button></div>
     <div class="rstrip" id="rstrip"></div>
     <ol class="rlist" id="rlist" hidden></ol>
   </div>
@@ -1794,7 +1809,7 @@ document.querySelector('nav.jump').addEventListener('click',e=>{const b=e.target
 applyMap();drawTL();drawLoot();draw();
 
 /* ---------- 내 경로 짜기: 찜한 부스를 도는 순서를 계산해 지도에 그린다 ---------- */
-const RS=Object.assign({on:false,start:3,prio:true,order:[],manual:false,edit:false},store.get('agf26route',{}));RS.on=false;RS.edit=false;
+const RS=Object.assign({on:false,start:0,end:'',mode:'short',prio:true,order:[],manual:false,edit:false,gate:3},store.get('agf26route',{}));RS.on=false;RS.edit=false;
 const rCenter=id=>{const p=POS[id];return [p[0]+p[2]/2,p[1]+p[3]/2]}, rGate=h=>[(HALLX[h-1]+HALLX[h])/2,1050];
 // 통로 길찾기: 부스·무대·시설을 장애물로 둔 격자에서 최단 거리를 구한다
 const NAV=(()=>{const C=6,X0=30,Y0=292,W=Math.ceil(1374/C),H=Math.ceil(766/C),blk=new Uint8Array(W*H);
@@ -1816,30 +1831,59 @@ const NAV=(()=>{const C=6,X0=30,Y0=292,W=Math.ceil(1374/C),H=Math.ceil(766/C),bl
  // 앞 구간이 끝난 자리에서 이어 걷는 전체 경로
  const walk=seq=>{let cur=node(seq[0]).cells[0];const out=[[X0+(cur%W+.5)*C,Y0+(Math.floor(cur/W)+.5)*C]];for(let k=1;k<seq.length;k++){const f=field(null,[cur]),T=node(seq[k]).cells;let best=-1,bd=1e9;T.forEach(c=>{if(f.dist[c]<bd){bd=f.dist[c];best=c}});if(best<0)continue;const o=[];let c=best;while(c>=0&&c!==cur){o.push([X0+(c%W+.5)*C,Y0+(Math.floor(c/W)+.5)*C]);c=f.prev[c]}out.push(...o.reverse());cur=best}return out};
  return {leg,path,walk,C}})();
-function planRoute(){const ids=[...fav].filter(id=>POS[id]);let head=[],rest=ids;
- if(RS.prio){head=PRIO.map(p=>p[0]).filter(id=>ids.includes(id));rest=ids.filter(id=>!head.includes(id))}
- const N=rest.length;if(!N)return head;const K=[head.length?head[head.length-1]:'g'+RS.start,...rest],D=K.map(a=>K.map(b=>a===b?0:NAV.leg(a,b).d));let order=[];
- if(N<=13){const FULL=1<<N,dp=new Float64Array(FULL*N).fill(1e12),pr=new Int16Array(FULL*N).fill(-1);
-  for(let i=0;i<N;i++)dp[(1<<i)*N+i]=D[0][i+1];
-  for(let m=1;m<FULL;m++)for(let i=0;i<N;i++){if(!(m&(1<<i)))continue;const v=dp[m*N+i];if(v>=1e12)continue;for(let j=0;j<N;j++){if(m&(1<<j))continue;const nm=m|(1<<j),nv=v+D[i+1][j+1];if(nv<dp[nm*N+j]){dp[nm*N+j]=nv;pr[nm*N+j]=i}}}
-  let bi=0,bv=1e13;for(let i=0;i<N;i++)if(dp[(FULL-1)*N+i]<bv){bv=dp[(FULL-1)*N+i];bi=i}
-  let m=FULL-1,i=bi;while(i>=0){order.push(i);const p=pr[m*N+i];m^=(1<<i);i=p}order.reverse()}
- else{const left=rest.map((_,i)=>i);let cur=0;while(left.length){let b=0,bd=1e12;left.forEach((i,k)=>{if(D[cur][i+1]<bd){bd=D[cur][i+1];b=k}});const i=left.splice(b,1)[0];order.push(i);cur=i+1}
-  const dd=(a,b)=>D[a][b];let imp=true,g=0;while(imp&&g++<60){imp=false;for(let i=0;i<order.length-1;i++)for(let k=i+1;k<order.length;k++){const a=i?order[i-1]+1:0,b=order[i]+1,c=order[k]+1,d=k+1<order.length?order[k+1]+1:-1;const before=dd(a,b)+(d<0?0:dd(c,d)),after=dd(a,c)+(d<0?0:dd(b,d));if(after<before-1){const seg=order.slice(i,k+1).reverse();order.splice(i,seg.length,...seg);imp=true}}}}
- return [...head,...order.map(i=>rest[i])]}
-function syncRoute(){const ids=[...fav].filter(id=>POS[id]);if(RS.manual){RS.order=RS.order.filter(id=>ids.includes(id));ids.forEach(id=>{if(!RS.order.includes(id))RS.order.push(id)})}else RS.order=planRoute();
- store.set('agf26route',{start:RS.start,prio:RS.prio,order:RS.order,manual:RS.manual})}
-function drawRoute(){syncRoute();let g=svg.querySelector('#rt');if(g)g.remove();const btn=$('[data-myroute]');btn.setAttribute('aria-pressed',RS.on);$('#rpanel').hidden=!RS.on;
+// 경로 계산: 구간 거리는 통로 길찾기 값. 묶음(한정 먼저 → 나머지, 또는 홀별)을 이어 붙여 전체 최단을 구한다.
+const rMemo=new Map(),rD=(a,b)=>{if(a===b)return 0;const k=a+'|'+b;let v=rMemo.get(k);if(v===undefined){v=NAV.leg(a,b).d;rMemo.set(k,v)}return v};
+const rMeters=c=>Math.round(c*0.6*0.226/10)*10;
+function rSolve(startKey,groups,endKey){let pn=[startKey],pc=[0];const ph=[];
+ for(const G of groups){const N=G.length,init=new Array(N),from=new Array(N);
+  for(let j=0;j<N;j++){let b=0,bv=1e15;for(let i=0;i<pn.length;i++){const v=pc[i]+rD(pn[i],G[j]);if(v<bv){bv=v;b=i}}init[j]=bv;from[j]=b}
+  if(N<=15){const D=G.map(a=>G.map(b=>rD(a,b))),FULL=1<<N,dp=new Float64Array(FULL*N).fill(1e15),pr=new Int8Array(FULL*N).fill(-1);
+   for(let i=0;i<N;i++)dp[(1<<i)*N+i]=init[i];
+   for(let m=1;m<FULL;m++)for(let i=0;i<N;i++){if(!(m&(1<<i)))continue;const v=dp[m*N+i];if(v>=1e15)continue;const Di=D[i];for(let j=0;j<N;j++){if(m&(1<<j))continue;const nm=m|(1<<j),nv=v+Di[j];if(nv<dp[nm*N+j]){dp[nm*N+j]=nv;pr[nm*N+j]=i}}}
+   ph.push({G,N,from,pr,exact:true});pn=G;pc=Array.from({length:N},(_,i)=>dp[(FULL-1)*N+i])}
+  else{const D=G.map(a=>G.map(b=>rD(a,b)));let s=0;for(let j=1;j<N;j++)if(init[j]<init[s])s=j;let ord=[s];const left=new Set(G.map((_,i)=>i));left.delete(s);
+   while(left.size){const c=ord[ord.length-1];let b=-1,bv=1e15;left.forEach(i=>{if(D[c][i]<bv){bv=D[c][i];b=i}});ord.push(b);left.delete(b)}
+   const isLast=G===groups[groups.length-1],tail=o=>endKey&&isLast?rD(G[o[o.length-1]],endKey):0,len=o=>{let t=init[o[0]];for(let i=1;i<o.length;i++)t+=D[o[i-1]][o[i]];return t+tail(o)};let best=len(ord),imp=true,g=0;
+   while(imp&&g++<40){imp=false;
+    for(let i=0;i<N-1;i++)for(let k=i+1;k<N;k++){const o=ord.slice(0,i).concat(ord.slice(i,k+1).reverse(),ord.slice(k+1)),v=len(o);if(v<best-1){ord=o;best=v;imp=true}}
+    for(let i=0;i<N;i++)for(let k=0;k<N;k++){if(k===i)continue;const o=ord.slice(),x=o.splice(i,1)[0];o.splice(k,0,x);const v=len(o);if(v<best-1){ord=o;best=v;imp=true}}}
+   ph.push({G,N,from,ord,exact:false});pn=[G[ord[N-1]]];pc=[best-tail(ord)]}}
+ let bi=0,bv=1e15;for(let i=0;i<pn.length;i++){const v=pc[i]+(endKey?rD(pn[i],endKey):0);if(v<bv){bv=v;bi=i}}
+ let order=[],last=bi;for(let p=ph.length-1;p>=0;p--){const P=ph[p];let seq;
+  if(P.exact){seq=[];let m=(1<<P.N)-1,i=last;while(i>=0){seq.push(i);const q=P.pr[m*P.N+i];m^=(1<<i);i=q}seq.reverse()}else seq=P.ord;
+  order=seq.map(i=>P.G[i]).concat(order);last=P.from[seq[0]]}
+ return {order,cost:ph.length?bv:0,exact:ph.every(p=>p.exact)}}
+const rEnd=h=>RS.end==='back'?'g'+h:RS.end?'g'+RS.end:null;
+function planRoute(){const ids=[...fav].filter(id=>POS[id]);if(!ids.length)return {order:[],cost:0,gate:RS.start||RS.gate||3,exact:true};
+ const pri=RS.prio?PRIO.map(p=>p[0]).filter(id=>ids.includes(id)):[],rest=ids.filter(id=>!pri.includes(id));let best=null;
+ for(const h of (RS.start?[RS.start]:[1,2,3,4,5])){let variants;
+  if(RS.mode==='hall'){const by={};rest.forEach(id=>{const k=byId[id].hall||0;(by[k]||(by[k]=[])).push(id)});const hs=Object.keys(by).map(Number).sort((a,b)=>a-b);variants=[hs,hs.slice().reverse()].map(o=>o.map(k=>by[k]))}
+  else variants=[rest.length?[rest]:[]];
+  for(const v of variants){const r=rSolve('g'+h,(pri.length?[pri]:[]).concat(v),rEnd(h));if(!best||r.cost<best.cost)best=Object.assign(r,{gate:h})}}
+ return best}
+function routeCost(order,h){let t=0,p='g'+h;order.forEach(id=>{t+=rD(p,id);p=id});const e=rEnd(h);if(e&&order.length)t+=rD(p,e);return t}
+const routeSeq=()=>{const s=['g'+RS.gate,...RS.order],e=rEnd(RS.gate);if(e&&RS.order.length)s.push(e);return s};
+function syncRoute(){const ids=[...fav].filter(id=>POS[id]);
+ if(RS.manual){RS.order=RS.order.filter(id=>ids.includes(id));ids.forEach(id=>{if(!RS.order.includes(id))RS.order.push(id)});RS.gate=RS.start||RS.gate||3;RS.cost=routeCost(RS.order,RS.gate);RS.exact=false}
+ else{const r=planRoute();RS.order=r.order;RS.gate=r.gate;RS.cost=r.cost;RS.exact=r.exact}
+ RS.base=routeCost(ids,RS.gate);
+ store.set('agf26route',{start:RS.start,end:RS.end,mode:RS.mode,prio:RS.prio,order:RS.order,manual:RS.manual,gate:RS.gate})}
+// 경로 위 일정 간격으로 진행 방향 화살표
+function rArrows(line,gap,sz){let out='',acc=gap*.6;for(let i=1;i<line.length;i++){const a=line[i-1],b=line[i],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(!L)continue;let t=acc;while(t<L){const x=a[0]+dx*t/L,y=a[1]+dy*t/L,ang=Math.atan2(dy,dx)*180/Math.PI;out+=`<path class="ra" d="M${-sz},${-sz*.8} L${sz},0 L${-sz},${sz*.8} Z" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${ang.toFixed(0)})"/>`;t+=gap}acc=t-L}return out}
+function drawRoute(){syncRoute();let g=svg.querySelector('#rt');if(g)g.remove();$('[data-myroute]').setAttribute('aria-pressed',RS.on);$('#rpanel').hidden=!RS.on;
+ const O=RS.order,inR=new Set(O);svg.classList.toggle('rton',RS.on&&O.length>0);svg.querySelectorAll('.bt').forEach(el=>el.classList.toggle('rsel',RS.on&&inR.has(el.dataset.id)));
  if(!RS.on){if(PORT&&document.body.dataset.tab==='map')fitMap();return}
- const O=RS.order,pts=[rGate(RS.start),...O.map(rCenter)].map(p=>PT(p[0],p[1]));
- const seq=['g'+RS.start,...O];let line=NAV.walk(seq);
- line=line.filter((p,i,A)=>{if(!i||i===A.length-1)return true;const a=A[i-1],b=A[i+1];return (p[0]-a[0])*(b[1]-p[1])!==(p[1]-a[1])*(b[0]-p[0])}).map(p=>PT(p[0],p[1]));
- $('#rstart').value=RS.start;$('#rprio').checked=RS.prio;$('[data-redit]').setAttribute('aria-pressed',RS.edit);$('#rlist').hidden=!RS.edit;
- $('#rsum').textContent=O.length?`${O.length}곳`+(RS.manual?' · 직접 정한 순서':''):'';
- $('#rstrip').innerHTML=O.length?`<span class="rgate">${RS.start}홀 입구</span>`+O.map((id,i)=>`<i>›</i><button class="rstop" data-goto="${id}" style="${cstyle(id[0])}"><b>${i+1}</b>${id}<em>${esc(short(byId[id]))}</em></button>`).join(''):'<p class="note">담은 부스가 없습니다. 지도에서 부스를 누른 뒤 ☆를 눌러 찜하면 여기에 순서가 만들어집니다.</p>';
+ const e=rEnd(RS.gate),pts=[rGate(RS.gate),...O.map(rCenter)].map(p=>PT(p[0],p[1]));
+ const line=NAV.walk(routeSeq()).filter((p,i,A)=>{if(!i||i===A.length-1)return true;const a=A[i-1],b=A[i+1];return (p[0]-a[0])*(b[1]-p[1])!==(p[1]-a[1])*(b[0]-p[0])}).map(p=>PT(p[0],p[1]));
+ $('#rstart').value=RS.start;$('#rend').value=RS.end;$('#rmode').value=RS.mode;$('#rprio').checked=RS.prio;$('[data-redit]').setAttribute('aria-pressed',RS.edit);$('#rlist').hidden=!RS.edit;
+ const m=rMeters(RS.cost),save=RS.base>0?Math.round((1-RS.cost/RS.base)*100):0;
+ $('#rsum').textContent=O.length?`${O.length}곳 · 약 ${m.toLocaleString()}m`+(RS.manual?' · 직접 정한 순서':save>=3?` · 담은 순서보다 ${save}% 짧음`:'')+(!RS.manual&&!RS.exact?' · 근사 계산':''):'';
+ $('#rstrip').innerHTML=O.length?`<span class="rgate">${RS.gate}홀 입구${RS.start?'':' · 자동'}</span>`+O.map((id,i)=>`<i>›</i><button class="rstop" data-goto="${id}" style="${cstyle(id[0])}"><b>${i+1}</b>${id}<em>${esc(short(byId[id]))}</em></button>`).join('')+(e?`<i>›</i><span class="rgate">${e.slice(1)}홀 입구 도착</span>`:''):'<p class="note">담은 부스가 없습니다. 지도에서 부스를 누른 뒤 ☆를 눌러 찜하면 여기에 순서가 만들어집니다.</p>';
  $('#rlist').innerHTML=O.map((id,i)=>`<li><b>${i+1}</b><span>${id} ${esc(short(byId[id]))}</span><button data-rmv="${i},-1" aria-label="위로"${i?'':' disabled'}>▲</button><button data-rmv="${i},1" aria-label="아래로"${i<O.length-1?'':' disabled'}>▼</button><button data-rdel="${id}" aria-label="경로에서 빼기">✕</button></li>`).join('');
- if(O.length){const NS='http://www.w3.org/2000/svg';g=document.createElementNS(NS,'g');g.id='rt';
-  const lp=line.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ');g.innerHTML=`<polyline class="rcase" points="${lp}"/><polyline class="rline" points="${lp}"/><circle class="rs" cx="${pts[0][0]}" cy="${pts[0][1]}" r="${PORT?13:8}"/>`+pts.slice(1).map((p,i)=>`<g class="rn"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${PORT?17:11}"/><text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="${PORT?19:12}">${i+1}</text></g>`).join('');svg.appendChild(g)}
+ if(O.length){const NS='http://www.w3.org/2000/svg';g=document.createElementNS(NS,'g');g.id='rt';const lp=line.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),K=PORT?1.6:1,ep=e&&e!=='g'+RS.gate?PT(rGate(+e.slice(1))[0],rGate(+e.slice(1))[1]):null;
+  const tagAt=(p,t,c)=>`<g class="rtag ${c}" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)})"><rect x="${-17*K}" y="${-9*K}" width="${34*K}" height="${18*K}" rx="${9*K}"/><text font-size="${10.5*K}">${t}</text></g>`;
+  g.innerHTML=`<polyline class="rcase" points="${lp}"/><polyline class="rline" points="${lp}"/>`+rArrows(line,PORT?70:90,PORT?6.5:5)+tagAt(pts[0],'출발','s')+(ep?tagAt(ep,'도착','e'):'')
+   +pts.slice(1).map((p,i)=>`<g class="rn${i===O.length-1&&!e?' last':''}"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${11*K}"/><text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="${12*K}">${i+1}</text></g>`).join('');svg.appendChild(g)}
  if(PORT&&document.body.dataset.tab==='map')fitMap()}
 $('#zoom').addEventListener('click',e=>{if(e.target.closest('[data-myroute]')){RS.on=!RS.on;drawRoute();if(RS.on&&!PORT)$('#rpanel').scrollIntoView({block:'nearest'})}});
 $('#rpanel').addEventListener('click',e=>{const t=e.target;
@@ -1850,6 +1894,8 @@ $('#rpanel').addEventListener('click',e=>{const t=e.target;
  const del=t.closest('[data-rdel]');if(del){fav.delete(del.dataset.rdel);store.set('agf26fav',[...fav]);draw();applyMap();drawRoute();if(typeof drawNow==='function')drawNow()}});
 $('#rstart').addEventListener('change',e=>{RS.start=+e.target.value;drawRoute()});
 $('#rprio').addEventListener('change',e=>{RS.prio=e.target.checked;RS.manual=false;drawRoute()});
+$('#rend').addEventListener('change',e=>{RS.end=e.target.value;drawRoute()});
+$('#rmode').addEventListener('change',e=>{RS.mode=e.target.value;RS.manual=false;drawRoute()});
 /* ---------- 내 경로를 이미지로 저장 ---------- */
 async function routeImage(){const O=RS.order;if(!O.length)return null;try{await document.fonts.ready}catch(e){}
  const S=1.25,MWd=1374*S,MH=766*S,pad=40,cols=3,rowH=42,rows=Math.ceil(O.length/cols),head=112,W=MWd+pad*2,H=head+MH+34+rows*rowH+pad;
@@ -1857,7 +1903,7 @@ async function routeImage(){const O=RS.order;if(!O.length)return null;try{await 
  const F=(w,sz)=>`${w} ${sz}px "Noto Sans KR","Malgun Gothic",sans-serif`,NAVY='#1a2340',PINK='#e02d6b';
  c.textBaseline='middle';c.fillStyle=PINK;c.fillRect(0,0,W,8);
  c.fillStyle=NAVY;c.font=F(800,38);c.fillText('AGF 2026 내 경로',pad,52);
- c.fillStyle=PINK;c.font=F(700,20);c.fillText(`${RS.start}홀 입구 출발 · ${O.length}곳`,pad,90);
+ c.fillStyle=PINK;c.font=F(700,20);c.fillText(`${RS.gate}홀 입구 출발 · ${O.length}곳 · 약 ${rMeters(RS.cost).toLocaleString()}m`,pad,90);
  c.fillStyle='#69728a';c.font=F(500,16);c.textAlign='right';c.fillText('12.04 – 12.06 · KINTEX 제1전시장',W-pad,90);c.textAlign='left';
  const ox=pad,oy=head,X=x=>ox+(x-30)*S,Y=y=>oy+(y-292)*S,box=(r,col)=>{c.fillStyle=col;c.fillRect(X(r[0]),Y(r[1]),r[2]*S,r[3]*S)};
  c.fillStyle='#f5f6fa';c.fillRect(ox,oy,MWd,MH);
@@ -1867,8 +1913,8 @@ async function routeImage(){const O=RS.order;if(!O.length)return null;try{await 
  const inR=new Set(O);for(const id in POS){const p=POS[id],b=byId[id];if(!b)continue;const on=inR.has(id);c.globalAlpha=on?1:.32;c.fillStyle=MC[b.cat]||'#999';c.fillRect(X(p[0]),Y(p[1]),p[2]*S,p[3]*S);
   if(p[2]*S>30&&p[3]*S>15){c.globalAlpha=on?1:.55;c.fillStyle=b.cat==='B'?NAVY:'#fff';c.font=F(700,Math.min(15,p[3]*S*.55));c.fillText(b.code,X(p[0]+p[2]/2),Y(p[1]+p[3]/2)+1)}}
  c.globalAlpha=1;c.fillStyle='#8a94ab';c.font=F(600,14);for(let h=1;h<=5;h++)c.fillText(h+'홀 입구',X((HALLX[h-1]+HALLX[h])/2),oy+MH-14);
- const line=NAV.walk(['g'+RS.start,...O]);c.lineJoin='round';c.lineCap='round';c.beginPath();line.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.strokeStyle='#fff';c.lineWidth=9;c.stroke();c.strokeStyle=PINK;c.lineWidth=4.5;c.stroke();
- const g=rGate(RS.start);c.fillStyle=NAVY;c.beginPath();c.arc(X(g[0]),Y(g[1]),9,0,7);c.fill();
+ const line=NAV.walk(routeSeq());c.lineJoin='round';c.lineCap='round';c.beginPath();line.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.strokeStyle='#fff';c.lineWidth=9;c.stroke();c.strokeStyle=PINK;c.lineWidth=4.5;c.stroke();
+ const g=rGate(RS.gate);c.fillStyle=NAVY;c.beginPath();c.arc(X(g[0]),Y(g[1]),9,0,7);c.fill();
  const badge=(x,y,n,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=NAVY;c.fill();c.strokeStyle='#fff';c.lineWidth=2.5;c.stroke();c.fillStyle='#fff';c.font=F(700,r);c.textAlign='center';c.fillText(n,x,y+1)};
  O.forEach((id,i)=>{const p=rCenter(id);badge(X(p[0]),Y(p[1]),i+1,15)});
  const ly=oy+MH+34,cw=MWd/cols;O.forEach((id,i)=>{const col=Math.floor(i/rows),row=i%rows,x=ox+col*cw,y=ly+row*rowH+rowH/2;badge(x+16,y,i+1,15);c.textAlign='left';c.fillStyle=NAVY;c.font=F(700,19);c.fillText(id,x+42,y+1);
@@ -1913,7 +1959,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b35';
+const BUILD='b36';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
