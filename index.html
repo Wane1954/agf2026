@@ -1291,7 +1291,7 @@ function lbShow(id,i,dir){window.lbReset&&lbReset();const L=IMG[id];i=(i+L.lengt
   put(true)},{passive:true})})();
 document.addEventListener('click',e=>{const a=e.target.closest('.gal a');if(a&&!a.classList.contains('noimg')){e.preventDefault();lbShow(a.parentNode.dataset.gal,+a.dataset.i);return}
  const b=e.target.closest('#lb');if(!b)return;const k=e.target.closest('[data-lb]');if(k){k.dataset.lb==='x'?b.hidden=true:lbShow(lbS.id,lbS.i+ +k.dataset.lb,+k.dataset.lb)}else if(e.target.tagName==='IMG'){if(!PORT&&!e.target.closest('.lbcrop'))b.classList.toggle('zoomed')}else if(e.target.classList.contains('lbimg'))b.hidden=true});
-document.addEventListener('keydown',e=>{const b=$('#lb');if(!b||b.hidden)return;if(e.key==='Escape')b.hidden=true;else if(e.key==='ArrowRight')lbShow(lbS.id,lbS.i+1);else if(e.key==='ArrowLeft')lbShow(lbS.id,lbS.i-1)});
+document.addEventListener('keydown',e=>{const r=$('#rimg');if(r&&!r.hidden&&e.key==='Escape'){r.hidden=true;e.stopPropagation();return}const b=$('#lb');if(!b||b.hidden)return;if(e.key==='Escape')b.hidden=true;else if(e.key==='ArrowRight')lbShow(lbS.id,lbS.i+1,1);else if(e.key==='ArrowLeft')lbShow(lbS.id,lbS.i-1,-1);else return;e.stopPropagation();e.preventDefault()},true);
 const xp=id=>XP[id]?`<h4>공식 X 공지</h4><div class="lbtn">${XP[id].map(p=>`<a href="https://x.com/${p[1]}" target="_blank" rel="noopener">${esc(p[0])}</a>`).join('')}</div>`:'';
 
 // 공식 이미지에서 직접 읽은 내용 (2026-12-01)
@@ -2028,7 +2028,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b42';
+const BUILD='b43';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
