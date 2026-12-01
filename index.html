@@ -387,6 +387,78 @@ html.noscroll{overflow:hidden}
 .chapidx.dragging a,.gal.dragging a{pointer-events:none}
 .chapidx{padding-bottom:2px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
 .gal img{-webkit-user-drag:none}
+
+/* ===== v18: 접이식 묶음 · 휴대폰 하단 탭 ===== */
+details.acc>summary{list-style:none;display:flex;align-items:center;gap:8px}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary h4{margin:0}
+details.acc>summary em{font-style:normal;font-size:12.5px;font-weight:700;color:var(--muted)}
+details.acc[open]>summary{margin-bottom:8px}
+.sum,.mtab{display:none}
+@media (min-width:641px){details.acc>summary{pointer-events:none} details.acc>summary em{display:none}}
+@media (max-width:640px){
+  body.mt{padding-bottom:calc(62px + env(safe-area-inset-bottom,0px))}
+  body.mt nav.jump,body.mt .skip{display:none}
+  body.mt main>section{display:none;padding-top:14px}
+  body.mt[data-tab=map] main>section[data-tab=map],body.mt[data-tab=guide] main>section[data-tab=guide],body.mt[data-tab=stage] main>section[data-tab=stage],body.mt[data-tab=loot] main>section[data-tab=loot],body.mt[data-tab=info] main>section[data-tab=info]{display:block}
+  /* 머리말을 한 줄로 */
+  body.mt header.top{padding:0}
+  body.mt header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
+  body.mt header.top .eyebrow,body.mt header.top .kana,body.mt header.top .tape,body.mt header.top .spark,body.mt header.top .ticket dl{display:none}
+  body.mt header.top h1{font-size:20px;line-height:1.2;margin:0}
+  body.mt header.top .ticket{position:static;background:none;border:0;box-shadow:none;padding:0;margin:0;min-width:0;width:auto}
+  body.mt header.top #dday{position:static;display:inline-block}
+  body.mt main>section>h2{font-size:21px;margin-bottom:8px}
+  body.mt #guide>.hint,body.mt #map>.hint,body.mt #map>.note,body.mt #guide>.note{display:none}
+  /* 하단 탭 */
+  .mtab{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .mtab[hidden],html.noscroll .mtab{display:none}
+  .mtab button{appearance:none;border:0;background:none;font:inherit;font-size:11.5px;font-weight:700;color:#7b8496;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:0;padding:0;box-shadow:none;transition:color .15s}
+  .mtab svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .mtab button[aria-current=true]{color:#e02d6b}
+  .mtab button:active{transform:none;background:#f4f5f9}
+  /* 정보 탭: 제목만 보이고 누르면 펼침 */
+  section.fold{border-bottom:1px solid var(--line);padding:0!important;margin:0}
+  section.fold>h2{display:flex;align-items:center;justify-content:space-between;margin:0;padding:16px 2px;cursor:pointer;font-size:18px!important}
+  section.fold>h2::before{display:none}
+  section.fold>h2::after{content:'';width:9px;height:9px;border-right:2px solid #7b8496;border-bottom:2px solid #7b8496;transform:rotate(45deg);margin-right:6px;transition:transform .2s}
+  section.fold.open>h2::after{transform:rotate(-135deg)}
+  section.fold:not(.open)>*:not(h2){display:none}
+  section.fold.open{padding-bottom:16px!important}
+  /* 슬라이드: 요약 칩 + 접힌 묶음 */
+  .sum{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+  .sum span{font-size:13px;color:var(--muted);background:#f2f4f9;border-radius:99px;padding:4px 11px} .sum b{color:var(--ink)}
+  .cgrid{display:block}
+  details.acc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 14px;margin:8px 0;box-shadow:none}
+  details.acc>summary{min-height:48px;justify-content:space-between;cursor:pointer}
+  details.acc>summary h4{font-size:15.5px;flex:1}
+  details.acc>summary::after{content:'';width:8px;height:8px;border-right:2px solid #7b8496;border-bottom:2px solid #7b8496;transform:rotate(45deg);margin:0 4px 3px 8px;transition:transform .2s}
+  details.acc[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+  details.acc[open]{padding-bottom:12px}
+  details.acc .note{margin:0}
+  /* 굿즈: 한 줄 요약, 누르면 조건 */
+  .loot{padding:11px 13px;cursor:pointer}
+  .loot .lh{margin-bottom:3px}
+  .loot .do{display:none;margin-top:6px}
+  .loot.open .do{display:block}
+  .loot .get{font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .loot.open .get{display:block}
+  .lootg{gap:8px}
+}
+@media (max-width:640px){
+  body.mt footer{display:none} body.mt[data-tab=info] footer{display:block}
+  body.mt .prio{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;scrollbar-width:none;margin:0 -16px;padding:2px 16px 6px;scroll-snap-type:x proximity}
+  body.mt .prio::-webkit-scrollbar{display:none}
+  body.mt .prio .pr{flex:0 0 172px;scroll-snap-align:start}
+  body.mt #guide h3.sub{margin-top:14px}
+}
+@media (max-width:640px){
+  body.mt #sheet,body.mt #sheet.left{bottom:calc(68px + env(safe-area-inset-bottom,0px));max-height:44vh;z-index:31}
+  body.mt #sheet .sdet{display:none}
+  body.mt #sheet>p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:8px 0}
+  body.mt #sheet .toslide{width:100%;justify-content:center;background:var(--navy,#1a2340);color:#fff;border-color:transparent}
+  html.noscroll body.mt #sheet{bottom:max(8px,env(safe-area-inset-bottom,0px))}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -429,7 +501,7 @@ html.noscroll{overflow:hidden}
     <div class="zoom" id="zoom">
       <button data-hall="0" aria-pressed="true">전체</button><button data-hall="1">1홀</button><button data-hall="2">2홀</button><button data-hall="3">3홀</button><button data-hall="4">4홀</button><button data-hall="5">5홀</button>
       <span class="sp"></span><span id="mcount"></span>
-      <button data-big aria-pressed="false">크게 보기</button><button data-z="-1" aria-label="축소">－</button><button data-z="1" aria-label="확대">＋</button>
+      <button data-reset>초기화</button><button data-big aria-pressed="false">크게 보기</button><button data-z="-1" aria-label="축소">－</button><button data-z="1" aria-label="확대">＋</button>
     </div>
     <div class="mapscroll" id="mapscroll"><svg id="mapsvg" viewBox="30 292 1374 766" role="group" aria-label="AGF 2026 부스 배치도"></svg></div>
     <aside id="sheet" hidden aria-live="polite"></aside>
@@ -505,7 +577,7 @@ html.noscroll{overflow:hidden}
   </div>
   <h3 class="sub">편의시설 (누르면 지도에 표시)</h3>
   <div class="facb">
-    <button class="tg" data-fac="0">물품보관소 (유료)</button><button class="tg" data-fac="1">메이크업·탈의실</button>
+    <button class="tg" data-fac="0">물품보관소 (5,000원·현금)</button><button class="tg" data-fac="1">메이크업·탈의실 (무료)</button>
     <button class="tg" data-set="R01,R02,R03,R04,R05" data-label="충전·휴식">충전·휴식</button>
     <button class="tg" data-set="E01,E02,E03,R06" data-label="식음">식음</button>
     <button class="tg" data-set="R04,R05" data-label="스탬프 존">AGF 스탬프 존</button>
@@ -513,13 +585,19 @@ html.noscroll{overflow:hidden}
   </div>
   <h3 class="sub">운영 공지 (공식 X)</h3>
   <div class="panel"><ul>
-    <li>레드 스테이지는 토·일 첫 회차만 행사장 입장 검표와 무대 검표를 한 번에 합니다. 두 번째 회차부터는 팔찌를 먼저 받은 뒤 레드 대기 줄로 가야 합니다.</li>
+    <li><b>패스트 티켓</b>은 1홀 앞 패스트 전용 입구에서 08:00부터 검표하고 09:30부터 들어갑니다. 입장 순번 추첨은 없습니다.</li>
+    <li><b>3일권</b>은 재입장 전용 입구로 11:00부터 추가 검표 없이 들어갑니다.</li>
+    <li><b>물품보관소</b>는 행사장 안 1홀 출입구 옆입니다. 크기와 상관없이 가방 1개 5,000원, 현금만 받습니다. 귀중품은 맡길 수 없고, 중간에 일부만 꺼낼 수 없으며, 다시 맡기면 2,000원이 더 듭니다. 09:30–18:00.</li>
+    <li><b>탈의실</b>은 무료이고 5홀 쪽에 있습니다.</li>
+    <li><b>인포메이션 데스크</b>(로비, 5홀 입구 쪽)에서 레드 스테이지 잔여석 현장 번호표를 나눠 주고 스탬프 랠리 보상을 확인합니다. 공식 굿즈 판매처도 로비에 있습니다(배치도에는 없음).</li>
+    <li><b>AGF 입국 스탬프</b>는 NC 리프레시존에 있습니다(스탬프 랠리).</li>
+    <li>레드 스테이지는 매일 첫 회차만 행사장 입장 검표와 무대 검표를 한 번에 합니다(12/5 첫 회차 11:45 포함). 두 번째 회차부터는 팔찌를 먼저 받은 뒤 5홀 오른쪽 레드 대기 줄로 갑니다. 지정 좌석이며 서서 볼 수 없습니다.</li>
     <li>접이식 카트는 사용 제한이 없습니다. 혼잡할 때 통행에 방해되지 않게만 써 달라는 안내입니다.</li>
     <li>주최 측 짐 배송·택배 서비스는 없습니다.</li>
     <li>게스트에게 줄 선물은 지정된 선물박스에 넣습니다(위치와 가능 품목은 공식 X 이미지).</li>
     <li>설문조사에 참여하면 컬쳐랜드 상품권 5천 원권을 줍니다(2홀 출구 앞, 선착순).</li>
   </ul></div>
-  <p class="note">물품보관소 요금과 패스트 전용 입구 위치는 공개 자료에서 확인하지 못했습니다. 12세 이하에게 부적절한 콘텐츠가 있을 수 있습니다.</p>
+  <p class="note">위 내용은 AGF 공식 X의 입장·물품보관소·편의시설 안내 이미지에서 옮겼습니다. 12세 이하에게 부적절한 콘텐츠가 있을 수 있습니다.</p>
 </section>
 
 <section id="tips" style="--sec:#7a3df0">
@@ -568,6 +646,8 @@ html.noscroll{overflow:hidden}
     <li>윗치폼은 로그인 없이 공개 검색만 확인했습니다: <a href="https://witchform.com/w/search?keyword=AGF" target="_blank" rel="noopener">‘AGF’ 검색</a> · <a href="https://x.com/search?q=AGF%20%EC%84%A0%EC%9E%85%EA%B8%88&f=live" target="_blank" rel="noopener">X ‘AGF 선입금’</a></li></ul></details>
 </section>
 </main>
+<nav class="mtab" id="mtab" aria-label="화면 전환" hidden><button data-tab="map"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>지도</button><button data-tab="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM3 10l2-6h14l2 6M9 20v-6h6v6"/></svg>부스</button><button data-tab="stage"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>무대</button><button data-tab="loot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-4-6-3-4 0M12 7c1.5-4 6-3 4 0"/></svg>굿즈</button><button data-tab="info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>정보</button></nav>
+
 
 <footer><div class="wrap">부스 위치는 공식 배치도 이미지, 부스 설명은 공식 참가사 안내와 보도 기사에 따랐습니다. 프로그램·출연진·부스 위치는 주최 사정으로 바뀔 수 있으니 당일 아침 공식 X를 한 번 더 확인하세요. 나무위키 문서는 접근이 막혀 반영하지 못했습니다.</div></footer>
 
@@ -1058,6 +1138,93 @@ addD('B01',{note:'〈포그랜드〉 POGO 작가 팬사인회가 있습니다(�
 DETAIL.A04.zones=['요스타 중앙 무대','스텔라 소라 포토존 (캠핑 밴)','명일방주','작혼'];
 addX('A04',['스텔라 소라 부스 공개','StellaSoraKR/status/2127704257432281586']);IMG.A04.unshift(['스텔라 소라 부스 공개','t:HYccFb_akAAZp2b']);
 addD('A11',{note:'미래시 코스어 사인회에서는 코스어가 오렌지 꽃향 핸드크림을 직접 건네줍니다(공식 X).'});addX('A11',['미래시 부스 꿀팁','Miresi_kr/status/2127598571805716931']);
+// 2026-12-01 밤: 공식 계정을 계정 단위로 다시 훑어 추가한 내용
+DETAIL.A25.buy=['스타터덱 SD01 10,000원 (정가 12,000원)','부스터 BP01 〈심연에서 피는 꽃〉 1박스 28,000원 (정가 36,000원)','부스터 BP02 〈디 아키텍트〉 1박스 36,000원','슬리브 6종 각 11,000원, 6종 세트 60,000원','플레이매트 4종 각 28,000원 (SD 스태커 시리즈·BP03 신규 메인 스태커는 신상)','플레이매트 + ASP 카드 세트 2종 각 39,000원 (각 100개 한정)','플레잉 마커 4종 각 3,900원, 세트 13,000원 (AGF 신규 마커 포함)','아크릴 멀티스탠드 3종 16,000원 / 21,000원 / 16,000원'];
+addX('A25',['AGF 참가 안내','Stacker_TCG/status/2122613913888145668']);
+addI('A25',['플레이매트','t:HYB9fOXbcAAZLIZ'],['매트+ASP 세트','t:HYB9fOTaEAAa5L2'],['플레잉 마커','t:HYB9fOZbAAANW5o'],['아크릴 스탠드','t:HYB9fOaa4AAJ1Kw']);
+
+addD('C25',{buy:['레비아탄 목베개 (AGF 첫 판매)','랜덤 렌티큘러 뱃지 6종 (AGF 첫 판매)','PVC 젤리 랜덤 키링 14종','DORO의 몽글몽글 가습기는 A17 니케 공식 부스에서도 판매'],note:'1홀에서 가장 안쪽 끝입니다(공식 안내 이미지). 스노우볼 더 메모리즈 〈The Little Match DORO〉 미니는 이 부스가 아니라 A17 니케 공식 부스에서 팝니다.'});
+addX('C25',['GNFTOYZ 부스 안내','GNFTOYZ/status/2125514878672896289'],['DORO 가습기','GNFTOYZ/status/2126497011713331372'],['레비아탄 목베개','GNFTOYZ/status/2126135394655998337'],['렌티큘러 뱃지','GNFTOYZ/status/2126203072955478424'],['PVC 젤리 키링','GNFTOYZ/status/2127225124340580524'],['솜꼬리 부스 위치','somggori/status/2125514837065433156']);
+addI('C25',['부스 위치','t:HX9XhROa0AY_HKV'],['DORO 가습기','t:HYLVvlSbMAAdDRP'],['레비아탄 목베개','t:HYGMpc1bEAAXKeW'],['렌티큘러 뱃지','t:HYHKXkua8AAFEEH'],['PVC 젤리 키링','t:HYVoqkBacAEnbqO']);
+
+addD('A04',{note:'명일방주 구역은 붉은 리본 트리 옆에 붉은 드레스 차림의 아미야가 서 있습니다(공식 X).'});
+addX('A04',['명일방주 부스 공개','ArknightsKorea/status/2127705243245060422']);addI('A04',['명일방주 부스 공개','t:HYcgeuaaoAA3Q4y'],['명일방주 부스 2','t:HYcgfL5bUAAbYDD']);
+
+addD('A06',{zones:['부스 콘셉트: 칼데아 출장 별하늘 관측회','코스프레 콘테스트','대미지 트라이얼 대회','퀴즈','RZCOS 코스프레 무대'],times:['12/5 (토) 부스에서 9주년 기념 공식 방송'],gifts:[['부스 프로그램 참여','9주년 기념 굿즈 (무료 배포)']],buy:['9주년 기념 한정 굿즈 (현장 한정 수량)'],note:'프로그램 구성은 넷마블 보도자료 기준입니다. 세부 시간표와 배포 굿즈 목록은 공식 카페 공지(공식 X 글에 링크)에 있습니다.'});
+addX('A06',['부스 상세 안내','FateGO_KR/status/2124752292822048942'],['배포 굿즈 미리보기','FateGO_KR/status/2124752088613945498']);
+
+addX('A05',['사전 홍보 이벤트','GFLLC_KR/status/2126153250428821759'],['굿즈 추첨 이벤트','GFLLC_KR/status/2126151525349175719']);
+addD('A17',{buy:['스노우볼 더 메모리즈 〈The Little Match DORO〉 미니 (GNFTOYZ 신제품)']});
+addX('A17',['코스플레이어 발표','NIKKE_kr/status/2126244477002293740'],['스노우볼 신제품','GNFTOYZ/status/2126860733480833278']);addI('A17',['스노우볼 신제품','t:HYQgjwAbQAAKj1f']);
+addX('A12',['크리스마스 타운 공개','BROWNDUST2_KR/status/2123658913665167560'],['12/2 소개 라이브','BROWNDUST2_KR/status/2127288651994517720']);addI('A12',['타운 공개 1','t:HXi2Be_bEAAvXDT'],['타운 공개 2','t:HXi2DyEbsAATAwc'],['출연진 1','t:HXi2EbtbYAAtvIP'],['출연진 2','t:HXi2FXYbQAA8xng']);
+addX('A13',['양도끼 공개','SCON_Official/status/2125461982669062425']);addI('A13',['양도끼 공개','t:HX7oq5wbUAAiCYc']);
+addX('A14',['현장 특전 안내','Fareidolia_KR/status/2125831927127232667']);addI('A14',['현장 특전','t:HYBy9r7b0AAvOtk']);
+addD('A33',{note:'PC 버전 빌드를 이번에 처음 공개하며, PC와 모바일을 모두 시연할 수 있습니다(공식 X).'});
+addX('A33',['시나리오 상영관','Asora_KR/status/2124714556564148284'],['PC 버전 최초 시연','Asora_KR/status/2124699460647186889']);addI('A33',['상영관 1','t:HXxuYVYbkAA0dq9'],['상영관 2','t:HXxuY6tbcAAxnIJ'],['PC 시연','t:HXxuR1XaYAAOEOM']);
+
+addD('A11',{note:'A11은 1홀 왼쪽 벽에 붙어 있고, 부스 아래쪽이 카오스 제로 나이트메어 구역입니다(공식 안내 이미지).'});
+addX('A11',['미래시 프로그램·한정 굿즈','Miresi_kr/status/2125031654297117089'],['미래시 코스어 8명','Miresi_kr/status/2122253352624877824'],['미래시 핸드크림 이벤트','Miresi_kr/status/2125514829637251572'],['스마일게이트 부스 안내','sgstove/status/2122612673431150971'],['카제나 마술쇼 미리보기','CZN_Official_KR/status/2127281476823892417']);
+addI('A11',['미래시 프로그램','t:HX2aoXgasAAHh2c'],['미래시 가챠 경품','t:HX2apxAasAAKfdR'],['부스 위치','t:HXUI97RakAEezP8'],['미래시 코스어','t:HXNjD8OaoAAzY-Y']);
+
+addD('A03',{note:'〈페르소나4 리바이벌〉 래핑 차량이 서울 시내와 행사장 주변을 돕니다. 사진을 #P4R_자동차발견 해시태그로 올리면 선착순 10명에게 선물을 줍니다(공식 X).'});
+addX('A03',['P4R 래핑 차량','Atlus_korea/status/2126156558480339114']);
+addD('A15',{zones:['로스트소드'],note:'로스트소드가 작년에 이어 참가합니다. 굿즈와 현장 이벤트는 공식 유튜브 쇼츠로 안내했고, 공식 카페에 응원 글이나 방문 후기를 남기면 추첨으로 선물을 줍니다. 현장 프로그램 시간은 확인하지 못했습니다.'});
+addX('A15',['상세 정보 미리보기','LostSword_KR/status/2123295645264171324'],['참전 기념 이벤트','LostSword_KR/status/2127659256866566254']);
+addD('A22',{zones:['Be Missed and Remembered: The Letter from Mayoiga 시연'],note:'SPIDER HOTEL 현장 시연은 싱글 플레이만 됩니다(개발사 X).'});
+addX('A22',['SPIDER HOTEL','SpiderHotelGame/status/2127295238779904122'],['The Letter from Mayoiga','ovl_games/status/2127251523490992348']);
+addD('A32',{zones:['라스트오리진 신규 굿즈','코스프레','오프라인 이벤트','〈라스트오리진 2〉·〈마브러브 걸즈 가든〉 전시','비밀의 방 (신분증 지참)'],buy:['라스트오리진 럭키드로우 포토카드 (랜덤 7종) 1장 5,000원'],note:'부스 구성은 라스트오리진 공식 개발자 노트 기준입니다. 포토카드는 포카이브 기기로 뽑습니다.'});
+addX('A32',['개발자 노트 (부스 안내)','not_ficial_LO/status/2127553278229496226'],['라오 포토카드','POCAIVE_/status/2127221081006305389']);addI('A32',['럭키드로우 포토카드','t:HYVaAGLbwAAdR8D']);
+addX('A26',['부스 정보 안내','SilverRainKR/status/2122568434357850312']);
+addD('A07',{zones:['출전 타이틀: Fate/EXTRA Record, 월희 -A piece of blue glass moon-, 마법사의 밤, 페이트/스테이 나이트 REMASTERED, 페이트/할로우 아타락시아 REMASTERED']});
+addX('A07',['출전 타이틀','ASW_ASIA/status/2121078323346645145']);
+addX('A35',['코스어 라인업·부스 위치','OP_TWT_KR/status/2122612591205761262']);addI('A35',['코스어 라인업','t:HXUI5ltawAA7yTG']);
+addX('A02',['이벤트 안내','SilverPalace_KO/status/2125152462646473215']);addI('A02',['이벤트 안내','t:HX4G3q7awAA64ou']);
+addD('A31',{buy:['러브 딜리버리 주희 애프터 스토리 한정판 (19세 이용가)','AGF 2026 한정 럽딜 굿즈 (일부 19세 이용가)']});
+addX('A31',['한정 굿즈 라인업','sgstove/status/2123691960481497367']);addI('A31',['참가 안내','t:HXjeknebgAEEF3K'],['굿즈 라인업','t:HXjekNJbQAIq9Gt']);
+
+// 애니플러스
+addD('B02',{buy:['마법소녀 마도카☆마기카 × JS Corp. 팝업 굿즈','러브라이브! 니지가사키 극장판 제2장 신상 굿즈','리본 히어로 신상 굿즈','MD 부스 키오스크 랜덤 PVC 포토카드: 니지가사키 13종, 리본 히어로 4종, 마도카 〈발푸르기스의 회천〉 12종']});
+addX('B02',['홀로나츠 라인업·특전','ANIPLUS_SHOP/status/2126277356751118383'],['블루 아카이브 × 굿스마일','ANIPLUS_SHOP/status/2126279871236046940'],['니케 도로롱 × 굿스마일','ANIPLUS_SHOP/status/2126279870812696734'],['나라홈데코 헌터×헌터','ANIPLUS_SHOP/status/2126287421025202184'],['마도카 JS Corp.','ANIPLUS_SHOP/status/2126284918179155975'],['걸즈 밴드 크라이 × 라쿠야','ANIPLUS_SHOP/status/2126274838469779663'],['초 가구야 공주','ANIPLUS_SHOP/status/2126272321698808175'],['그 비스크 돌은 사랑을 한다','ANIPLUS_SHOP/status/2126269807192637571'],['니지가사키 굿즈','ANIPLUS_SHOP/status/2123697857643290627'],['리본 히어로','ANIPLUS_SHOP/status/2123692824394944581']);
+addI('B02',['홀로나츠 라인업 1','t:HYCvw7qbAAAk0iN'],['홀로나츠 라인업 2','t:HYCvx_PbIAA8ddU'],['블루 아카이브 굿스마일','t:HYGZsqlacAAegJ-'],['도로롱 굿스마일','t:HYGbb20bwAA1EgQ'],['나라홈데코','t:HYCx0HabYAA8wub'],['마도카 JS','t:HYCyPhNbAAAuhXY'],['걸즈 밴드 크라이','t:HYCuM3ab0AAZtxp'],['초 가구야 공주','t:HYG7ocEawAAJ0TT'],['비스크 돌','t:HYHlc6EacAAye6X'],['니지가사키','t:HXeiYzTbYAAvoqj'],['리본 히어로','t:HXiLLyOasAAi8YB']);
+addD('E02',{buy:['걸즈 밴드 크라이 자판기 캔 드링크 (디자인 11종 랜덤, 클리어 시트 9종 중 1종 랜덤 증정)']});
+addX('E02',['걸즈 밴드 크라이 캔 드링크','ANIPLUS_SHOP/status/2123718009717916081']);addI('E02',['걸밴크 캔 드링크','t:HXjv_-5aYAAhxiu']);
+
+// 대원미디어 그룹
+(()=>{const d=DETAIL.B03;const i=d.times.findIndex(t=>t.indexOf('코스어 런웨이')===0);const a=['코스어 런웨이: 메인 무대 11:00–12:00, 15:00–16:00 (12/4 니케, 12/5 블루 아카이브)','코스어 촬영회: 이벤트 존 13:00–14:00, 16:00–17:00 (당일 구매 영수증, 회차별 선착순)'];if(i>=0)d.times.splice(i,1,...a);else d.times.push(...a)})();
+addD('B03',{gifts:[['학산 금액별 특전 (도서·팬시·웹툰 굿즈·퍼즐): 2만 원↑ 1종, 5만↑ 3종, 9만↑ 5종, 13만↑ 7종, 18만↑ 10종, 20만↑ 12종','12/4 캔뱃지, 12/5 PVC 카드, 12/6 둘을 섞어 랜덤 (영수증 1건 기준, 선착순)'],['〈블루 아카이브 오피셜 아트웍스〉 1권 구매마다','아코디언 엽서 1개 (선착순)'],['대원씨아이 포토존 인증샷을 X·인스타에 올리기 (#대원씨아이AGF #대원씨아이, 공식 계정 태그)','구글플레이 기프트 1만 원 (10명 추첨)'],['대원씨아이 특전 사진을 X 인용으로 인증 (#대원씨아이AGF #대원씨아이_특전인증이벤트)','아크릴 칩 12종 세트 (5명 추첨, 12/14 이후 발표)'],['〈향기로운 꽃은 늠름하게 핀다〉 23권 특별판 A 구매 후 QR 응모폼에 영수증 올리기 (~12/11)','작가 친필 사인지 (10명 추첨)']],buy:['《원신 공식 일러스트집》 제3권 45,000원 (206쪽, 일러스트 160점 이상)','세미나의 칠링 보틀음료 각 5,600원 (홀로그램 포토카드 포함: 리오 아메리카노, 노아 아이스티, 유우카 블루 레몬에이드, 코유키 핑크 레몬에이드)','세미나의 핑거푸드 각 3,600원 (버터쿠키 + 동봉 특전, 4종)','먼작귀 스티커 5종 (스탠딩 스티커 2종, 씰스티커북, 스티커미니북, 목표달성스티커북)','대원 모집 초콜릿 (트레이딩 카드 동봉), 학산 웹툰 MD','니벨아레나 스텔라 블레이드·브라운더스트2 컬렉션 박스, 매트 세트, 덱 케이스, 아크릴 스탠드, 담요'],note:'니벨아레나 복권 경품은 날마다 다릅니다. 12/4 니케 플레이 매트 100명·레벨 존 매트 200명, 12/5 블루 아카이브 플레이 매트 100명·레벨 존 매트 200명, 12/6 니케·블루 아카이브 플레이 매트 각 50명·레벨 존 매트 각 100명이고, 나머지는 브라운더스트2 선후공 카드와 레벨 카운트 카드입니다. 코스어는 12/4 쿠라맛챠(신데렐라)·한혜리(아니스), 12/5 나코(유우카)·요나(리오). 대원씨아이 구역은 2홀과 3홀 사이 포토존 위쪽입니다.'});
+addX('B03',['대원씨아이 부스·이벤트 종합','dw_ci/status/2127614092827676767'],['대원씨아이 선행판매 라인업','dw_ci/status/2127280342990291384'],['학산 금액별 특전','haksan_comic/status/2123335174859718956'],['학산 제품별 특전','haksan_comic/status/2122956774659534953'],['세미나 WINTER NIGHT PARTY','haksan_comic/status/2126586904909066411'],['학산 웹툰 MD','haksan_comic/status/2124774955221160137'],['대원 모집 초콜릿','haksan_comic/status/2126224514971214131'],['니벨아레나 복권 이벤트','daewonmedia_tv/status/2125123412674961732'],['니벨아레나 코스어 이벤트','NivelArena/status/2125484636331778268'],['니벨아레나 성우 사인회','NivelArena/status/2125152464236052889'],['니벨아레나 판매 물품','NivelArena/status/2120365909579600132'],['니벨아레나 부스 위치','NivelArena/status/2125529936702115879']);
+addI('B03',['대원씨아이 위치','t:HYbNn0iacAA7vQe'],['포토존 미리보기','t:HYbNq98aYAA5pdg'],['포토존 인증 이벤트','t:HYbNq97akAAmw2Y'],['특전 인증 이벤트','t:HYbNsOHaUAA02Hm'],['사인지 이벤트','t:HYbNtCRbUAAf3LE'],['학산 금액별 특전','t:HXeZ7S0a4AAjS-l'],['학산 캔뱃지 1','t:HXeZ7QLa4AATZVA'],['학산 캔뱃지 2','t:HXeZ7SyagAAwerG'],['학산 제품별 특전','t:HXZBst1bgAAAWtL'],['세미나 음료·푸드','t:HYH2nlkaoAAy8sX'],['복권 12/4','t:HX3zXu9asAAkecg'],['복권 12/5','t:HX3zYdIbEAAVr7g'],['복권 12/6','t:HX3zZHfb0AAUVgF'],['니벨 코스어 이벤트','t:HX8zjbZa8AAX4bv'],['김연우 성우 이벤트','t:HX3tkZka8AAb3tp']);
+
+// 굿즈·출판
+addX('C01',['굿스마일 참가 안내','GoodsmileP/status/2121170687331381368'],['메가하우스 구매 특전','MegahouseStore/status/2126517846247358812']);addI('C01',['굿스마일 참가 안내','t:HW_pfstbIAAxQVh']);
+addX('C02',['부스 위치 안내','smc_comics_smc/status/2122947916956594649']);addI('C02',['부스 위치','t:HXYbCrgbQAEbTgo']);
+addD('C04',{note:'리디에서 〈리코리스 리코일〉 e북 할인 이벤트를 함께 엽니다(온라인).'});
+addX('C04',['COMIC LINE-UP','YNKMEDIA_X/status/2125882251888197672'],['부스 위치','YNKMEDIA_X/status/2122964056806175146'],['RIDI 할인','YNKMEDIA_X/status/2127331802427625909']);addI('C04',['라인업','t:HYCOOIwaMAAw0V8'],['부스 위치','t:HXZIQTPakAADI2P']);
+addD('C08',{buy:['〈학생회에도 구멍은 있다!〉 13권 (선행)','〈묘쌤은 이렇게 말했다〉 12권 (선행)'],note:'박스판 구성: vol.2는 6–10권 + 일러스트·만화 카드 각 5종, 렌티큘러 카드, 패브릭 포스터, 8권 한정판 소책자. vol.3는 11–15권 + 카드 각 5종, 포토 카드 15종, 아크릴 플레이트 등. 온라인 서점 배본은 12/9 예정.'});
+addX('C08',['부스 안내·선행 판매','SomyMedia/status/2123293603711897839'],['박스판 vol.3','SomyMedia/status/2124417917802684917'],['박스판 vol.2','SomyMedia/status/2124035396501987537']);addI('C08',['위치 안내','t:HXd0ELfaIAAUw-o'],['박스판','t:HXd0MJubkAA1Stz'],['박스판 vol.3','t:HXty0TrbwAAPAVv'],['박스판 vol.2','t:HXoW6r6acAArkfm']);
+addD('C13',{times:['인형탈 아미코짱 그리팅 매일 12:30–12:45','13:30–13:45','14:30–14:45','15:40–15:55'],buy:['트릭컬 리바이브: 아크릴 스탠드 7종 각 11,000원, 퍼즐형 아크릴 키홀더 7종 각 8,800원, 마그넷 시트 8종 각 7,700원','트릭컬 리바이브: 아크릴 식기 받침대 3종 각 9,900원, 엽서 앨범 22,000원, 엽서북 2종 각 22,000원','트릭컬 리바이브: 게이밍 쿠션 2종 각 88,000원, 다이컷 캐릭터 쿠션 2종 각 66,000원, 랜덤 양면 아크릴 키홀더 1개 9,900원 (1박스 6개 59,400원)','hololive English in Monotones: 아크릴 스탠드 6종 각 20,000원, 다이컷 스티커 각 8,000원, 컬렉션 카드 각 5,000원, 멀티 파우치 각 43,000원, 티셔츠 각 50,000원','도로롱 액션 하비 컬렉션 (움직이는 전동 피규어), 니케·브라운더스트2·니어:오토마타 피규어','유즈소프트 사노바위치, 브라운더스트2, 엘프 마을 시리즈','아틀리에·BLUE REFLECTION·DEAD OR ALIVE·와룡 2·진・삼국무쌍 ORIGINS, 몬스터 헌터·바이오하자드'],gifts:[['트릭컬 상품 30,000원 구매마다','스티커 1장 (5종 중 랜덤)'],['홀로라이브 상품 25,000원 구매마다','특전 카드 1장'],['아미코짱 그리팅 참여','사진 촬영과 선물']],note:'혼잡하면 그리팅 촬영이 제한되거나 중단될 수 있습니다.'});
+addX('C13',['트릭컬 판매 라인업','amiami_k_event/status/2127689161474019475'],['아미코 그리팅','amiami_k_event/status/2126240865127375357'],['hololive EN','amiami_k_event/status/2126239777569870243'],['도로롱 전동 피규어','amiami_k_event/status/2126239626612682982'],['브라운더스트2','amiami_k_event/status/2126240109402173869'],['유즈소프트','amiami_k_event/status/2126240864598933991'],['코에이 테크모 라인업','amiami_k_event/status/2126240612668317712'],['캡콤 라인업','amiami_k_event/status/2126240361043657173'],['엘프 마을','amiami_k_event/status/2126239858423452075']);
+addI('C13',['트릭컬 라인업','t:HYbTVuNa4AAa01P'],['아미코 그리팅','t:HYC0gsXbYAAb8YX'],['hololive EN','t:HYHrzuGa0AAvR9Y'],['도로롱 피규어','t:HYCwh9pagAAkYDP'],['브라운더스트2','t:HYCx8xTbsAAOenz'],['유즈소프트','t:HYCzqHDaoAAZ7Sc'],['코에이 테크모','t:HYCzRQOaYAAoRY3'],['캡콤','t:HYCyT-pbIAA4s4g'],['엘프 마을','t:HYCxufBacAAiB_v']);
+addX('C19',['ReGLOSS 굿즈 라인업','E_staregg/status/2120462492552094194']);addI('C19',['라인업 1','t:HW1jGfsb0AAmxbM'],['라인업 2','t:HW1itzYaMAA_7HM']);
+addD('C22',{zones:['카드 전시: 명탐정 코난 TCG, 귀멸의 칼날, 가정교사 히트맨 리본, 내가 키운 S급들, 역대급 영지 설계사, 괴수 8호','굿즈 전시: 진격의 거인, 다이아몬드 에이스']});
+addX('C22',['카드·굿즈 라인업','H_P_goods/status/2126239618374771047']);addI('C22',['라인업 1','t:HYCkolkaQAATPNI'],['라인업 2','t:HYCkoljboAA2CfC'],['라인업 3','t:HYCkoloakAEyTRr']);
+addD('C24',{note:'원형사가 시작한 새 프로젝트(삽 소품)를 AGF에서 처음 공개합니다. 〈초인의 시대〉 이스카리온 VS 악토듀스도 전시합니다(공식 X).'});
+addX('C24',['신규 프로젝트 예고','GauriFigure/status/2126173525245669783']);addI('C24',['신규 프로젝트','t:HYGvawwbEAAFwlc']);
+
+// 5홀
+DETAIL.B01.note='〈포그랜드〉 POGO 작가 팬사인회와 코스어 포토타임이 12/5(토) 14:00–15:30 네이버웹툰 부스 메인 스테이지에서 열립니다. 현장 선착순 입장입니다(작가 X 안내 이미지).';
+DETAIL.B01.times=['12/5 (토) 14:00–15:30 〈포그랜드〉 POGO 작가 팬사인회 + 코스어 포토타임'];
+addX('B01',['포그랜드 팬사인회','POGO228/status/2124398643033886906']);addI('B01',['포그랜드 팬사인회','t:HXtf7DGa4AAWyZ0']);
+addD('D04',{times:['12/4 (금) 12:00~ 샘웨 사인회, 정의진 성우 체키·사인회, 굿즈존 오픈식','12/5 (토) 12:00~ 달림 체키·사인회, 이슬영웅 사인회','12/5 (토) 15:30–16:15 블루 스테이지'],buy:['논코드 친필 사인 색지','달림 사인 포토 카드 2종 세트','김가령 성우 캐릭터 스티커 3종 세트','정의진 성우 손글씨 레터링 맨투맨','이슬영웅 핫피, 샘웨 핫피·그립톡'],note:'굿즈는 3일간 굿즈존에서 한정 수량으로 팝니다. 부스는 5홀입니다.'});
+addX('D04',['한정 굿즈 라인업','HEEMANG_SPEAKER/status/2124771449458360751'],['DAY 1 부스 이벤트','HEEMANG_SPEAKER/status/2123282845980643635'],['DAY 2 부스 이벤트','HEEMANG_SPEAKER/status/2123343031625752754'],['DAY 3 부스 이벤트','HEEMANG_SPEAKER/status/2123387091984007244']);addI('D04',['굿즈 라인업','t:HXy0Xw8bMAEi2w3'],['DAY 1','t:HXdqfoQagAAkzPS'],['DAY 2','t:HXehO3xbsAAGOWz'],['DAY 3','t:HXfJTi3bsAAMtJv']);
+addD('D11',{times:['12/6 (일) 크버상사 파트너즈 팬미팅 (회차별 시간은 공식 이미지)'],note:'1홀 입구로 들어오면 가장 빨리 찾을 수 있습니다. V-LUP MD와 현장 이벤트는 공식 카페 공지에 있습니다.'});
+addX('D11',['12/6 팬미팅 타임테이블','creatorbus_/status/2121106029224317158'],['부스 위치','creatorbus_/status/2122555329586344272'],['V-LUP MD·이벤트','V_LUP_Official/status/2120099237635736055']);addI('D11',['팬미팅 타임테이블','t:HW97PABagAAwIAM'],['부스 위치','t:HXSoYStbkAAermL'],['V-LUP MD','t:HWvfpmkbYAACdWc']);
+addD('D19',{note:'블루 스테이지에 최애 굿즈(포카·아크릴·인형 등)를 하나 들고 오면 좋은 일이 있을 수 있다고 공지했습니다.'});
+addX('D19',['블루 스테이지 팁','vo6tcg/status/2127333424511992097']);
+addX('D09',['SOOP 굿즈 판매 안내','soopagf/status/2121100193412292834'],['티켓 선물전','soopagf/status/2127383016377135354']);
+addX('D08',['맥심 협업 애니메이션','babechat_kr/status/2127310674741395851']);
+addD('D10',{times:['12/4 (금) 14:15 블루 스테이지 (지한·이비·수아·카나·초은)'],note:'무대 시각은 공식 인터뷰 공개 글과 팬 정리 기준입니다.'});
+
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
 const q=encodeURIComponent, byId=Object.fromEntries(B.map(b=>[b.id,b]));
@@ -1116,6 +1283,7 @@ function setZoom(nz,cx,cy){const max=Math.max(1,5*MW/sc.clientWidth);nz=clamp(nz
 const zoomFor=ppu=>ppu*MW/sc.clientWidth;
 function hallBtn(h){document.querySelectorAll('#zoom [data-hall]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hall==h))}
 $('#zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if('reset' in b.dataset){S.tag=-1;S.q='';S.fav=false;S.set=null;S.det=false;$('#mq').value='';if($('#mapwrap').classList.contains('big')){$('#mapwrap').classList.remove('big');document.documentElement.classList.remove('noscroll');const g=$('[data-big]');g.setAttribute('aria-pressed','false');g.textContent='크게 보기'}closeSheet();setZoom(1,0,0);sc.scrollTop=0;sc.scrollLeft=0;hallBtn(0);return}
  if('big' in b.dataset){const on=$('#mapwrap').classList.toggle('big');b.setAttribute('aria-pressed',on);b.textContent=on?'닫기':'크게 보기';document.documentElement.classList.toggle('noscroll',on);if(on)setZoom(Math.max(z,zoomFor(1.6)));else{setZoom(1,0,0);hallBtn(0)}return}
  if(b.dataset.z){setZoom(z*(b.dataset.z>0?1.45:1/1.45));hallBtn(-1);return}
  const h=+b.dataset.hall;hallBtn(h);if(!h){setZoom(1);return}
@@ -1149,7 +1317,7 @@ function openBooth(id){const b=byId[id];if(!b)return;sel=id;applyMap();
  sheet.style.setProperty('--cc',MC[b.cat]);
  sheet.innerHTML=`<div class="shead"><span class="code" style="${cstyle(b.cat)}">${b.code}</span>${b.hall?`<span class="hallb" style="--hc:var(--h${b.hall})">${b.hall}홀</span>`:''}<span class="sp"></span>
   <button class="star" aria-pressed="${fav.has(id)}" aria-label="찜" data-fav="${id}">${fav.has(id)?'★':'☆'}</button><button class="xbtn" data-close aria-label="닫기">✕</button></div>
-  <h3>${esc(b.name)}</h3><div class="btags">${b.tags.map(t=>`<span>${t}</span>`).join('')}</div>${gains(id)}<p>${esc(b.desc)}</p>${CHAP.some(c=>c[0]===id)?`<button class="tg toslide" data-slide="${id}">공략 슬라이드로 보기</button>`:''}${detail(id)}${links(b)}`;
+  <h3>${esc(b.name)}</h3><div class="btags">${b.tags.map(t=>`<span>${t}</span>`).join('')}</div>${gains(id)}<p>${esc(b.desc)}</p>${CHAP.some(c=>c[0]===id)?`<button class="tg toslide" data-slide="${id}">공략 슬라이드로 보기</button>`:''}<div class="sdet">${detail(id)}${links(b)}</div>`;
  sheet.hidden=false;const g=svg.querySelector(`[data-id="${id}"]`);
  if(g){const r=g.getBoundingClientRect(),w=$('#mapwrap').getBoundingClientRect();sheet.classList.toggle('left',r.left+r.width/2>w.left+w.width/2)}}
 const ppu=()=>z*sc.clientWidth/MW;
@@ -1157,12 +1325,12 @@ function centerOn(id){const p=POS[id];if(!p)return;const need=p[2]<30?3.2:p[2]<7
  const g=svg.querySelector(`[data-id="${id}"]`),r=g.getBoundingClientRect(),s=sc.getBoundingClientRect();
  sc.scrollLeft+=r.left-s.left-sc.clientWidth/2+r.width/2;sc.scrollTop+=r.top-s.top-(PORT?90:sc.clientHeight/2)+r.height/2}
 function closeSheet(){sheet.hidden=true;sel=null;applyMap()}
-function focusBooth(id){const p=POS[id];if(!p)return;S.set=null;S.q='';$('#mq').value='';S.tag=-1;S.fav=false;
+function focusBooth(id){const p=POS[id];if(!p)return;if(window.setTab)setTab('map',true);S.set=null;S.q='';$('#mq').value='';S.tag=-1;S.fav=false;
  const need=zoomFor(p[2]<30?2.4:1.3);if(z<need)setZoom(need);hallBtn(-1);
  const g=svg.querySelector(`[data-id="${id}"]`),r=g.getBoundingClientRect(),s=sc.getBoundingClientRect();
  sc.scrollLeft+=r.left-s.left-sc.clientWidth/2+r.width/2;sc.scrollTop+=r.top-s.top-sc.clientHeight/2+r.height/2;
  $('#map').scrollIntoView();openBooth(id)}
-function showSet(ids,label){S.set=new Set(ids);S.label=label;S.tag=-1;S.q='';$('#mq').value='';S.fav=false;closeSheet();setZoom(1);hallBtn(0);$('#map').scrollIntoView()}
+function showSet(ids,label){if(window.setTab)setTab('map',true);S.set=new Set(ids);S.label=label;S.tag=-1;S.q='';$('#mq').value='';S.fav=false;closeSheet();setZoom(1);hallBtn(0);$('#map').scrollIntoView()}
 svg.addEventListener('click',e=>{const g=e.target.closest('.bt');if(g){if(PORT)$('#mapwrap').scrollIntoView();centerOn(g.dataset.id);hallBtn(-1);openBooth(g.dataset.id);return}
  if(e.target.closest('[data-stage]')){$('#stage').scrollIntoView();return}closeSheet()});
 svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('bt')){e.preventDefault();openBooth(e.target.dataset.id)}});
@@ -1192,10 +1360,13 @@ const PRIO=[['A33','폴딩 카트','스탬프 6개'],['A16','대형 트롤리 �
 $('#prio').innerHTML=PRIO.map((p,i)=>`<a class="pr" href="#guide" data-ch="${p[0]}" style="${cstyle(p[0][0])}"><i>${i+1}</i><b>${esc(p[1])}</b><span>${p[0]} · ${esc(p[2])}</span></a>`).join('');
 $('#chapidx').innerHTML=CHAP.map((c,i)=>`${i===NDET?'<span class="chsep">기본 정보만 있는 부스</span>':''}<a href="#guide" data-ch="${c[0]}"${i>=NDET?' class="thin"':''}><i>${String(i+1).padStart(2,'0')}</i>${esc(c[1])}</a>`).join('');
 $('#chaps').innerHTML=CHAP.map((c,i)=>{const id=c[0],b=byId[id],d=DETAIL[id]||{};
- const col=(t,x)=>x?`<div class="cc"><h4>${t}</h4>${x}</div>`:'';
+ const cnt=x=>(x.match(/<span class="tp|<div class="gain"|<a /g)||[]).length;
+ const col=(t,x)=>x?`<details class="cc acc"${PORT?'':' open'}><summary><h4>${t}</h4><em>${cnt(x)||''}</em></summary>${x}</details>`:'';
+ const fold=(t,x,n)=>!x?'':PORT?`<details class="acc one"><summary><h4>${t}</h4><em>${n||''}</em></summary>${x}</details>`:x;
+ const sum=PORT?[['받기',d.gifts],['구매',d.buy],['일정',d.times||d.days],['구역',d.zones],['사진',IMG[id]]].filter(v=>v[1]&&v[1].length).map(v=>`<span>${v[0]} <b>${v[1].length}</b></span>`).join(''):'';
  return `<article class="chap" id="ch-${id}" style="--cc:${MC[b.cat]}"><header><span class="no">${String(i+1).padStart(2,'0')}</span><div><h3>${esc(c[1])}</h3><p>${gob(id)} <span class="hallb" style="--hc:var(--h${b.hall})">${b.hall}홀</span> ${b.tags.map(t=>`<span class="tp">${t}</span>`).join('')}</p></div>
   <button class="star" aria-pressed="${fav.has(id)}" aria-label="찜" data-fav="${id}">${fav.has(id)?'★':'☆'}</button></header>
-  ${c[2]?`<p class="tip">${esc(c[2])}</p>`:''}
+  ${c[2]?`<p class="tip">${esc(c[2])}</p>`:''}${sum?`<p class="sum">${sum}</p>`:''}
   <div class="locrow" data-loc="${id}"></div>
   ${imgs(id)}
   <div class="cgrid">${d.map?`<div class="cc"><h4>부스 안 약도</h4>${mini(d)}</div>`:''}
@@ -1204,8 +1375,8 @@ $('#chaps').innerHTML=CHAP.map((c,i)=>{const id=c[0],b=byId[id],d=DETAIL[id]||{}
   ${col('파는 것',d.buy&&d.buy.map(z=>`<span class="tp b">${esc(z)}</span>`).join(''))}
   ${col('무대·프로그램',d.times&&d.times.map(z=>`<span class="tp t">${esc(z)}</span>`).join(''))}
   ${d.zones||d.gifts||d.buy||d.times||d.days?'':`<div class="cc"><p>${esc(b.desc)}</p></div>`}</div>
-  ${d.days?`<h4>부스 무대 · 날짜별</h4>${dayblock(d)}`:''}
-  ${d.note?`<p class="note">${esc(d.note)}</p>`:''}${xp(id)}
+  ${d.days?(PORT?fold('부스 무대 · 날짜별',dayblock(d),d.days.length):`<h4>부스 무대 · 날짜별</h4>${dayblock(d)}`):''}
+  ${d.note?fold('메모·주의',`<p class="note">${esc(d.note)}</p>`):''}${PORT&&XP[id]?fold('공식 X 공지',xp(id).replace(/^<h4>.*?<\/h4>/,''),XP[id].length):xp(id)}
   <div class="lbtn">${b.url?`<a class="main" href="${esc(b.url)}" target="_blank" rel="noopener">공식</a>`:''}${DETAIL[id]?'':`<a href="https://x.com/search?q=${q('AGF '+short(b))}&f=live" target="_blank" rel="noopener">X에서 AGF 소식 검색</a><a href="https://search.naver.com/search.naver?query=${q('AGF2026 '+short(b))}" target="_blank" rel="noopener">네이버 검색</a>`}${(d.src||[]).map(x=>`<a href="${esc(x[1])}" target="_blank" rel="noopener">출처: ${esc(x[0])}</a>`).join('')}</div></article>`}).join('');
 
 let sl=0;const slides=[...document.querySelectorAll('.chap')];
@@ -1248,6 +1419,7 @@ function drawLoot(){$('#loottabs').innerHTML=LT.map((t,i)=>`<button class="tg" a
         :`<div class="lh">${gob(r[0])}<span>${esc(r[1])}</span></div><div class="get">${esc(r[2])}</div>`)+'</div>'}).join('');
  $('#lootnote').textContent=LT[lt][2]}
 $('#loottabs').addEventListener('click',e=>{const b=e.target.closest('[data-lt]');if(b){lt=+b.dataset.lt;drawLoot()}});
+$('#lootg').addEventListener('click',e=>{const l=e.target.closest('.loot');if(l&&!e.target.closest('button,a'))l.classList.toggle('open')});
 
 /* ---------- 준비·동선 ---------- */
 $('#checks').innerHTML=CHECKS.map((c,i)=>`<label class="check"><input type="checkbox" id="chk${i}" ${done.has(i)?'checked':''}><span>${esc(c)}</span></label>`).join('');
@@ -1289,6 +1461,21 @@ document.querySelector('nav.jump').addEventListener('click',e=>{const b=e.target
  window.addEventListener('pointerup',()=>{if(el){el.classList.remove('dragging');const m=moved;el=null;if(m){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',stop,true),80)}}});
  document.addEventListener('dragstart',e=>{if(e.target.closest('.chapidx,.gal,.tagbar,.daytabs'))e.preventDefault()})})();
 applyMap();drawTL();drawLoot();draw();
+
+/* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
+if(PORT){const TAB={map:'map',guide:'guide',stage:'stage',loot:'loot'};
+ document.querySelectorAll('main>section').forEach(s=>s.dataset.tab=TAB[s.id]||'info');
+ const mt=$('#mtab');mt.hidden=false;document.body.classList.add('mt');
+ const setTab=(t,keep)=>{if(document.body.dataset.tab===t&&keep)return;document.body.dataset.tab=t;mt.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===t));if(!keep)window.scrollTo(0,0);if(t==='map')setZoom(z);try{sessionStorage.setItem('agf26tab',t)}catch(e){}};
+ window.setTab=setTab;
+ mt.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
+ const o=Element.prototype.scrollIntoView;
+ Element.prototype.scrollIntoView=function(a){const sec=this.closest&&this.closest('main>section');if(sec){if(sec.dataset.tab&&document.body.dataset.tab!==sec.dataset.tab)setTab(sec.dataset.tab,true);if(sec.classList.contains('fold'))sec.classList.add('open')}return o.call(this,a)};
+ document.querySelectorAll('main>section[data-tab=info]').forEach((sec,i)=>{sec.classList.add('fold');if(!i)sec.classList.add('open');const h=sec.querySelector('h2');h.setAttribute('role','button');h.tabIndex=0;
+  const tg=()=>{const on=sec.classList.toggle('open');h.setAttribute('aria-expanded',on)};h.setAttribute('aria-expanded',!i);h.addEventListener('click',tg);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}})});
+ document.querySelectorAll('#stage h3.sub,#basics h3.sub').forEach(h=>{const d=document.createElement('details');d.className='more';const sm=document.createElement('summary');sm.textContent=h.textContent;h.replaceWith(d);d.appendChild(sm);let n;while((n=d.nextElementSibling)&&!n.matches('h3.sub,details,p.note'))d.appendChild(n)});
+ let t0='map';try{t0=sessionStorage.getItem('agf26tab')||'map'}catch(e){} setTab(t0,true)}
+
 setZoom(1,0,0);hallBtn(0);
 </script>
 
