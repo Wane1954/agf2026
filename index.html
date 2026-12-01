@@ -608,6 +608,46 @@ details.acc[open]>summary{margin-bottom:8px}
   .nrow span{grid-column:2;text-align:left;max-width:none}
   #nowchips .tg{min-height:38px}
 }
+
+/* ===== v28: 내 경로 짜기 ===== */
+.rpanel{padding:12px 14px;margin-bottom:10px}
+.rpanel[hidden]{display:none}
+.rhead{display:flex;align-items:center;gap:10px;margin-bottom:8px} .rhead b{font-size:17px} .rhead span{flex:1;font-size:13.5px;color:var(--muted)}
+.ropts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:10px;font-size:14px}
+.ropts select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.ropts .rchk{display:inline-flex;align-items:center;gap:6px} .ropts input{width:18px;height:18px;accent-color:#e02d6b}
+.ropts .tg{padding:5px 12px;font-size:13.5px}
+.rstrip{display:flex;align-items:center;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none} .rstrip::-webkit-scrollbar{display:none}
+.rstrip>i{font-style:normal;color:var(--muted);flex:none}
+.rgate{flex:none;font-size:13px;font-weight:700;color:#fff;background:var(--navy);border-radius:99px;padding:6px 12px}
+.rstop{flex:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:4px 12px 4px 4px;font:700 13.5px var(--f);cursor:pointer}
+.rstop b{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center}
+.rstop em{font-style:normal;font-weight:500;color:var(--muted);max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px}
+.rlist li{display:flex;align-items:center;gap:8px;padding:4px 0;border-top:1px solid var(--line)}
+.rlist li>b{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.rlist li>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px}
+.rlist button{width:36px;height:36px;border:1px solid var(--line);background:var(--card);border-radius:8px;cursor:pointer;color:var(--ink);font-size:13px} .rlist button:disabled{opacity:.3}
+.rgo{margin-top:10px}
+#rt{pointer-events:none}
+#rt .rline{fill:none;stroke:#1a2340;stroke-width:3;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:1 7;vector-effect:non-scaling-stroke;opacity:.9}
+#rt .rs{fill:#1a2340;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+#rt .rn circle{fill:#e02d6b;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
+#rt .rn text{fill:#fff;font:700 10.5px var(--fn,sans-serif);text-anchor:middle;dominant-baseline:central}
+.zoom [data-myroute][aria-pressed=true]{background:#e02d6b;border-color:#e02d6b;color:#fff}
+@media (max-width:640px){
+  body.mt .zoom [data-myroute]{flex:0 0 auto;min-height:44px;order:-2}
+  .rpanel{padding:10px 12px;margin-bottom:8px}
+  .rhead{margin-bottom:6px}
+  .ropts{gap:6px 10px;margin-bottom:8px;font-size:13.5px}
+  .ropts .tg{min-height:36px}
+}
+#rt .rn text{font-weight:700;font-family:var(--fn,sans-serif)}
+@media (max-width:640px){
+  .rhead b{font-size:15.5px} .rhead .xbtn{min-height:34px;min-width:34px}
+  .ropts{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap} .ropts::-webkit-scrollbar{display:none}
+  .ropts>*{flex:none}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -646,11 +686,19 @@ details.acc[open]>summary{margin-bottom:8px}
     <input type="search" id="mq" placeholder="부스·작품 검색 (예: 니케, A14, 키캡)" aria-label="지도에서 부스 검색">
   </div>
   <div class="tagbar" id="mtags"></div>
+  <div class="rpanel panel" id="rpanel" hidden>
+    <div class="rhead"><b>내 경로</b><span id="rsum"></span><button class="xbtn" data-rclose aria-label="내 경로 닫기">✕</button></div>
+    <div class="ropts"><label>출발 <select id="rstart"><option value="1">1홀 입구</option><option value="2">2홀 입구</option><option value="3">3홀 입구</option><option value="4">4홀 입구</option><option value="5">5홀 입구</option></select></label>
+      <label class="rchk"><input type="checkbox" id="rprio"> 수량 한정 먼저</label>
+      <button class="tg" data-rauto>가까운 순으로 다시 짜기</button><button class="tg" data-redit aria-pressed="false">순서 바꾸기</button></div>
+    <div class="rstrip" id="rstrip"></div>
+    <ol class="rlist" id="rlist" hidden></ol>
+  </div>
   <div class="mapwrap" id="mapwrap">
     <div class="zoom" id="zoom">
       <button data-hall="0" aria-pressed="true">전체</button><button data-hall="1">1홀</button><button data-hall="2">2홀</button><button data-hall="3">3홀</button><button data-hall="4">4홀</button><button data-hall="5">5홀</button>
       <span class="sp"></span><span id="mcount"></span>
-      <button data-reset>초기화</button><button data-big aria-pressed="false">크게 보기</button><button data-z="-1" aria-label="축소">－</button><button data-z="1" aria-label="확대">＋</button>
+      <button data-myroute aria-pressed="false">내 경로</button><button data-reset>초기화</button><button data-big aria-pressed="false">크게 보기</button><button data-z="-1" aria-label="축소">－</button><button data-z="1" aria-label="확대">＋</button>
     </div>
     <div class="mapscroll" id="mapscroll"><svg id="mapsvg" viewBox="30 292 1374 766" role="group" aria-label="AGF 2026 부스 배치도"></svg></div>
     <aside id="sheet" hidden aria-live="polite"></aside>
@@ -757,7 +805,8 @@ details.acc[open]>summary{margin-bottom:8px}
   <div class="grid g2">
     <div class="panel"><h3>챙길 것</h3><div id="checks"></div></div>
     <div class="panel"><h3>동선 제안 (누르면 지도에 표시)</h3><div class="route" id="route"></div>
-      <p class="note">동선은 조사한 자료를 바탕으로 한 제 의견입니다.</p></div>
+      <p class="note">동선은 조사한 자료를 바탕으로 한 제 의견입니다.</p>
+      <button class="tg rgo" data-myroute-open>★ 찜한 부스로 내 경로 짜기</button></div>
   </div>
 </section>
 
@@ -1711,6 +1760,43 @@ document.querySelector('nav.jump').addEventListener('click',e=>{const b=e.target
  document.addEventListener('dragstart',e=>{if(e.target.closest('.chapidx,.gal,.tagbar,.daytabs'))e.preventDefault()})})();
 applyMap();drawTL();drawLoot();draw();
 
+/* ---------- 내 경로 짜기: 찜한 부스를 도는 순서를 계산해 지도에 그린다 ---------- */
+const RS=Object.assign({on:false,start:3,prio:true,order:[],manual:false,edit:false},store.get('agf26route',{}));RS.on=false;RS.edit=false;
+const rCenter=id=>{const p=POS[id];return [p[0]+p[2]/2,p[1]+p[3]/2]}, rGate=h=>[(HALLX[h-1]+HALLX[h])/2,1052];
+const rDist=(a,b)=>Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1]);
+function planRoute(){const ids=[...fav].filter(id=>POS[id]);let head=[],rest=ids;
+ if(RS.prio){head=PRIO.map(p=>p[0]).filter(id=>ids.includes(id));rest=ids.filter(id=>!head.includes(id))}
+ let cur=head.length?rCenter(head[head.length-1]):rGate(RS.start);const out=[];rest=[...rest];
+ while(rest.length){let bi=0,bd=1e9;rest.forEach((id,i)=>{const d=rDist(cur,rCenter(id));if(d<bd){bd=d;bi=i}});const id=rest.splice(bi,1)[0];out.push(id);cur=rCenter(id)}
+ // 2-opt로 교차 줄이기 (머리 부분은 고정)
+ const P=[head.length?rCenter(head[head.length-1]):rGate(RS.start),...out.map(rCenter)];let imp=true,g=0;
+ while(imp&&g++<40){imp=false;for(let i=1;i<P.length-1;i++)for(let k=i+1;k<P.length;k++){const a=P[i-1],b=P[i],c=P[k],d=P[k+1];const before=rDist(a,b)+(d?rDist(c,d):0),after=rDist(a,c)+(d?rDist(b,d):0);if(after<before-1){const seg=P.slice(i,k+1).reverse(),so=out.slice(i-1,k).reverse();P.splice(i,seg.length,...seg);out.splice(i-1,so.length,...so);imp=true}}}
+ return [...head,...out]}
+function syncRoute(){const ids=[...fav].filter(id=>POS[id]);if(RS.manual){RS.order=RS.order.filter(id=>ids.includes(id));ids.forEach(id=>{if(!RS.order.includes(id))RS.order.push(id)})}else RS.order=planRoute();
+ store.set('agf26route',{start:RS.start,prio:RS.prio,order:RS.order,manual:RS.manual})}
+function drawRoute(){syncRoute();let g=svg.querySelector('#rt');if(g)g.remove();const btn=$('[data-myroute]');btn.setAttribute('aria-pressed',RS.on);$('#rpanel').hidden=!RS.on;
+ if(!RS.on){if(PORT&&document.body.dataset.tab==='map')fitMap();return}
+ const O=RS.order,pts=[rGate(RS.start),...O.map(rCenter)].map(p=>PT(p[0],p[1]));let len=0;for(let i=1;i<pts.length;i++)len+=Math.abs(pts[i][0]-pts[i-1][0])+Math.abs(pts[i][1]-pts[i-1][1]);
+ $('#rstart').value=RS.start;$('#rprio').checked=RS.prio;$('[data-redit]').setAttribute('aria-pressed',RS.edit);$('#rlist').hidden=!RS.edit;
+ $('#rsum').textContent=O.length?`${O.length}곳`+(RS.manual?' · 직접 정한 순서':''):'';
+ $('#rstrip').innerHTML=O.length?`<span class="rgate">${RS.start}홀 입구</span>`+O.map((id,i)=>`<i>›</i><button class="rstop" data-goto="${id}" style="${cstyle(id[0])}"><b>${i+1}</b>${id}<em>${esc(short(byId[id]))}</em></button>`).join(''):'<p class="note">담은 부스가 없습니다. 지도에서 부스를 누른 뒤 ☆를 눌러 찜하면 여기에 순서가 만들어집니다.</p>';
+ $('#rlist').innerHTML=O.map((id,i)=>`<li><b>${i+1}</b><span>${id} ${esc(short(byId[id]))}</span><button data-rmv="${i},-1" aria-label="위로"${i?'':' disabled'}>▲</button><button data-rmv="${i},1" aria-label="아래로"${i<O.length-1?'':' disabled'}>▼</button><button data-rdel="${id}" aria-label="경로에서 빼기">✕</button></li>`).join('');
+ if(O.length){const NS='http://www.w3.org/2000/svg';g=document.createElementNS(NS,'g');g.id='rt';
+  g.innerHTML=`<polyline class="rline" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/><circle class="rs" cx="${pts[0][0]}" cy="${pts[0][1]}" r="${PORT?13:8}"/>`+pts.slice(1).map((p,i)=>`<g class="rn"><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${PORT?17:11}"/><text x="${p[0].toFixed(1)}" y="${p[1].toFixed(1)}" font-size="${PORT?19:12}">${i+1}</text></g>`).join('');svg.appendChild(g)}
+ if(PORT&&document.body.dataset.tab==='map')fitMap()}
+$('#zoom').addEventListener('click',e=>{if(e.target.closest('[data-myroute]')){RS.on=!RS.on;drawRoute();if(RS.on&&!PORT)$('#rpanel').scrollIntoView({block:'nearest'})}});
+$('#rpanel').addEventListener('click',e=>{const t=e.target;
+ if(t.closest('[data-rclose]')){RS.on=false;drawRoute();return}
+ if(t.closest('[data-rauto]')){RS.manual=false;drawRoute();return}
+ if(t.closest('[data-redit]')){RS.edit=!RS.edit;drawRoute();return}
+ const mv=t.closest('[data-rmv]');if(mv){const [i,d]=mv.dataset.rmv.split(',').map(Number),j=i+d;if(j<0||j>=RS.order.length)return;syncRoute();[RS.order[i],RS.order[j]]=[RS.order[j],RS.order[i]];RS.manual=true;store.set('agf26route',{start:RS.start,prio:RS.prio,order:RS.order,manual:true});drawRoute();return}
+ const del=t.closest('[data-rdel]');if(del){fav.delete(del.dataset.rdel);store.set('agf26fav',[...fav]);draw();applyMap();drawRoute();if(typeof drawNow==='function')drawNow()}});
+$('#rstart').addEventListener('change',e=>{RS.start=+e.target.value;drawRoute()});
+$('#rprio').addEventListener('change',e=>{RS.prio=e.target.checked;RS.manual=false;drawRoute()});
+document.addEventListener('click',e=>{if(e.target.closest('[data-fav]'))setTimeout(()=>{if(RS.on)drawRoute()},0);
+ if(e.target.closest('[data-myroute-open]')){RS.on=true;if(window.setTab)setTab('map');drawRoute();$('#map').scrollIntoView()}});
+
+
 /* ---------- 통합 시간표: 지금 진행 중 / 곧 시작 / 이후 ---------- */
 const EV=(()=>{const ev=[],mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RG=/(\d{1,2}:\d\d)(?:\s*[–~\-]\s*(\d{1,2}:\d\d))?/g;
  STAGE.forEach((d,di)=>[[d[1],'레드 스테이지','R'],[d[2],'블루 스테이지','B']].forEach(([L,w,k])=>L.forEach(x=>{const m=x[0].split('–');ev.push({d:di,s:mx(m[0]),e:mx(m[1]),t:x[1],sub:x[2],w,k})})));
@@ -1740,7 +1826,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b27';
+const BUILD='b28';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
