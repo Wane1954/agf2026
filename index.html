@@ -523,6 +523,22 @@ details.acc[open]>summary{margin-bottom:8px}
   body.mt .zoom [data-hall]{min-height:38px}
   body.mt #map .tagbar .tg{min-height:38px}
 }
+/* ===== v22: 휴대폰 지도 위에 아무것도 띄우지 않기 · 이미지 두 손가락 확대 ===== */
+#lb .lbimg img{will-change:transform;transform-origin:center}
+@media (max-width:640px){
+  body.mt .zoom,body.mt #mapwrap.big .zoom{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;padding:6px 8px}
+  body.mt .zoom::-webkit-scrollbar{display:none}
+  body.mt .zoom [data-hall]{flex:0 0 auto;padding-inline:13px}
+  body.mt .zoom [data-z],body.mt .zoom [data-reset],body.mt .zoom [data-big]{position:static;box-shadow:none;background:var(--card);flex:0 0 auto;width:auto;height:auto;min-height:44px;border-radius:999px;padding:7px 13px;font-size:14.5px}
+  body.mt .zoom [data-z]{width:44px;padding:0}
+  body.mt .zoom [data-big][aria-pressed=true]{background:var(--navy);color:#fff}
+  body.mt #mcount,body.mt #mapwrap.big #mcount{position:static;order:-1;flex:0 0 auto;align-self:center}
+  /* 부스 카드: 이름과 버튼만 */
+  body.mt #sheet,body.mt #sheet.left{max-height:none;padding:10px 12px;overflow:visible}
+  body.mt #sheet .btags,body.mt #sheet>p,body.mt #sheet .gains,body.mt #sheet>.gain{display:none}
+  body.mt #sheet h3{font-size:17px;margin:6px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.mt #sheet .toslide{min-height:40px;padding:6px 12px}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1066,16 +1082,35 @@ const iurl=(p,sz)=>p.startsWith('t:')?'https://pbs.twimg.com/media/'+p.slice(2)+
 const imgs=id=>IMG[id]?`<h4>공식 이미지 ${IMG[id].length}장</h4><div class="gal" data-gal="${id}">${IMG[id].map((p,i)=>`<a href="${iurl(p[1],'large')}" target="_blank" rel="noopener" data-i="${i}"><img loading="lazy" referrerpolicy="no-referrer" src="${iurl(p[1],'small')}" alt="${esc(p[0])}"><span><i>${i+1}</i><b>${esc(p[0])}</b></span></a>`).join('')}</div>`:'';
 document.addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&t.parentNode&&t.closest('.gal'))t.parentNode.classList.add('noimg')},true);
 let lbS=null;
-function lbShow(id,i,dir){const L=IMG[id];i=(i+L.length)%L.length;lbS={id,i};let b=$('#lb');if(!b){b=document.createElement('div');b.id='lb';document.body.appendChild(b)}
+function lbShow(id,i,dir){window.lbReset&&lbReset();const L=IMG[id];i=(i+L.length)%L.length;lbS={id,i};let b=$('#lb');if(!b){b=document.createElement('div');b.id='lb';document.body.appendChild(b)}
  b.className='';b.innerHTML=`<div class="lbtop"><span>${i+1} / ${L.length} · ${esc(L[i][0])}</span><button data-lb="-1" aria-label="이전 이미지">◀</button><button data-lb="1" aria-label="다음 이미지">▶</button><a href="${iurl(L[i][1],'large')}" target="_blank" rel="noopener">원본</a><button data-lb="x" aria-label="닫기">닫기</button></div><div class="lbimg"><img referrerpolicy="no-referrer" src="${iurl(L[i][1],'large')}" alt="${esc(L[i][0])}"></div>${L.length>1?`<div class="lbdots">${L.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:''}`;b.hidden=false;
  if(dir)b.querySelector('.lbimg img').style.animation=(dir>0?'lbR':'lbL')+' .22s ease-out';
  [i-1,i+1].forEach(k=>{const n=L[(k+L.length)%L.length];if(n){const im=new Image();im.referrerPolicy='no-referrer';im.src=iurl(n[1],'large')}})}
-(()=>{let t=null;document.addEventListener('touchstart',e=>{const b=e.target.closest('#lb');if(!b||b.hidden||e.target.closest('.lbtop')||e.touches.length!==1||b.classList.contains('zoomed')){t=null;return}t={x:e.touches[0].clientX,y:e.touches[0].clientY,img:b.querySelector('img'),dx:0,dy:0}},{passive:true});
- document.addEventListener('touchmove',e=>{if(!t)return;t.dx=e.touches[0].clientX-t.x;t.dy=e.touches[0].clientY-t.y;t.img.style.animation='none';t.img.style.transform=Math.abs(t.dx)>=Math.abs(t.dy)?`translateX(${t.dx}px)`:t.dy>0?`translateY(${t.dy}px)`:''},{passive:true});
- document.addEventListener('touchend',()=>{if(!t)return;const {dx,dy,img}=t;t=null;const n=IMG[lbS.id].length;
-  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2&&n>1)lbShow(lbS.id,lbS.i+(dx<0?1:-1),dx<0?1:-1);else if(dy>110&&dy>Math.abs(dx)*1.5)$('#lb').hidden=true;else img.style.transform=''},{passive:true})})();
+(()=>{let g=null,S={s:1,x:0,y:0},last=0;window.lbReset=()=>{S={s:1,x:0,y:0};last=0};
+ const im=()=>document.querySelector('#lb .lbimg img'),box=()=>document.querySelector('#lb .lbimg').getBoundingClientRect();
+ const put=a=>{const i=im();if(!i)return;i.style.animation='none';i.style.transition=a?'transform .18s':'none';i.style.transform=`translate(${S.x}px,${S.y}px) scale(${S.s})`};
+ const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ const fix=()=>{const r=box(),i=im(),mx=Math.max(0,(i.offsetWidth*S.s-r.width)/2),my=Math.max(0,(i.offsetHeight*S.s-r.height)/2);S.x=Math.max(-mx,Math.min(mx,S.x));S.y=Math.max(-my,Math.min(my,S.y))};
+ document.addEventListener('touchstart',e=>{const b=e.target.closest('#lb');if(!b||b.hidden||e.target.closest('.lbtop')||!im()){g=null;return}
+  const T=e.touches,r=box(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  if(T.length===2){const mx=(T[0].clientX+T[1].clientX)/2,my=(T[0].clientY+T[1].clientY)/2;g={k:'pinch',d:dist(T)||1,s0:S.s,qx:(mx-cx-S.x)/S.s,qy:(my-cy-S.y)/S.s}}
+  else if(T.length===1)g={k:S.s>1?'pan':'swipe',x:T[0].clientX,y:T[0].clientY,x0:S.x,y0:S.y,dx:0,dy:0,m:false}},{passive:true});
+ document.addEventListener('touchmove',e=>{if(!g)return;const T=e.touches;if(e.cancelable)e.preventDefault();
+  if(g.k==='pinch'&&T.length===2){const r=box(),cx=r.left+r.width/2,cy=r.top+r.height/2,mx=(T[0].clientX+T[1].clientX)/2,my=(T[0].clientY+T[1].clientY)/2;S.s=Math.max(1,Math.min(6,g.s0*dist(T)/g.d));S.x=mx-cx-S.s*g.qx;S.y=my-cy-S.s*g.qy;fix();put()}
+  else if(g.k==='pan'&&T.length===1){g.m=true;S.x=g.x0+T[0].clientX-g.x;S.y=g.y0+T[0].clientY-g.y;fix();put()}
+  else if(g.k==='swipe'&&T.length===1){g.dx=T[0].clientX-g.x;g.dy=T[0].clientY-g.y;const i=im();i.style.animation='none';i.style.transition='none';i.style.transform=Math.abs(g.dx)>=Math.abs(g.dy)?`translateX(${g.dx}px)`:g.dy>0?`translateY(${g.dy}px)`:''}},{passive:false});
+ document.addEventListener('touchend',e=>{if(!g)return;const k=g.k,dx=g.dx||0,dy=g.dy||0,m=g.m;
+  if(e.touches.length){if(k==='pinch'){const t=e.touches[0];g={k:S.s>1?'pan':'none',x:t.clientX,y:t.clientY,x0:S.x,y0:S.y,m:true}}return}
+  g=null;const now=Date.now(),t=e.changedTouches[0];
+  if(k==='pinch'||k==='none'||(k==='pan'&&m)){if(S.s<1.05)S={s:1,x:0,y:0};put(true);last=0;return}
+  if(k==='pan'){if(now-last<340){S={s:1,x:0,y:0};put(true);last=0}else last=now;return}
+  const n=IMG[lbS.id].length;
+  if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.2&&n>1){lbShow(lbS.id,lbS.i+(dx<0?1:-1),dx<0?1:-1);return}
+  if(dy>110&&dy>Math.abs(dx)*1.5){$('#lb').hidden=true;return}
+  if(Math.abs(dx)+Math.abs(dy)<8&&e.target.tagName==='IMG'){if(now-last<340){const r=box();S.s=2.5;S.x=-(t.clientX-r.left-r.width/2)*1.5;S.y=-(t.clientY-r.top-r.height/2)*1.5;fix();put(true);last=0;return}last=now}
+  put(true)},{passive:true})})();
 document.addEventListener('click',e=>{const a=e.target.closest('.gal a');if(a&&!a.classList.contains('noimg')){e.preventDefault();lbShow(a.parentNode.dataset.gal,+a.dataset.i);return}
- const b=e.target.closest('#lb');if(!b)return;const k=e.target.closest('[data-lb]');if(k){k.dataset.lb==='x'?b.hidden=true:lbShow(lbS.id,lbS.i+ +k.dataset.lb,+k.dataset.lb)}else if(e.target.tagName==='IMG')b.classList.toggle('zoomed');else if(e.target.classList.contains('lbimg'))b.hidden=true});
+ const b=e.target.closest('#lb');if(!b)return;const k=e.target.closest('[data-lb]');if(k){k.dataset.lb==='x'?b.hidden=true:lbShow(lbS.id,lbS.i+ +k.dataset.lb,+k.dataset.lb)}else if(e.target.tagName==='IMG'){if(!PORT)b.classList.toggle('zoomed')}else if(e.target.classList.contains('lbimg'))b.hidden=true});
 document.addEventListener('keydown',e=>{const b=$('#lb');if(!b||b.hidden)return;if(e.key==='Escape')b.hidden=true;else if(e.key==='ArrowRight')lbShow(lbS.id,lbS.i+1);else if(e.key==='ArrowLeft')lbShow(lbS.id,lbS.i-1)});
 const xp=id=>XP[id]?`<h4>공식 X 공지</h4><div class="lbtn">${XP[id].map(p=>`<a href="https://x.com/${p[1]}" target="_blank" rel="noopener">${esc(p[0])}</a>`).join('')}</div>`:'';
 
@@ -1543,7 +1578,7 @@ document.querySelector('nav.jump').addEventListener('click',e=>{const b=e.target
  document.addEventListener('dragstart',e=>{if(e.target.closest('.chapidx,.gal,.tagbar,.daytabs'))e.preventDefault()})})();
 applyMap();drawTL();drawLoot();draw();
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b21';
+const BUILD='b22';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
