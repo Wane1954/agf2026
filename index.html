@@ -1869,13 +1869,13 @@ $('#chaps').innerHTML=CHAP.map((c,i)=>{const id=c[0],b=byId[id],d=DETAIL[id]||{}
 
 let sl=0;const slides=[...document.querySelectorAll('.chap')];
 function showSlide(n,scroll){sl=(n+slides.length)%slides.length;slides.forEach((x,i)=>x.hidden=i!==sl);
- const lr=slides[sl].querySelector('.locrow');if(lr&&!lr.firstChild)lr.innerHTML=locRow(lr.dataset.loc);
+ const lr=slides[sl].querySelector('.locrow');if(lr&&!lr.firstChild)lr.innerHTML=locRow(lr.dataset.loc);if(lr&&PORT)lr.classList.toggle('open',!!window.__locOpen);
  $('#slno').textContent=(sl+1)+' / '+slides.length;$('#slname').textContent=CHAP[sl][1]+(byId[CHAP[sl][0]]?' · '+byId[CHAP[sl][0]].hall+'홀 '+CHAP[sl][0]:'');$('#sprog').style.width=((sl+1)/slides.length*100)+'%';
  document.querySelectorAll('#chapidx a').forEach((a,i)=>a.classList.toggle('on',i===sl));$('#slno').textContent+=sl>=NDET?' · 기본 정보':'';
- const cur=document.querySelector('#chapidx a.on');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});
+ const cur=document.querySelector('#chapidx a.on');if(cur){const bx=cur.parentNode;if(PORT)bx.scrollLeft=cur.offsetLeft-bx.offsetLeft-(bx.clientWidth-cur.offsetWidth)/2;else if(cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'})}
  if(scroll)$('#slidebar').scrollIntoView({block:'start'})}
 $('#slidebar').addEventListener('click',e=>{const b=e.target.closest('[data-sl]');if(b)showSlide(sl+ +b.dataset.sl)});
-$('#chaps').addEventListener('click',e=>{const b=e.target.closest('.loctx>b');if(b&&PORT)b.closest('.locrow').classList.toggle('open')});
+$('#chaps').addEventListener('click',e=>{const b=e.target.closest('.loctx>b');if(b&&PORT)window.__locOpen=b.closest('.locrow').classList.toggle('open')});
 $('#guide').addEventListener('click',e=>{const a=e.target.closest('[data-ch]');if(!a)return;e.preventDefault();showSlide(CHAP.findIndex(c=>c[0]===a.dataset.ch),true)});
 $('#chaps').addEventListener('keydown',e=>{if(e.key==='ArrowRight')showSlide(sl+1);else if(e.key==='ArrowLeft')showSlide(sl-1)});
 $('#slidebar').addEventListener('keydown',e=>{if(e.key==='ArrowRight')showSlide(sl+1);else if(e.key==='ArrowLeft')showSlide(sl-1)});
@@ -2102,7 +2102,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b54';
+const BUILD='b55';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
