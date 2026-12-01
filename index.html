@@ -350,6 +350,33 @@ html.noscroll{overflow:hidden}
 .chapidx{align-items:center}
 .chsep{flex:none;font-size:13px;font-weight:700;color:var(--muted);padding:0 6px 0 14px;border-left:2px solid var(--line);margin-left:6px;white-space:nowrap}
 .chapidx a.thin{color:var(--muted)} .chapidx a.thin.on{color:#fff}
+
+/* ===== v17: 휴대폰 한 화면 ===== */
+@media (max-width:640px){
+  #sheet,#sheet.left{width:auto;max-height:58vh;padding:14px}
+  .mapscroll{max-height:82vh}
+  .zoom{gap:5px;padding:8px}
+  .zoom [data-hall]{flex:1 1 0;justify-content:center;padding-inline:0;min-width:0}
+  .zoom .sp{flex-basis:100%;height:0}
+  .zoom [data-big]{flex:1;justify-content:center}
+  .zoom [data-z]{width:52px;justify-content:center;padding-inline:0}
+  #mcount{order:9;width:100%;text-align:right}
+  #mcount:empty{display:none}
+  /* 시간표를 세로 목록으로 */
+  .tl{min-width:0;padding:12px}
+  .ruler{display:none}
+  .lane{grid-template-columns:1fr;gap:6px;margin-top:12px}
+  .lane .lab{flex-direction:row;gap:8px;align-items:baseline;justify-content:flex-start}
+  .track{height:auto;background:none;display:flex;flex-direction:column;gap:6px}
+  .blk{position:static;width:auto!important;display:flex;gap:12px;align-items:baseline;padding:11px 12px;font-size:15.5px;min-height:44px}
+  .blk b{flex:none;font-size:14px;opacity:1}
+  .blk[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff}
+  .none{position:static;padding:12px;background:var(--soft);border-radius:8px}
+  .chap header .gob{min-height:32px;min-width:0} .loctx .gob{min-height:30px;min-width:0}
+  .prio{grid-template-columns:1fr}
+  .pr{padding:10px 12px 10px 44px} .pr i{left:12px;top:12px}
+  .hint{font-size:14.5px}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1030,21 +1057,31 @@ const gob=(code)=>byId[code]&&POS[code]?`<button class="gob" style="${cstyle(cod
 /* ---------- 지도 ---------- */
 const svg=$('#mapsvg'), sc=$('#mapscroll'), sheet=$('#sheet');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-(()=>{let s='<rect class="floor" x="37" y="300" width="1359" height="752" rx="6"/>';
- const HC=['#1560cf','#0a8f7b','#e0590b','#b7791f','#d81b6a'];
- HC.forEach((c,i)=>s+=`<rect x="${HALLX[i]+(i?0:2)}" y="302" width="${HALLX[i+1]-HALLX[i]-(i==4||!i?2:0)}" height="748" fill="${c}" opacity=".09"/>`);
- HALLX.slice(1,5).forEach(x=>s+=`<line class="hdiv" x1="${x}" y1="306" x2="${x}" y2="1046"/>`);
- [180,428,698,967,1227].forEach((x,i)=>s+=`<g class="hlabel"><rect x="${x-36}" y="1014" width="72" height="30" rx="15" fill="${HC[i]}"/><text x="${x}" y="1030">${i+1}홀</text></g>`);
- s+='<rect class="szone" x="1049" y="300" width="347" height="331"/>';
- s+='<g class="stg-g stR" data-stage="R"><rect class="a" x="1145" y="310" width="151" height="68" rx="3"/><polygon class="b" points="1112,398 1330,398 1365,432 1365,599 1077,599 1077,432"/><text x="1220" y="344" font-size="15">RED STAGE</text><text x="1221" y="490" font-size="20">좌석 · 예매 필수</text><text x="1221" y="516" font-size="12">누르면 시간표</text></g>';
- s+='<g class="stg-g stB" data-stage="B"><rect class="a" x="1198" y="665" width="62" height="28" rx="2"/><rect class="b" x="1181" y="698" width="97" height="93" rx="3"/><text x="1229" y="679" font-size="8.5">BLUE STAGE</text><text x="1229" y="738" font-size="15">스탠딩</text><text x="1229" y="758" font-size="9.5">누르면 시간표</text></g>';
- FAC.forEach((f,i)=>{const[n,x,y,w,h]=f,cx=x+w/2,cy=y+h/2;s+=`<g class="fac" data-faci="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/><text x="${cx}" y="${cy}"${h>w*1.5?` transform="rotate(-90 ${cx} ${cy})"`:''}${w<40&&h<=w*1.5?' font-size="6"':''}>${n}</text></g>`});
- B.forEach(b=>{const p=POS[b.id];if(!p)return;const[x,y,w,h]=p,cx=x+w/2,cy=y+h/2,big=w>=58&&h>=34;
+// 휴대폰(세로)에서는 지도를 세로로 돌려 한 화면에 들어오게 한다. 글씨는 바로 선 채로 둔다.
+const PORT=matchMedia('(max-width:640px)').matches, MW=PORT?766:1374;
+const RT=(x,y,w,h)=>PORT?[1058-y-h,x-30,h,w]:[x,y,w,h];
+const PT=(x,y)=>PORT?[1058-y,x-30]:[x,y];
+if(PORT)svg.setAttribute('viewBox','0 0 766 1374');
+(()=>{const HC=['#1560cf','#0a8f7b','#e0590b','#b7791f','#d81b6a'];
+ const rc=(x,y,w,h,ex)=>{const[a,b,c,d]=RT(x,y,w,h);return `<rect x="${a}" y="${b}" width="${c}" height="${d}" ${ex}/>`};
+ const tx=(x,y,dy,fs,t)=>{const[a,b]=PT(x,y);return `<text x="${a}" y="${b+dy}" font-size="${fs}">${t}</text>`};
+ const poly=pts=>pts.map(p=>PT(p[0],p[1]).join(',')).join(' ');
+ let s=rc(37,300,1359,752,'class="floor" rx="6"');
+ HC.forEach((c,i)=>s+=rc(HALLX[i]+(i?0:2),302,HALLX[i+1]-HALLX[i]-(i==4||!i?2:0),748,`fill="${c}" opacity=".09"`));
+ HALLX.slice(1,5).forEach(x=>{const[a,b]=PT(x,306),[c,d]=PT(x,1046);s+=`<line class="hdiv" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`});
+ [180,428,698,967,1227].forEach((x,i)=>{const[a,b]=PT(x,1030);s+=`<g class="hlabel"><rect x="${a-36}" y="${b-15}" width="72" height="30" rx="15" fill="${HC[i]}"/><text x="${a}" y="${b}">${i+1}홀</text></g>`});
+ s+=rc(1049,300,347,331,'class="szone"');
+ s+='<g class="stg-g stR" data-stage="R">'+rc(1145,310,151,68,'class="a" rx="3"')+`<polygon class="b" points="${poly([[1112,398],[1330,398],[1365,432],[1365,599],[1077,599],[1077,432]])}"/>`+tx(1220,344,0,PORT?11:15,PORT?'RED':'RED STAGE')+tx(1221,500,-9,20,'좌석 · 예매 필수')+tx(1221,500,16,12,'누르면 시간표')+'</g>';
+ s+='<g class="stg-g stB" data-stage="B">'+rc(1198,665,62,28,'class="a" rx="2"')+rc(1181,698,97,93,'class="b" rx="3"')+tx(1229,679,0,8.5,PORT?'BLUE':'BLUE STAGE')+tx(1229,745,-7,15,'스탠딩')+tx(1229,745,13,9.5,'누르면 시간표')+'</g>';
+ FAC.forEach((f,i)=>{const n=f[0],[x,y,w,h]=RT(f[1],f[2],f[3],f[4]),cx=x+w/2,cy=y+h/2,rot=h>w*1.5,fs=Math.min(8.5,(rot?h:w)/(n.length*.98));
+  s+=`<g class="fac" data-faci="${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/><text x="${cx}" y="${cy}" font-size="${fs.toFixed(1)}"${rot?` transform="rotate(-90 ${cx} ${cy})"`:''}>${n}</text></g>`});
+ B.forEach(b=>{const p=POS[b.id];if(!p)return;const[x,y,w,h]=RT(p[0],p[1],p[2],p[3]),cx=x+w/2,cy=y+h/2,big=w>=58&&h>=34;
   const fs=clamp(Math.min(h*.62,w/1.95),5.4,17), nfs=clamp(w/7.5,9.5,15), nm=short(b), mx=Math.floor(w/(nfs*.98));
   s+=`<g class="bt c${b.cat}" data-id="${b.id}" tabindex="0" role="button" aria-label="${b.code} ${esc(b.name)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.5" fill="${MC[b.cat]}"/>`+
    `<text x="${cx}" y="${big?cy-nfs*.7:cy}" font-size="${fs.toFixed(1)}">${b.code}</text>`+
    (big?`<text x="${cx}" y="${cy+nfs*.85}" font-size="${nfs.toFixed(1)}">${esc(nm.length>mx?nm.slice(0,Math.max(2,mx-1))+'…':nm)}</text>`:'')+
-   (DETAIL[b.id]?((r)=>`<circle class="dm" cx="${(x+r+.7).toFixed(1)}" cy="${(y+r+.7).toFixed(1)}" r="${r.toFixed(1)}"/>`)(clamp(Math.min(w,h)*.13,1.2,3.2)):'')+`<text class="st" x="${x+w-1}" y="${y+1}" font-size="${clamp(h*.5,6,13)}">★</text></g>`});
+   (DETAIL[b.id]?((r)=>`<circle class="dm" cx="${(x+r+.7).toFixed(1)}" cy="${(y+r+.7).toFixed(1)}" r="${r.toFixed(1)}"/>`)(clamp(Math.min(w,h)*.13,1.2,3.2)):'')+
+   `<text class="st" x="${x+w-1}" y="${y+1}" font-size="${clamp(h*.5,6,13)}">★</text></g>`});
  svg.innerHTML=s})();
 $('#legend').innerHTML=[['A','게임'],['B','애니메이션'],['C','굿즈·출판'],['D','기타'],['R','휴게'],['E','식음']].map(c=>`<span style="${cstyle(c[0])}">${c[0]} ${c[1]}</span>`).join('')+'<span style="--cc:#7b8496;--ci:#fff">시설</span>';
 
@@ -1059,16 +1096,17 @@ $('#mtags').addEventListener('click',e=>{const t=e.target.closest('[data-mt]');i
  if(v==='fav')S.fav=!S.fav;else if(v==='det')S.det=!S.det;else if(v==='clr'){S.set=null}else S.tag=S.tag===+v?-1:+v;applyMap()});
 $('#mq').addEventListener('input',e=>{S.q=e.target.value.trim().toLowerCase();applyMap()});
 
-function setZoom(nz,cx,cy){const max=Math.max(1,5*1374/sc.clientWidth);nz=clamp(nz,1,max);
+function setZoom(nz,cx,cy){const max=Math.max(1,5*MW/sc.clientWidth);nz=clamp(nz,1,max);
  const fx=cx??(sc.scrollLeft+sc.clientWidth/2)/sc.scrollWidth, fy=cy??(sc.scrollTop+sc.clientHeight/2)/Math.max(1,sc.scrollHeight);
  z=nz;svg.style.width=(z*100)+'%';sc.scrollLeft=fx*sc.scrollWidth-sc.clientWidth/2;sc.scrollTop=fy*sc.scrollHeight-sc.clientHeight/2}
-const zoomFor=ppu=>ppu*1374/sc.clientWidth;
+const zoomFor=ppu=>ppu*MW/sc.clientWidth;
 function hallBtn(h){document.querySelectorAll('#zoom [data-hall]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hall==h))}
 $('#zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if('big' in b.dataset){const on=$('#mapwrap').classList.toggle('big');b.setAttribute('aria-pressed',on);b.textContent=on?'닫기':'크게 보기';document.documentElement.classList.toggle('noscroll',on);if(on)setZoom(Math.max(z,zoomFor(1.6)));else{setZoom(1,0,0);hallBtn(0)}return}
  if(b.dataset.z){setZoom(z*(b.dataset.z>0?1.45:1/1.45));hallBtn(-1);return}
  const h=+b.dataset.hall;hallBtn(h);if(!h){setZoom(1);return}
- const x0=HALLX[h-1],x1=HALLX[h];setZoom(Math.max(1,zoomFor(Math.min(sc.clientWidth/(x1-x0+16),2.3))),((x0+x1)/2-30)/1374,0);sc.scrollTop=0});
+ const x0=HALLX[h-1],x1=HALLX[h];if(PORT){setZoom(Math.max(1,zoomFor(Math.min(sc.clientHeight/(x1-x0+16),2.3))),.5,((x0+x1)/2-30)/1374);return}
+ setZoom(Math.max(1,zoomFor(Math.min(sc.clientWidth/(x1-x0+16),2.3))),((x0+x1)/2-30)/1374,0);sc.scrollTop=0});
 // 마우스 드래그로 이동
 (()=>{let d=null,moved=false;sc.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;d={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};moved=false});
  window.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>5){moved=true;sc.classList.add('drag')}sc.scrollLeft=d.l-dx;sc.scrollTop=d.t-dy});
@@ -1100,7 +1138,7 @@ function openBooth(id){const b=byId[id];if(!b)return;sel=id;applyMap();
   <h3>${esc(b.name)}</h3><div class="btags">${b.tags.map(t=>`<span>${t}</span>`).join('')}</div>${gains(id)}<p>${esc(b.desc)}</p>${CHAP.some(c=>c[0]===id)?`<button class="tg toslide" data-slide="${id}">공략 슬라이드로 보기</button>`:''}${detail(id)}${links(b)}`;
  sheet.hidden=false;const g=svg.querySelector(`[data-id="${id}"]`);
  if(g){const r=g.getBoundingClientRect(),w=$('#mapwrap').getBoundingClientRect();sheet.classList.toggle('left',r.left+r.width/2>w.left+w.width/2)}}
-const ppu=()=>z*sc.clientWidth/1374;
+const ppu=()=>z*sc.clientWidth/MW;
 function centerOn(id){const p=POS[id];if(!p)return;const need=p[2]<30?3.2:p[2]<70?2.2:1.6;if(ppu()<need)setZoom(zoomFor(need));
  const g=svg.querySelector(`[data-id="${id}"]`),r=g.getBoundingClientRect(),s=sc.getBoundingClientRect();
  sc.scrollLeft+=r.left-s.left-sc.clientWidth/2+r.width/2;sc.scrollTop+=r.top-s.top-sc.clientHeight/2+r.height/2}
