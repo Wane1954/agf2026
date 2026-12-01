@@ -688,6 +688,22 @@ main>section>.hint{margin-top:-4px}
 #rt .rtag rect{fill:#1a2340;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}
 #rt .rtag.e rect{fill:#e02d6b}
 #rt .rtag text{fill:#fff;font-weight:700;font-family:var(--f,sans-serif);text-anchor:middle;dominant-baseline:central}
+
+/* ===== v41: 긴 이미지를 구간별 조각으로 ===== */
+.gal .crop{height:230px;overflow:hidden;display:block;background:#fff}
+.gal .crop img{display:block;width:100%;height:auto;max-width:none;object-fit:fill}
+.gal a:hover .crop img{transform:none}
+#lb .lbcrop{margin:auto;overflow:hidden;border-radius:8px;background:#fff;flex:none}
+#lb .lbcrop img{display:block;width:100%;height:auto;max-width:none;max-height:none;margin-left:0;margin-right:0;margin-bottom:0;border-radius:0;object-fit:fill;cursor:default}
+@media (max-width:640px){
+  body.mt .gal .crop{width:100%;height:auto;max-height:none}
+  body.mt .gal .crop img{width:100%;height:auto}
+  body.mt .gal{align-items:flex-start}
+}
+@media (max-width:640px){
+  body.mt .gal a:has(.crop){flex:0 0 auto;max-width:86%}
+  body.mt .gal .crop{height:62vw;width:auto;max-width:100%}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1241,15 +1257,17 @@ D04:[['희망스피커','t:HXZjKEYbcAAKcg6']],D09:[['패러블 × SOOP','t:HYHpf
 D16:[['겨울 상점 1','t:HXo1SNfacAADezL'],['겨울 상점 2','t:HXo1S5wasAEBq2O'],['겨울 상점 3','t:HXo1TzzaAAAYjXt']],D20:[['코스어 라인업','t:HX9VrZibsAANEcp'],['체키 타임테이블','t:HX9VsfKaQAEzt_M']],
 E01:[['아스오라 콜라보','t:HXNrM7KbMAACJFI']],E02:[['캔 드링크','t:HX8gV4vbIAAq06k'],['마도카 메뉴 1','t:HXegWUzbQAAl1_K'],['카제나 메뉴','t:HXiUySsbgAAh6Uy']]};
 const iurl=(p,sz)=>p.startsWith('t:')?'https://pbs.twimg.com/media/'+p.slice(2)+(sz==='opng'?'?format=png&name=orig':'?format=jpg&name='+sz):p;
-const imgs=id=>IMG[id]?`<h4>공식 이미지 ${IMG[id].length}장</h4><div class="gal" data-gal="${id}">${IMG[id].map((p,i)=>`<a href="${iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}"><img loading="lazy" referrerpolicy="no-referrer" src="${iurl(p[1],PORT||devicePixelRatio>1.5?'medium':'small')}" alt="${esc(p[0])}"><span><i>${i+1}</i><b>${esc(p[0])}</b></span></a>`).join('')}</div>`:'';
+const gimg=p=>p[2]?`<div class="crop" style="aspect-ratio:${(1/((p[2][1]-p[2][0])*p[2][2])).toFixed(4)}"><img loading="lazy" referrerpolicy="no-referrer" src="${p[1]}" alt="${esc(p[0])}" style="margin-top:-${(p[2][0]*p[2][2]*100).toFixed(2)}%"></div>`:`<img loading="lazy" referrerpolicy="no-referrer" src="${iurl(p[1],PORT||devicePixelRatio>1.5?'medium':'small')}" alt="${esc(p[0])}">`;
+const imgs=id=>IMG[id]?`<h4>공식 이미지 ${IMG[id].length}장</h4><div class="gal" data-gal="${id}">${IMG[id].map((p,i)=>`<a href="${p[2]?p[1]:iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}">${gimg(p)}<span><i>${i+1}</i><b>${esc(p[0])}</b></span></a>`).join('')}</div>`:'';
 document.addEventListener('error',e=>{const t=e.target;if(!t||t.tagName!=='IMG')return;if(t.dataset.fb){const f=t.dataset.fb;delete t.dataset.fb;t.src=f;return}if(t.parentNode&&t.closest('.gal'))t.parentNode.classList.add('noimg')},true);
 let lbS=null;
 function lbShow(id,i,dir){window.lbReset&&lbReset();const L=IMG[id];i=(i+L.length)%L.length;lbS={id,i};let b=$('#lb');if(!b){b=document.createElement('div');b.id='lb';document.body.appendChild(b)}
- b.className='';b.innerHTML=`<div class="lbtop"><span>${i+1} / ${L.length} · ${esc(L[i][0])}</span><button data-lb="-1" aria-label="이전 이미지">◀</button><button data-lb="1" aria-label="다음 이미지">▶</button><a href="${iurl(L[i][1],'4096x4096')}" target="_blank" rel="noopener">원본</a><button data-lb="x" aria-label="닫기">닫기</button></div><div class="lbimg"><img referrerpolicy="no-referrer" src="${iurl(L[i][1],'opng')}" data-fb="${iurl(L[i][1],'4096x4096')}" alt="${esc(L[i][0])}"></div>${L.length>1?`<div class="lbdots">${L.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:''}`;b.hidden=false;
- if(dir)b.querySelector('.lbimg img').style.animation=(dir>0?'lbR':'lbL')+' .22s ease-out';
+ b.className='';b.innerHTML=`<div class="lbtop"><span>${i+1} / ${L.length} · ${esc(L[i][0])}</span><button data-lb="-1" aria-label="이전 이미지">◀</button><button data-lb="1" aria-label="다음 이미지">▶</button><a href="${iurl(L[i][1],'4096x4096')}" target="_blank" rel="noopener">원본</a><button data-lb="x" aria-label="닫기">닫기</button></div><div class="lbimg">${L[i][2]?`<div class="zt lbcrop" data-ar="${1/((L[i][2][1]-L[i][2][0])*L[i][2][2])}"><img referrerpolicy="no-referrer" src="${L[i][1]}" alt="${esc(L[i][0])}" style="margin-top:-${(L[i][2][0]*L[i][2][2]*100).toFixed(2)}%"></div>`:`<img class="zt" referrerpolicy="no-referrer" src="${iurl(L[i][1],'opng')}" data-fb="${iurl(L[i][1],'4096x4096')}" alt="${esc(L[i][0])}">`}</div>${L.length>1?`<div class="lbdots">${L.map((_,k)=>`<i${k===i?' class="on"':''}></i>`).join('')}</div>`:''}`;b.hidden=false;
+ const cz=b.querySelector('.lbcrop');if(cz){const r=b.querySelector('.lbimg').getBoundingClientRect(),ar=+cz.dataset.ar,w=Math.min(r.width,r.height*ar);cz.style.width=w+'px';cz.style.height=(w/ar)+'px'}
+ if(dir)b.querySelector('.lbimg .zt').style.animation=(dir>0?'lbR':'lbL')+' .22s ease-out';
  [i-1,i+1].forEach(k=>{const n=L[(k+L.length)%L.length];if(n){const im=new Image();im.referrerPolicy='no-referrer';im.src=iurl(n[1],'4096x4096')}})}
 (()=>{let g=null,S={s:1,x:0,y:0},last=0;window.lbReset=()=>{S={s:1,x:0,y:0};last=0};
- const im=()=>document.querySelector('#lb .lbimg img'),box=()=>document.querySelector('#lb .lbimg').getBoundingClientRect();
+ const im=()=>document.querySelector('#lb .lbimg .zt'),box=()=>document.querySelector('#lb .lbimg').getBoundingClientRect();
  const put=a=>{const i=im();if(!i)return;i.style.animation='none';i.style.transition=a?'transform .18s':'none';i.style.transform=`translate(${S.x}px,${S.y}px) scale(${S.s})`};
  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  const fix=()=>{const r=box(),i=im(),mx=Math.max(0,(i.offsetWidth*S.s-r.width)/2),my=Math.max(0,(i.offsetHeight*S.s-r.height)/2);S.x=Math.max(-mx,Math.min(mx,S.x));S.y=Math.max(-my,Math.min(my,S.y))};
@@ -1272,7 +1290,7 @@ function lbShow(id,i,dir){window.lbReset&&lbReset();const L=IMG[id];i=(i+L.lengt
   if(Math.abs(dx)+Math.abs(dy)<8&&e.target.tagName==='IMG'){if(now-last<340){const r=box();S.s=2.5;S.x=-(t.clientX-r.left-r.width/2)*1.5;S.y=-(t.clientY-r.top-r.height/2)*1.5;fix();put(true);last=0;return}last=now}
   put(true)},{passive:true})})();
 document.addEventListener('click',e=>{const a=e.target.closest('.gal a');if(a&&!a.classList.contains('noimg')){e.preventDefault();lbShow(a.parentNode.dataset.gal,+a.dataset.i);return}
- const b=e.target.closest('#lb');if(!b)return;const k=e.target.closest('[data-lb]');if(k){k.dataset.lb==='x'?b.hidden=true:lbShow(lbS.id,lbS.i+ +k.dataset.lb,+k.dataset.lb)}else if(e.target.tagName==='IMG'){if(!PORT)b.classList.toggle('zoomed')}else if(e.target.classList.contains('lbimg'))b.hidden=true});
+ const b=e.target.closest('#lb');if(!b)return;const k=e.target.closest('[data-lb]');if(k){k.dataset.lb==='x'?b.hidden=true:lbShow(lbS.id,lbS.i+ +k.dataset.lb,+k.dataset.lb)}else if(e.target.tagName==='IMG'){if(!PORT&&!e.target.closest('.lbcrop'))b.classList.toggle('zoomed')}else if(e.target.classList.contains('lbimg'))b.hidden=true});
 document.addEventListener('keydown',e=>{const b=$('#lb');if(!b||b.hidden)return;if(e.key==='Escape')b.hidden=true;else if(e.key==='ArrowRight')lbShow(lbS.id,lbS.i+1);else if(e.key==='ArrowLeft')lbShow(lbS.id,lbS.i-1)});
 const xp=id=>XP[id]?`<h4>공식 X 공지</h4><div class="lbtn">${XP[id].map(p=>`<a href="https://x.com/${p[1]}" target="_blank" rel="noopener">${esc(p[0])}</a>`).join('')}</div>`:'';
 
@@ -1587,11 +1605,28 @@ DETAIL.A13.days=[['12/4 (금)',['12:30–13:00 코스프레 포토타임','13:20
 addD('A13',{zones:['EVENT: MD 전시, 코스어 만나기, 팬미팅','푸딩 AI: 한정 캐릭터챗 체험 (젤리 지급)','GAME: 출시 예정 게임 데모 플레이','TCG: 강습회, 카드팩 판매','SCON FICTION: 크리에이터가 읽어 주는 SCON 웹소설','포카이브 키오스크: AGF 한정 포토카드 (유료)'],gifts:[['SCON QUEST: QR로 접속해 캐릭터를 만들고 부스 퀘스트 수행 (12/4 부스에서 시작)','꾸미기 파츠 해금, 키캡 특별 굿즈']],note:'팬미팅 출연 멤버 명단은 공식 가이드 이미지에 있습니다. 부스 입구는 아래쪽 가운데이고, 무대·스크린은 위쪽입니다.'});
 // 뱅드림! 아워 노트: 부스 스테이지 일정과 참여 특전
 addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린지','매일 12:30–13:00 부스 스테이지: 이 노래는? 노래 맞히기 퀴즈','매일 15:30–16:00 부스 스테이지: 협력 OR 대결?!'],gifts:[['라이브 챌린지 (MC가 관객 1명 선정, 프리 라이브)','참여 스티커 1장, FULL COMBO 달성 시 엽서 추가, 난이도 27 이상 FULL COMBO 시 스티커·포스터·엽서 각 1개 추가'],['노래 맞히기 퀴즈 (관객 1명 선정)','참여 엽서 1장, 3–4문제 정답 시 포스터 추가, 전부 정답 시 스티커·포스터·엽서 각 1개 추가'],['협력 OR 대결 (관객 2명 선정)','참여 엽서 1장, 한 명만 FULL COMBO면 그 사람에게 포스터, 둘 다 달성하면 각자 스티커·포스터·엽서']],note:'무대 특전은 매일 한정 수량, 선착순입니다. 무대 참가자는 MC가 현장에서 무작위로 뽑습니다(공식 「무대 이벤트」 이미지, 글자가 작아 일부 표현은 다를 수 있습니다).'});
+// 2026-12-02: 뱅드림 「한눈에 보기」를 공식 라운지 원본으로 바꾸고 구간별로 잘라 보여 줌
+(()=>{const B='https://nng-phinf.pstatic.net/',q='?type=w1678',
+ U1=B+'MjAyNjExMTlfMTAx/MDAxNzk1MDg5NTY5ODAw.V4KDlZT5sIW4GYTVXKshTmFuoEqRXjNrCO1CS_sC_kYg.SoaGDRTBStfcBbT9U5S1TMQBpxGC3l7omIey7Cxkrl0g.JPEG/01_%E5%B1%95%E5%8F%B0%E6%B4%BB%E5%8A%A8.jpg'+q,
+ U2=B+'MjAyNjExMTlfMTY4/MDAxNzk1MDg5NjAxODMx.AGJZs3_Mzd-8qxqRwQfFKM1Qq-Nms7ndXOaQcr_BErog.-J3kppuLz7CGAl-dbpC_H9fDQdeIwdxqFPBmf7yH6s0g.JPEG/02_%E8%88%9E%E5%8F%B0%E6%B4%BB%E5%8A%A8.jpg'+q,
+ U3=B+'MjAyNjExMTlfMjEw/MDAxNzk1MDg5NjQ1Nzg0.uwVvW4i4NYIynPmnTgA7QewNnBn6K2XUZetDI0MvTJAg.0a9xxfiLRpIRu-jD7rFiC_Tx6pwBYVH1JDHUubkUPt0g.JPEG/03_%E5%9C%BA%E8%B4%A9%E6%B4%BB%E5%8A%A8.jpg'+q,
+ U4=B+'MjAyNjExMTlfMjU0/MDAxNzk1MDg5Njc4OTkz.1JpOJcai6dIJRVvY6sR7sC9dkvgwSiyQ4iNaO3VsuoMg.A7Y2u7UK_9LPl556R00YSKIuOeG8HkAljnt2Qw6c2Tog.JPEG/04_BLUE-STAGE.jpg'+q,
+ c=(l,u,a,b,r)=>[l,u,[a,b,r]],R1=5800/750,R2=5500/750,R3=10,R4=2900/750;
+ const keep=(IMG.A34||[]).filter(p=>!/한눈에 보기/.test(p[0]));
+ IMG.A34=[c('부스 위치',U1,.098,.215,R1),c('부스 디자인 시안',U1,.222,.448,R1),c('부스 이벤트 · 프리 라이브',U1,.455,.607,R1),c('부스 이벤트 · 앨범 재킷 퍼즐 챌린지',U1,.607,.692,R1),c('부스 이벤트 · SNS 인증샷',U1,.692,.802,R1),c('부스 이벤트 특전',U1,.802,.985,R1),
+  c('스테이지 디자인 시안',U2,.118,.268,R2),c('부스 스테이지 일정',U2,.272,.418,R2),c('무대 · 라이브 챌린지',U2,.425,.578,R2),c('무대 · 노래 맞히기 퀴즈',U2,.578,.668,R2),c('무대 · 협력 OR 대결',U2,.668,.802,R2),c('무대 이벤트 특전',U2,.802,.985,R2),
+  c('블루 스테이지 위치·일시',U4,.03,.47,R4),c('블루 스테이지 출연 성우',U4,.47,.97,R4),
+  c('현장 구매 특전 1',U3,.088,.205,R3),c('현장 구매 특전 2',U3,.205,.328,R3),c('판매 굿즈 1',U3,.33,.455,R3),c('판매 굿즈 2',U3,.455,.582,R3),c('판매 굿즈 3',U3,.582,.71,R3),c('판매 굿즈 4',U3,.71,.836,R3),c('굿즈 구매 안내',U3,.836,.995,R3),...keep];IMG.A34.keep=true})();
+// 세로로 긴 이미지는 같은 높이로 나눠 조각으로 보여 준다 (위아래 살짝 겹치게)
+(()=>{const TALL={HYIoTa7bAAERhI6:2.999,HYW_J5IbAAMxnoR:3.001,HXiLLyOasAAi8YB:2.247,HXeiYzTbYAAvoqj:2.566,HXegWUzbQAAl1_K:2.281,HXiUySsbgAAh6Uy:2.733,HX8gV4vbIAAq06k:3.001,HX8hzP6a0AAbeed:3.001,HYHuBrCasAAdCoU:3.001,'HXjv_-5aYAAhxiu':3.001,'HYBZKIbbkAA-aDG':2.999,HYBZMLkb0AAZsdO:2.999,HYH5585aoAAHzpU:2,HYH559AagAAdftg:2};
+ for(const id in IMG){const out=[],kp=IMG[id].keep;IMG[id].forEach(p=>{const k=!p[2]&&p[1].startsWith('t:')?p[1].slice(2):'',R=TALL[k];if(!R){out.push(p);return}const n=Math.max(2,Math.round(R)),u='https://pbs.twimg.com/media/'+k+'?format=jpg&name=4096x4096';
+  for(let i=0;i<n;i++)out.push([p[0]+' ('+(i+1)+'/'+n+')',u,[Math.max(0,i/n-.012),Math.min(1,(i+1)/n+.012),R]])});IMG[id]=out;if(kp)out.keep=true}})();
 // 이미지 정리: 같은 이미지는 한 번만, 브랜드별로 묶고 그 안에서 안내 → 이벤트·특전 → 무대·일정 → 굿즈 → 코스어 순서로
 (()=>{const BR=[['스텔라 소라'],['명일방주'],['작혼'],['카제나'],['미래시'],['스마일게이트'],['대원씨아이','포토존','특전 인증','사인지'],['학산','코믹팝','세미나','아트웍스','캘린더'],['니벨아레나','니벨','복권','김연우','코스어 라인업'],['AMNIBUS'],['이치방쿠지'],['굿스마일'],['메가하우스'],['부시로드','아워 노트'],['아우터플레인'],['지니뮤직'],['홀로나츠','홀로라이브'],['블루 아카이브'],['니케','도로롱'],['걸즈 밴드 크라이','걸밴크'],['헌터×헌터','나라홈데코'],['비스크 돌','박스판'],['트릭컬'],['ReGLOSS']];
  const brand=l=>BR.findIndex(a=>a.some(k=>l.includes(k)));
  const ty=l=>/키 ?비주얼/.test(l)?5:/코스어|출연진/.test(l)?4:/이벤트|특전|스탬프|미션|복권|추첨|경품|럭키드로우|가챠/.test(l)?1:/무대|타임|시간표|프로그램|스테이지|게스트|일정|DAY|세트리스트|상영관|시연/.test(l)?2:/위치|부스 공개|부스 안내|부스 가이드|가이드|조감|소개|참가 안내|출전 안내|행사 안내|총정리|타운|이벤트 맵/.test(l)?0:3;
- for(const id in IMG){const seen=new Set(),L=IMG[id].filter(p=>!seen.has(p[1])&&seen.add(p[1]));const ord=[];L.forEach(p=>{const b=brand(p[0]);if(b>=0&&!ord.includes(b))ord.push(b)});
+ for(const id in IMG){const seen=new Set(),L=IMG[id].filter(p=>{const k=p[1]+(p[2]?'#'+p[2][0]:'');return !seen.has(k)&&seen.add(k)});const ord=[];L.forEach(p=>{const b=brand(p[0]);if(b>=0&&!ord.includes(b))ord.push(b)});
+  if(IMG[id].keep){IMG[id]=L;continue}
   IMG[id]=L.map((p,i)=>({p,i,b:brand(p[0])<0?-1:ord.indexOf(brand(p[0])),t:ty(p[0])})).sort((x,y)=>x.b-y.b||x.t-y.t||x.i-y.i).map(x=>x.p)}})();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
@@ -1993,7 +2028,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b40';
+const BUILD='b42';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
