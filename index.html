@@ -1054,6 +1054,10 @@ addD('A08',{times:['매일 14:00 부스 스페셜 스테이지 (탤런트 하루
 addD('D07',{times:['12/4 14:00 일러스트레이터 유콘 방문'],note:'유콘 본인 X 기준. 유콘의 그림을 활용한 프로그램이 부스에서 진행됩니다.'});
 addD('B01',{note:'〈포그랜드〉 POGO 작가 팬사인회가 있습니다(작가 X 기준, 시간 미확인).'});
 
+// 2026-12-01 저녁 추가
+DETAIL.A04.zones=['요스타 중앙 무대','스텔라 소라 포토존 (캠핑 밴)','명일방주','작혼'];
+addX('A04',['스텔라 소라 부스 공개','StellaSoraKR/status/2127704257432281586']);IMG.A04.unshift(['스텔라 소라 부스 공개','t:HYccFb_akAAZp2b']);
+addD('A11',{note:'미래시 코스어 사인회에서는 코스어가 오렌지 꽃향 핸드크림을 직접 건네줍니다(공식 X).'});addX('A11',['미래시 부스 꿀팁','Miresi_kr/status/2127598571805716931']);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
 const q=encodeURIComponent, byId=Object.fromEntries(B.map(b=>[b.id,b]));
