@@ -1061,7 +1061,7 @@ function setZoom(nz,cx,cy){const max=Math.max(1,5*1374/sc.clientWidth);nz=clamp(
 const zoomFor=ppu=>ppu*1374/sc.clientWidth;
 function hallBtn(h){document.querySelectorAll('#zoom [data-hall]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hall==h))}
 $('#zoom').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if('big' in b.dataset){const on=$('#mapwrap').classList.toggle('big');b.setAttribute('aria-pressed',on);b.textContent=on?'닫기':'크게 보기';document.documentElement.classList.toggle('noscroll',on);setZoom(Math.max(z,zoomFor(on?1.6:1.2)));return}
+ if('big' in b.dataset){const on=$('#mapwrap').classList.toggle('big');b.setAttribute('aria-pressed',on);b.textContent=on?'닫기':'크게 보기';document.documentElement.classList.toggle('noscroll',on);if(on)setZoom(Math.max(z,zoomFor(1.6)));else{setZoom(1,0,0);hallBtn(0)}return}
  if(b.dataset.z){setZoom(z*(b.dataset.z>0?1.45:1/1.45));hallBtn(-1);return}
  const h=+b.dataset.hall;hallBtn(h);if(!h){setZoom(1);return}
  const x0=HALLX[h-1],x1=HALLX[h];setZoom(Math.max(1,zoomFor(Math.min(sc.clientWidth/(x1-x0+16),2.3))),((x0+x1)/2-30)/1374,0);sc.scrollTop=0});
@@ -1225,7 +1225,7 @@ document.addEventListener('click',e=>{
 document.querySelector('nav.jump').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)document.getElementById(b.dataset.go).scrollIntoView()});
 
 applyMap();drawTL();drawLoot();draw();
-setZoom(zoomFor(sc.clientWidth<700?1.05:1.25),0,0);hallBtn(-1);
+setZoom(1,0,0);hallBtn(0);
 </script>
 
 </body>
