@@ -1376,6 +1376,16 @@ addX('D02',['선행 판매·특전 안내','BushiCreativeKR/status/2127712877339
 addD('B03',{note:'니벨아레나 코스어 런웨이 시각은 공식 안내 이미지(메인 무대 11:00·15:00)와 같은 글의 본문(13:00·16:00)이 서로 다릅니다. 여기서는 이미지를 따랐으니 현장에서 확인하세요.'});
 
 DETAIL.A25.times=['12/4·6 13:00–15:00 바운티 헌터 BP02','12/5 13:00–14:30 바운티 헌터 BP02','12/5 14:30–15:30 MAVAAM 작가 사인회'];
+// 2026-12-02: #AGF2026 해시태그 검색으로 찾은 계정
+addD('C07',{buy:['명조: 워더링 웨이브 아트웍스 (소량)','페이트/스트레인지 페이크 아야네 코우 워크스 컬렉션 (소량)','The Art of Sheya: Lest I Forget','블리치 아트북 JET 2026 1&2','icomochi 2nd 화집 「Floraison」','심층 미유노 라구 작품집','그 비스크 돌은 사랑을 한다 Season 2 오뜨꾸뛰룩','명일방주 Vol.7 일러스트 북','john kafka 그래픽 후드 집업 (윗치폼 사전 판매분 현장 수령 가능)'],times:['매일 16:00 현장 추첨'],gifts:[['50,000원 구매마다 추첨권 1장 (당일 번호표만 유효)','12/4 1등 명조 워더링 웨이브 아트웍스, 2등 리버스 1999 설정집 Vol.1, 3등 아주르 레인 8주년 일러스트 북'],['12/5 추첨','1등 john kafka 그래픽 후드 집업, 2등 명일방주 설정집 Vol.4, 3등 블루 아카이브 아트웍스 Vol.4'],['12/6 추첨','1등 Ran9u 친필 일러스트 보드(A3), 2등 걸즈 밴드 크라이 테시마 nari 팬북, 3등 니케 설정집']],note:'공개된 도서 외에도 더 판다고 안내했습니다. 추첨은 3일 모두 오후 4시에 부스에서 합니다.'});
+addX('C07',['참가·도서·추첨 안내','hanlimsa01/status/2125159442891395205'],['후드 집업 사전 판매','hanlimsa01/status/2121090554360627705']);
+addI('C07',['도서 리스트','t:HX4VODwakAApz3l'],['추첨 12/4','t:HX4VOgFbwAAxaAS'],['추첨 12/5','t:HX4VPMebgAAf3Me'],['추첨 12/6','t:HX4VPrVawAA6v_4']);
+addD('D21',{buy:['MINHWA × ILLUSTRATOR 콜라보 캐릭터 슬리브 3종 (로로·월향·여루) 첫 판매'],note:'캐릭터 소개 미니 게임 「첫 장」을 minhwa.design/play 에서 미리 해 볼 수 있고, 이어지는 이야기는 부스에서 공개합니다(공식 X).'});
+addX('D21',['부스 위치','minhwa_sleeve/status/2122901166355107974'],['슬리브 월향','minhwa_sleeve/status/2126904754156806223'],['슬리브 여루','minhwa_sleeve/status/2124045577185006049']);
+addI('D21',['부스 위치','t:HXYPWtpa4AA34u6'],['월향','t:HYRImK3bkAE89Ul'],['여루','t:HXogMZbbwAAH6D3']);
+addD('A15',{zones:['오즈','메이크 드라마 : MAD (성인 전용 「비밀의 방」 예고)'],note:'오즈와 메이크 드라마 : MAD도 같은 형식으로 AGF 현장 이벤트와 굿즈를 예고했습니다. 두 게임의 공지에는 부스 번호가 없어, 위메이드커넥트 부스로 본 것은 제 판단입니다.'});
+addX('A15',['오즈 현장 소식','OZ_KR_official/status/2123296536348213452'],['메이크 드라마 행사 안내','MAkeDrama_KR/status/2123300725161857086']);
+
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
 const q=encodeURIComponent, byId=Object.fromEntries(B.map(b=>[b.id,b]));
@@ -1648,7 +1658,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b23';
+const BUILD='b24';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
