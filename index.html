@@ -2451,9 +2451,9 @@ function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+Stri
  const L=EV.filter(e=>e.d===day&&e.t!=='점심'&&(nowK==='A'||(nowK==='C'?e.c:e.k===nowK))&&(!nowF||isF(e)||(e.id&&fav.has(e.id))));
  const A=nowT<0,H=nowT,allday=L.filter(e=>e.e-e.s>=180&&(A||(e.s<H+60&&e.e>H))),N=L.filter(e=>e.e-e.s<180);
  const on=A?[]:N.filter(e=>e.s<H&&e.e>H),next=N.filter(e=>A||(e.s>=H&&e.s<H+60));
- const tag=e=>(e.k==='R'?'<i class="stg r">RED</i>':e.k==='B'?'<i class="stg b">BLUE</i>':`<i class="gcode" style="${cstyle(e.id[0])}">${e.id}</i>`)+(e.c?' <i class="stg c">코스프레</i>':'');
+ const tag=e=>e.k==='R'?'<i class="stg r">RED</i> ':e.k==='B'?'<i class="stg b">BLUE</i> ':'';
  NEL=[];
- const row=e=>`<div class="nrow k${e.k}${e.c?' kC':''}${isF(e)?' isfav':''}" data-ev="${NEL.push(e)-1}" role="button" tabindex="0" title="관련 이미지·위치 보기"><time>${hh(e.s)}<small>–${hh(e.e)}</small></time><b>${esc(e.t)}</b><span>${tag(e)} ${esc(e.id?short(byId[e.id]):e.sub||'')}</span><button class="star" aria-pressed="${isF(e)}" aria-label="이 일정 찜" data-fav="${fid(e)}">${isF(e)?'★':'☆'}</button></div>`;
+ const row=e=>`<div class="nrow k${e.k}${e.c?' kC':''}${isF(e)?' isfav':''}" data-ev="${NEL.push(e)-1}" role="button" tabindex="0" title="관련 이미지·위치 보기"><time>${hh(e.s)}<small>–${hh(e.e)}</small></time><b>${esc(e.t)}</b><span>${tag(e)}${esc(e.id?e.id+' · '+short(byId[e.id]):e.sub||'')}</span><button class="star" aria-pressed="${isF(e)}" aria-label="이 일정 찜" data-fav="${fid(e)}">${isF(e)?'★':'☆'}</button></div>`;
  let h='';
  if(on.length)h+=`<details class="ngrp on"${on.length<=6?' open':''}><summary>앞 시간부터 진행 중 <em>${on.length}</em></summary>${on.map(row).join('')}</details>`;
  let hr=-1;next.forEach(e=>{const k=Math.floor(e.s/60);if(k!==hr){if(hr>=0)h+='</div>';hr=k;h+=`<div class="nhr"><h4>${k}시</h4>`}h+=row(e)});if(hr>=0)h+='</div>';
@@ -2479,7 +2479,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b87';
+const BUILD='b88';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
