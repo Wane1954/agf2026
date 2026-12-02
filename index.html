@@ -1956,6 +1956,23 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
  addI('B07',['코스프레 모델 타임테이블 (12/6)','t:HYdF2PmbEAAPW-L']);
  addD('B07',{note:'12/6(일)에는 코스프레 모델 3명이 포토타임(14:00·15:30)과 매거진 배포(14:30·16:00)를 진행합니다.'});
 })();
+/* ---------- 팝업 이미지 점검 (12/2): 빠진 코스프레 이미지 보충, 뭉뚱그린 이름 정리 ---------- */
+(()=>{const rl=(id,k,l)=>{const p=(IMG[id]||[]).find(p=>p[1].includes(k));if(p)p[0]=l};
+ addI('A02',['코스프레 갈라쇼 라인업','t:HXSpuDia8AAweJS']);
+ addI('A05',...'HYDpl2OagAEnxmk,HYDpl21agAAhZgU,HYDpl3FawAAYOL-,HYDpl9aacAAitGi,HYDpl9gawAEaBZN,HYDpl9UbMAACfLq'.split(',').map((k,i)=>['코스어 소개 '+(i+1),'t:'+k]));
+ addI('A13',['코스프레 모델 라인업 1','t:HWuJLNRboAAxVAX'],['코스프레 모델 라인업 2','t:HWuJMTxa4AAeqU3']);
+ addI('A16',['코스어 라인업','t:HXSifL5bEAAT-Ey']);
+ addI('A17',['코스프레 시간표','t:HYSJJklbYAA7Flt'],['코스플레이어 라인업','t:HYSJJkoaEAIZ-vD']);
+ addI('B07',['코스프레 모델 TOMIA','t:HYdF2PNbIAAczif'],['코스프레 모델 HARU','t:HYdF2PvaMAACjRO'],['코스프레 모델 NYAO','t:HYdF2PwbQAAcMJF']);
+ [['A13','HYCApa1asAAujAu','가이드 · 표지'],['A13','HYCApa7bkAAKWeE','가이드 · 부스 위치'],['A13','HYCApa4a8AAehyJ','가이드 · SCON QUEST'],['A13','HYCApayb0AAFx8V','가이드 · 부스 콘텐츠'],
+  ['A13','HYCApa5bUAAgWYX','팬미팅·포토타임 시간표 12/4'],['A13','HYCApbBaQAAWUT_','팬미팅·포토타임 시간표 12/5'],['A13','HYCApa7b0AA8wt8','팬미팅·포토타임 시간표 12/6'],['A13','HYCApawbIAAGrfQ','가이드 · AGF 한정 포토카드'],
+  ['A35','HYH95ouagAE6n9H','아우터플레인 룰렛 이벤트'],['A35','HYH95oubAAA11mG','아우터플레인 배포 굿즈'],['A35','HYH95o1a8AAAzW7','아우터플레인 코스어 타임테이블 12/4'],['A35','HYH95pAaAAAazqG','아우터플레인 코스어 타임테이블 12/5·12/6'],
+  ['A35','HYH95o5awAEvdDF','아우터플레인 코스어 소개'],['A35','HXXuajvbkAAMCpa','지니뮤직 부스 위치'],['A35','HXXucGBaoAANByP','지니뮤직 판매 굿즈'],['A35','HXXudaWagAAMDWs','지니뮤직 구매 특전'],
+  ['D09','HYbiHIfbMAATvoA','부스 가이드 · 표지'],['D09','HYbiHIca0AAflsh','현장 이벤트 안내 1'],['D09','HYbiHIcbUAAP6OZ','현장 이벤트 안내 2'],['D09','HYbiHInbsAEHDRu','부스 구성'],['D09','HYbiHImbsAAwW-0','무대 타임테이블'],
+  ['A17','HYHlaiSaEAA0zCq','키 비주얼'],['A17','HYHlaiOaUAAMsVX','부스 위치·교통'],['A17','HYHlaiHb0AAUU4N','부스 안내·관람 시간'],
+  ['A06','HYb9461boAAuRRf','연계 증정 · 아크릴 스탠드'],['A06','HYb9461a8AEyyEF','연계 · 마법사의 밤 극장판'],
+  ['D17','HXZiO3UakAAW9Tm','부스 오시는 길'],['D17','HXZiP7gawAAApXA','코스프레 모델 라인업 1'],['D17','HXZiQ9ubUAAImtE','코스프레 모델 라인업 2'],
+  ['A04','HYCvoSHaQAAyYhw','작혼 게스트·코스어']].forEach(v=>rl(...v))})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2397,6 +2414,7 @@ const EV=(()=>{const ev=[],mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RG=/(
 (()=>{const mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RX=/코스|포토|체키|회차|탑승|런웨이|촬영회/,ALL=[0,1,2];
  const C=(id,ds,s,e,t)=>{if(!byId[id])return;ds.forEach(d=>{const o={d,s:mx(s),e:mx(e),t,id,k:'S',c:1},i=EV.findIndex(x=>x.id===id&&x.d===d&&x.s===o.s&&x.e===o.e&&RX.test(x.t));if(i>=0)EV[i]=o;else EV.push(o)})};
  for(let i=EV.length-1;i>=0;i--)if(EV[i].id==='B03'&&EV[i].d===2&&/코스어/.test(EV[i].t))EV.splice(i,1);
+ {const k=new Set();for(let i=0;i<EV.length;i++){const x=EV[i];if(!x.id)continue;const q=x.id+'|'+x.d+'|'+x.s+'|'+x.e+'|'+x.t.replace(/팬사인회/g,'사인회').replace(/\s+/g,'').slice(0,14);if(k.has(q)){EV.splice(i,1);i--}else k.add(q)}}
  C('A05',[0,1],'10:00','18:00','코스어 대결 이벤트 (미에로·차냥·모모땅·리세) · 2연승 시 한정 폴라로이드');
  C('A05',[2],'10:00','18:00','코스어 대결 이벤트 (리세·모모땅·요무·바나) · 2연승 시 한정 폴라로이드');
  C('A16',ALL,'10:00','17:00','비밀 포토존 · 코스어 2명씩 30분 교대 (쇼 시간 제외)');
@@ -2436,9 +2454,28 @@ function drawSG(){const el=$('#stgal');if(!el)return;const sg=(k,t)=>IMG[k]&&IMG
  const key='STG'+day;if(el.dataset.k===key)return;el.dataset.k=key;el.innerHTML=sg(key,STAGE[day][0]+' 무대별 공식 이미지')+sg('STGI','타임테이블 · 입장 안내')}
 /* ---------- 일정을 누르면: 관련 이미지 + 위치 보기 + 찜 ---------- */
 let evCur=null,NEL=[];
-function evImgs(e){if(e.im)return[e.im[0],[e.im[1]]];if(e.id&&IMG[e.id]){const L=IMG[e.id],ST=['스테이지','이벤트','타임','부스','스페셜','코스어','코스프레','포토타임'],W=e.t.split(/[^0-9A-Za-z가-힣]+/).filter(w=>w.length>=2&&!ST.includes(w));
-  const sc=l=>(W.some(w=>l.includes(w))?4:0)+(e.c&&/코스|포토|체키/.test(l)?3:0)+(/타임|시간표|일정|프로그램/.test(l)?2:0)+(/무대|스테이지|쇼|게스트|성우|공연|토크|라이브/.test(l)?1:0);
-  let ix=L.map((p,i)=>[sc(p[0]),i]).filter(v=>v[0]>0).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(v=>v[1]);if(!ix.length)ix=L.map((_,i)=>i);return[e.id,ix.slice(0,6)]}return null}
+/* 팝업에 띄울 이미지 고르기: 날짜·브랜드가 맞는 것 중에서 ① 제목과 맞는 것 ② 코스프레 일정이면 코스프레 이미지 ③ 시간표류 ④ (제목과 맞는 게 없을 때만) 무대류. 굿즈·특전류는 뺀다 */
+const EVBR={A04:['스텔라 소라','명일방주','작혼'],A11:['카제나','미래시'],A35:['아우터플레인','지니뮤직'],B03:['학산','코믹팝','대원씨아이','니벨','김연우','AMNIBUS','이치방쿠지']},EVCB={A35:'아우터플레인',A11:'미래시',B03:'니벨'};
+function evImgs(e){const out=[],seen=new Set(),push=p=>{const k=p[1]+(p[2]?'#'+p[2][0]:'');if(!seen.has(k)){seen.add(k);out.push(p)}};
+ if(e.im){push(IMG[e.im[0]][e.im[1]]);return out}
+ const sm=e.t.match(/(레드|블루) 스테이지/);
+ if(sm){const k=sm[1]==='레드'?'R':'B',se=EV.find(x=>x.k===k&&x.d===e.d&&x.im&&Math.abs(x.s-e.s)<=30);if(se)push(IMG[se.im[0]][se.im[1]])}
+ const L=e.id&&IMG[e.id];if(!L)return out;
+ const GOODS=/굿즈|MD|판매|특전|스탬프|카탈로그|캘린더|경품|미리보기|원화|복권|초콜릿|음료|라인업 \d/,SCHED=/타임|시간표|일정|프로그램|스케줄|무대 이벤트|DAY ?\d/,STG=/무대|스테이지|게스트|성우|공연/,COSX=/코스어|코스프레|코스플레이어|체키/,COS=/코스어|코스프레|코스플레이어|체키|포토타임/;
+ const dn=e.d+4,dayOK=l=>{const m=l.match(/12\/(\d)(?:([·~\-–])(?:12\/)?(\d))?/);if(m){const a=+m[1],b=m[3]?+m[3]:a;return m[2]==='·'?(a===dn||b===dn):(dn>=a&&dn<=b)}const q=l.match(/DAY ?(\d)/);return q?+q[1]===e.d+1:true};
+ const br=EVBR[e.id]||[],Eb=br.filter(b=>e.t.includes(b));if(!Eb.length&&e.c&&EVCB[e.id])Eb.push(EVCB[e.id]);
+ const brandOK=l=>{const b=br.find(b=>l.includes(b));return !Eb.length||!b||Eb.includes(b)};
+ const STOP=['스테이지','이벤트','타임','부스','스페셜','코스어','코스프레','포토타임','레드','블루','메인','무대','성우','체키','교대','모델','시간'],NM=short(byId[e.id]).split(/[^0-9A-Za-z가-힣]+/);
+ const W=[...new Set(e.t.split(/[^0-9A-Za-z가-힣]+/).map(w=>w.length>=3?w.replace(/(으로|에서|과의|와의|은|는|을|를|의|에|과|와|도)$/,''):w).filter(w=>w.length>=2&&!STOP.includes(w)&&!NM.includes(w)&&!br.some(b=>w.includes(b)||b.includes(w))))];
+ const cnt=l=>W.reduce((n,w)=>n+(l.includes(w)?1:0),0);
+ const all=L.map(p=>({p,l:p[0]})).filter(x=>dayOK(x.l)&&brandOK(x.l)),cand=all.filter(x=>COS.test(x.l)||!GOODS.test(x.l));
+ let mx=0;cand.forEach(x=>{x.n=cnt(x.l);if(x.n>mx)mx=x.n});
+ const T=mx?cand.filter(x=>x.n===mx):[],S=cand.filter(x=>SCHED.test(x.l)&&!COSX.test(x.l)),G=cand.filter(x=>STG.test(x.l)&&!COSX.test(x.l));
+ const pick=sm?cand.filter(x=>x.l.includes(sm[0])):[];
+ if(e.c){const o=l=>/타임|시간표|일정/.test(l)?0:/라인업/.test(l)?1:/소개|안내/.test(l)?2:3,C=cand.filter(x=>COS.test(x.l)).sort((a,b)=>o(a.l)-o(b.l));pick.push(...T,...C,...S);if(!C.length&&!T.length&&!S.length)pick.push(...G)}
+ else{pick.push(...T,...S);if(!T.length&&!S.length)pick.push(...G)}
+ if(!pick.length&&!out.length&&!Eb.length)pick.push(...all.filter(x=>/이벤트|안내|가이드/.test(x.l)).slice(0,3));
+ pick.forEach(x=>push(x.p));return out.slice(0,6)}
 function drawEv(){const e=evCur;let o=$('#evp');if(!e){if(o)o.hidden=true;return}
  if(!o){o=document.createElement('div');o.id='evp';document.body.appendChild(o);
   o.addEventListener('click',x=>{if(x.target===o||x.target.closest('[data-evx]')){evCur=null;drawEv();return}
@@ -2446,7 +2483,7 @@ function drawEv(){const e=evCur;let o=$('#evp');if(!e){if(o)o.hidden=true;return
  const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),b=e.id&&byId[e.id],im=evImgs(e),keep=o.querySelector('.gal')?o.querySelector('.gal').scrollLeft:0,same=o.dataset.f===e.fid;
  o.dataset.f=e.fid;
  o.innerHTML=`<div class="evbox" role="dialog" aria-modal="true" aria-label="${esc(e.t)}"><header><div class="evt"><b>${esc(e.t)}</b><span>${STAGE[e.d][0]} ${hh(e.s)}–${hh(e.e)} · ${b?esc(e.id+' '+short(b)):(e.k==='R'?'RED STAGE · 예매 필수':'BLUE STAGE · 자유 관람')}${e.sub?' · '+esc(e.sub):''}</span></div><button class="xbtn" data-evx aria-label="닫기">✕</button></header>`
-  +(im?`<div class="gal" data-gal="${im[0]}">${im[1].map(i=>{const p=IMG[im[0]][i];return `<a href="${p[2]?p[1]:iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}">${gimg(p)}<span><b>${esc(p[0])}</b></span></a>`}).join('')}</div><p class="note">이미지를 누르면 크게 볼 수 있습니다.</p>`:'<p class="note">이 일정에 연결된 공식 이미지는 아직 없습니다.</p>')
+  +(im.length?`<div class="gal" data-gal="@ev">${(IMG['@ev']=im).map((p,i)=>`<a href="${p[2]?p[1]:iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}">${gimg(p)}<span><b>${esc(p[0])}</b></span></a>`).join('')}</div><p class="note">이미지를 누르면 크게 볼 수 있습니다.</p>`:'<p class="note">이 일정에 연결된 공식 이미지는 아직 없습니다.</p>')
   +`<footer><button class="tg" data-evloc>${b?'지도에서 부스 위치 보기':'지도에서 무대 위치 보기'}</button>${b?`<button class="star bf" aria-pressed="${fav.has(e.id)}" aria-label="부스 찜" data-fav="${e.id}">${fav.has(e.id)?'★':'☆'}</button>`:''}<button class="star ef" aria-pressed="${fav.has(e.fid)}" aria-label="이 일정 찜" data-fav="${e.fid}">${fav.has(e.fid)?'★':'☆'}</button></footer></div>`;
  o.hidden=false;if(same&&keep){const g=o.querySelector('.gal');if(g)g.scrollLeft=keep}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evCur&&!($('#lb')&&!$('#lb').hidden)){evCur=null;drawEv()}});
@@ -2489,7 +2526,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b89';
+const BUILD='b90';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
