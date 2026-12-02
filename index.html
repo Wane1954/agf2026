@@ -772,7 +772,7 @@ main>section>.hint{margin-top:-4px}
 /* ===== v59: 무대 일정 → 지도에서 무대 위치 ===== */
 .nrow[data-stg]{cursor:pointer}
 .nrow[data-stg]:hover{background:rgba(21,27,44,.04)}
-.nrow[data-stg] .stg::after{content:" 위치 ›";font-weight:600;opacity:.85}
+
 .stg-g.hot .a,.stg-g.hot .b{stroke:#151b2c;stroke-width:5;animation:stgp .7s ease-in-out 4}
 @keyframes stgp{50%{opacity:.4}}
 
@@ -789,7 +789,7 @@ main>section>.hint{margin-top:-4px}
 }
 
 /* ===== v71: 일정표의 부스 칩도 "위치 ›" 표시 (누르면 지도에서 위치) ===== */
-#nowlist .gob::after{content:" 위치 ›";font-weight:600;opacity:.9}
+
 #nowlist .gob{white-space:nowrap}
 
 /* ===== v74: 크게 보기에서 도구줄 접기 ===== */
@@ -887,6 +887,35 @@ main>section>.hint{margin-top:-4px}
   .nowbar .nstage{gap:5px;overflow:visible}
   #nowchips .tg{flex:1 1 auto;justify-content:center;padding:5px 6px;font-size:13.5px;min-height:38px}
 }
+
+/* ===== v86: 일정을 누르면 이미지 팝업 · 스테이지 이미지 나열 ===== */
+.nrow{cursor:pointer}
+.nrow:hover{background:#f4f6fa}
+.nrow:focus-visible{outline:2px solid #1560cf;outline-offset:1px}
+.gcode{display:inline-block;font:700 12px var(--fn);font-style:normal;border-radius:5px;padding:1px 7px;line-height:1.5;background:var(--cc,#7b8496);color:var(--ci,#fff)}
+#evp{position:fixed;inset:0;z-index:45;background:rgba(12,16,28,.62);display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+#evp[hidden]{display:none}
+.evbox{background:var(--card);color:var(--ink);border-radius:16px;width:min(700px,100%);max-height:100%;overflow:auto;padding:16px;box-shadow:0 20px 60px rgba(12,16,28,.35);display:flex;flex-direction:column;gap:12px}
+.evbox header{display:flex;gap:10px;align-items:flex-start}
+.evt{flex:1;min-width:0} .evt b{display:block;font-size:18px;line-height:1.35;overflow-wrap:anywhere} .evt span{display:block;font-size:13.5px;color:var(--muted);margin-top:3px}
+.evbox .gal{padding-bottom:2px}
+.evbox .gal a{max-width:none}
+.evbox .gal img{height:min(48vh,440px);max-width:none;object-fit:contain;background:#fff}
+.evbox .gal .crop{height:min(48vh,440px)}
+.evbox .gal a:only-child{margin:0 auto}
+.evbox footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.evbox .note{margin:0;font-size:13px}
+.star.bf::after{content:"부스 찜하기"} .star.bf[aria-pressed=true]::after{content:"부스 찜함"}
+.star.ef::after{content:"일정 찜하기"} .star.ef[aria-pressed=true]::after{content:"일정 찜함"}
+#stgal h3{margin:18px 0 8px;font-size:16px} #stgal h3 small{font-weight:600;color:var(--muted);font-size:13px;margin-left:4px}
+@media (max-width:640px){
+  #evp{align-items:flex-end;padding:0}
+  .evbox{border-radius:18px 18px 0 0;max-height:90vh;padding:14px 14px max(14px,env(safe-area-inset-bottom,0px))}
+  body.mt .evbox .gal a{flex:0 0 88%}
+  body.mt .evbox .gal img{width:100%;height:auto;max-height:52vh;object-fit:contain}
+  .evbox footer .tg{flex:1 1 100%;justify-content:center}
+  .evbox footer .star{flex:1 1 0;justify-content:center}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -968,7 +997,7 @@ main>section>.hint{margin-top:-4px}
 
 <section id="stage" style="--sec:#1560cf">
   <h2 data-en="TIME TABLE">스테이지</h2>
-  <p class="hint">레드는 좌석 예매 필수, 블루는 자유 관람입니다. 부스 무대와 코스프레 쇼·포토타임은 시각이 확인된 것만 들어 있습니다.</p>
+  <p class="hint">레드는 좌석 예매 필수, 블루는 자유 관람입니다. 일정을 누르면 관련 공식 이미지와 위치가 뜹니다. 부스 무대와 코스프레 쇼·포토타임은 시각이 확인된 것만 들어 있습니다.</p>
   <div class="daytabs" id="daytabs"></div>
   <div class="nowp panel" id="nowp"><div class="nowbar" id="nowbar">
       <div class="ntime"><button class="tstep" data-ts="-1" aria-label="앞 시간대">‹</button><select id="nowsel" aria-label="볼 시간대"></select><button class="tstep" data-ts="1" aria-label="다음 시간대">›</button></div>
@@ -978,10 +1007,12 @@ main>section>.hint{margin-top:-4px}
     <div id="nowlist"></div></div>
   <div class="tlscroll"><div class="tl" id="tl"></div></div>
   <div class="panel" id="tlinfo"></div>
+  <div id="stgal"></div>
   <h3 class="sub" hidden>부스 자체 무대</h3>
   <div class="minis" id="bstage" hidden></div>
   <details class="more"><summary>레드 스테이지 입장 규칙</summary><ul>
     <li>멜론티켓에서 무료 예매. 하루 최대 3매, 본인 입장권 날짜만.</li>
+    <li><b>당일 현장 예매(12/2 공지)</b>: 좌석이 남은 회차는 5홀 앞 인포메이션 데스크에서 지류 번호표를 받아 추가로 볼 수 있습니다. 이미 3개를 예매했어도 가능합니다. 가능한 회차는 당일 AGF 공식 SNS에 공지되고, 좌석이 한정돼 예고 없이 마감될 수 있습니다.</li>
     <li>검표·입장은 5홀 사이드 입구, 시작 30분 전부터. 최소 10분 전 도착.</li>
     <li>12/6 마지막 회차(DJ Kazu 클로징 파티)는 예매 없이 현장 선착순 스탠딩 1,000명.</li>
     <li>입장권을 취소하려면 레드 예매분을 먼저 전부 취소해야 합니다.</li>
@@ -1582,7 +1613,7 @@ addD('D22',{zones:['이치방쿠지 17종','TCG 박스·서플라이·싱글카�
 // 운영 공지 반영
 (()=>{const i=FREE.findIndex(f=>f[1].startsWith('컬쳐랜드'));const row=['','AGF 설문조사 참여 (2홀 출구 앞, 약 3분)','컬쳐랜드 상품권 5천 원권 (선착순)'];if(i>=0)FREE[i]=row;else FREE.push(row);
  const set=(t,c)=>STAGE.forEach(d=>[d[1],d[2]].forEach(l=>l.forEach(x=>{if(x[1].includes(t))x[2]=c})));
- set('선행 상영회 Vol.1','〈BLESS〉, 〈신경 쓰이는 사람이 남자가 아니었다〉');set('선행 상영회 Vol.2','〈마슐〉 삼마 대항 신각자 최종 시험 편');set('LIGHTSUM','상아, 초원, 나영, 히나, 주현, 유정');set('VO6 ON STAGE','큐랑, 니야, 만디 · 게스트 오토카도 루키')})();
+ set('선행 상영회 Vol.1','〈BLESS〉, 〈신경 쓰이는 사람이 남자가 아니었다〉');set('선행 상영회 Vol.2','〈마슐〉 삼마 대항 신각자 최종 시험 편');set('한 끼의 용사들','정의진, 달림 · 깜짝 게스트 1명(미공개)');set('LIGHTSUM','상아, 초원, 나영, 히나, 주현, 유정');set('VO6 ON STAGE','큐랑, 니야, 만디 · 게스트 오토카도 루키')})();
 
 // 2026-12-01 추가 조사: 트릭컬 공식 X 글(이미지 전용)과 새로 찾은 공식 계정
 DETAIL.A10.zones=['대형 무인 굿즈 부스 (블루 스테이지 바로 옆)','A ZONE 자판기 (굿즈 16종)','B ZONE 자판기 (굿즈 16종)','매직미러 (SNS 인증)'];
@@ -2359,6 +2390,34 @@ const EV=(()=>{const ev=[],mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RG=/(
  const CB=new Set(['A02','A04','A05','A06','A11','A13','A16','A17','A20','A30','A35','B01','B03','B07','D17','D20']),CX=/코스|포토타임|포토 타임|포토존|체키|그리팅|런웨이|촬영회/;
  EV.forEach(e=>{if(e.id&&CB.has(e.id)&&CX.test(e.t))e.c=1});
  EV.sort((a,b)=>a.s-b.s||a.e-b.e)})();
+/* ---------- 무대 공식 이미지 (AGF 공식 계정의 게스트 공개·타임테이블) ---------- */
+const STIM={'VO6 ON STAGE':'HX4LudPasAA_VOR','V-LUP':'HX4NidqbMAA_gjn','Magical World':'HX4MVjxbUAAkxgK','헤일로':'HYHe83kbEAA5sIl','LIGHTSUM':'HYHfOPsacAIkS45',
+ '주홍색 가면':'HXUNFIMbQAAiKgF','페이트/그랜드 오더':'HXUNY-UaoAAsEFK','귀멸의 칼날':'HXUNtNoaQAA_NG8','반딧불이의 혼례':'HXUOCIub0AAyGKE','Re:제로':'HX4Mn2sa0AAgjsu',
+ '페르소나4':'HX7rzMqaMAA8nvx','템빨':'HX8pAanaAAA3Xux','취조실 토크':'HYHfd4jawAA5Qck','한 끼의 용사들':'HYcQaOXa0AAUgKv',
+ 'NIJISANJI':'HXUOSiDawAAddgY','마도카':'HXUOg5fbcAAFYur','Gachiakuta':'HXUOuxlbkAA27h_','최애의 아이':'HX4M9m9aQAAq9kS','고깔모자':'HXUO9DeboAAwsxu','CLOSING PARTY':'HXUPLWgakAAmuoM',
+ '선행 상영회 Vol.1':'HX8pT1jbIAALihK','체인소 맨':'HYHftH4bYAAuA6h','파워레인저':'HX7sVi1aoAAb7Jv','선행 상영회 Vol.2':'HYHNCSJbkAAZAMz'};
+STAGE.forEach((d,di)=>{const L=[];[[d[1],'R','RED'],[d[2],'B','BLUE']].forEach(([l,k,nm])=>l.forEach(x=>{const key=Object.keys(STIM).find(v=>x[1].includes(v));if(key)L.push([x[0].split('–')[0],nm+' '+x[0].split('–')[0]+' · '+x[1],'t:'+STIM[key],k,x[0]])}));
+ L.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);IMG['STG'+di]=L.map(v=>[v[1],v[2]]);
+ L.forEach((v,i)=>{const e=EV.find(e=>e.fid==='s:'+d[0]+v[3]+v[4]);if(e)e.im=['STG'+di,i]})});
+IMG.STGI=[['RED 타임테이블 1 (11/11 공개)','t:HWWgqfOb0AAwV6X'],['RED 타임테이블 2 (11/11 공개)','t:HWWgrMKaMAAHMr_'],['BLUE 타임테이블 1 (11/9 공개)','t:HWp1Wcfa0AA0UAM'],['BLUE 타임테이블 2 (11/9 공개)','t:HWp1XyZbIAAdUGW'],['BLUE 타임테이블 3 (11/9 공개)','t:HWp1YmFbgAAkOsV'],['RED 스테이지 현장 예매 안내 (12/2)','t:HYbhhaeaYAE2Nwz'],['패스트 티켓·RED 스테이지 입장 안내','t:HXynkXOaEAApp3a']];
+function drawSG(){const el=$('#stgal');if(!el)return;const sg=(k,t)=>IMG[k]&&IMG[k].length?`<h3>${t} <small>${IMG[k].length}장</small></h3><div class="gal" data-gal="${k}">${IMG[k].map((p,i)=>`<a href="${iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}">${gimg(p)}<span><i>${i+1}</i><b>${esc(p[0])}</b></span></a>`).join('')}</div>`:'';
+ const key='STG'+day;if(el.dataset.k===key)return;el.dataset.k=key;el.innerHTML=sg(key,STAGE[day][0]+' 무대별 공식 이미지')+sg('STGI','타임테이블 · 입장 안내')}
+/* ---------- 일정을 누르면: 관련 이미지 + 위치 보기 + 찜 ---------- */
+let evCur=null,NEL=[];
+function evImgs(e){if(e.im)return[e.im[0],[e.im[1]]];if(e.id&&IMG[e.id]){const L=IMG[e.id],ST=['스테이지','이벤트','타임','부스','스페셜','코스어','코스프레','포토타임'],W=e.t.split(/[^0-9A-Za-z가-힣]+/).filter(w=>w.length>=2&&!ST.includes(w));
+  const sc=l=>(W.some(w=>l.includes(w))?4:0)+(e.c&&/코스|포토|체키/.test(l)?3:0)+(/타임|시간표|일정|프로그램/.test(l)?2:0)+(/무대|스테이지|쇼|게스트|성우|공연|토크|라이브/.test(l)?1:0);
+  let ix=L.map((p,i)=>[sc(p[0]),i]).filter(v=>v[0]>0).sort((a,b)=>b[0]-a[0]||a[1]-b[1]).map(v=>v[1]);if(!ix.length)ix=L.map((_,i)=>i);return[e.id,ix.slice(0,6)]}return null}
+function drawEv(){const e=evCur;let o=$('#evp');if(!e){if(o)o.hidden=true;return}
+ if(!o){o=document.createElement('div');o.id='evp';document.body.appendChild(o);
+  o.addEventListener('click',x=>{if(x.target===o||x.target.closest('[data-evx]')){evCur=null;drawEv();return}
+   if(x.target.closest('[data-evloc]')){const c=evCur;evCur=null;drawEv();c.id?focusBooth(c.id):showStage(c.k)}})}
+ const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),b=e.id&&byId[e.id],im=evImgs(e),keep=o.querySelector('.gal')?o.querySelector('.gal').scrollLeft:0,same=o.dataset.f===e.fid;
+ o.dataset.f=e.fid;
+ o.innerHTML=`<div class="evbox" role="dialog" aria-modal="true" aria-label="${esc(e.t)}"><header><div class="evt"><b>${esc(e.t)}</b><span>${STAGE[e.d][0]} ${hh(e.s)}–${hh(e.e)} · ${b?esc(e.id+' '+short(b)):(e.k==='R'?'RED STAGE · 예매 필수':'BLUE STAGE · 자유 관람')}${e.sub?' · '+esc(e.sub):''}</span></div><button class="xbtn" data-evx aria-label="닫기">✕</button></header>`
+  +(im?`<div class="gal" data-gal="${im[0]}">${im[1].map(i=>{const p=IMG[im[0]][i];return `<a href="${p[2]?p[1]:iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}">${gimg(p)}<span><b>${esc(p[0])}</b></span></a>`}).join('')}</div><p class="note">이미지를 누르면 크게 볼 수 있습니다.</p>`:'<p class="note">이 일정에 연결된 공식 이미지는 아직 없습니다.</p>')
+  +`<footer><button class="tg" data-evloc>${b?'지도에서 부스 위치 보기':'지도에서 무대 위치 보기'}</button>${b?`<button class="star bf" aria-pressed="${fav.has(e.id)}" aria-label="부스 찜" data-fav="${e.id}">${fav.has(e.id)?'★':'☆'}</button>`:''}<button class="star ef" aria-pressed="${fav.has(e.fid)}" aria-label="이 일정 찜" data-fav="${e.fid}">${fav.has(e.fid)?'★':'☆'}</button></footer></div>`;
+ o.hidden=false;if(same&&keep){const g=o.querySelector('.gal');if(g)g.scrollLeft=keep}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evCur&&!($('#lb')&&!$('#lb').hidden)){evCur=null;drawEv()}});
 let nowT=-1,nowK='A',nowF=false;
 const NHS=[-1,540,600,660,720,780,840,900,960,1020];
 function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -2367,8 +2426,9 @@ function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+Stri
  const L=EV.filter(e=>e.d===day&&e.t!=='점심'&&(nowK==='A'||(nowK==='C'?e.c:e.k===nowK))&&(!nowF||isF(e)||(e.id&&fav.has(e.id))));
  const A=nowT<0,H=nowT,allday=L.filter(e=>e.e-e.s>=180&&(A||(e.s<H+60&&e.e>H))),N=L.filter(e=>e.e-e.s<180);
  const on=A?[]:N.filter(e=>e.s<H&&e.e>H),next=N.filter(e=>A||(e.s>=H&&e.s<H+60));
- const tag=e=>(e.k==='R'?'<i class="stg r">RED</i>':e.k==='B'?'<i class="stg b">BLUE</i>':gob(e.id))+(e.c?' <i class="stg c">코스프레</i>':'');
- const row=e=>`<div class="nrow k${e.k}${e.c?' kC':''}${isF(e)?' isfav':''}"${e.k==='R'||e.k==='B'?` data-stg="${e.k}" role="button" tabindex="0" title="지도에서 무대 위치 보기"`:''}><time>${hh(e.s)}<small>–${hh(e.e)}</small></time><b>${esc(e.t)}</b><span>${tag(e)} ${esc(e.id?short(byId[e.id]):e.sub||'')}</span><button class="star" aria-pressed="${isF(e)}" aria-label="이 일정 찜" data-fav="${fid(e)}">${isF(e)?'★':'☆'}</button></div>`;
+ const tag=e=>(e.k==='R'?'<i class="stg r">RED</i>':e.k==='B'?'<i class="stg b">BLUE</i>':`<i class="gcode" style="${cstyle(e.id[0])}">${e.id}</i>`)+(e.c?' <i class="stg c">코스프레</i>':'');
+ NEL=[];
+ const row=e=>`<div class="nrow k${e.k}${e.c?' kC':''}${isF(e)?' isfav':''}" data-ev="${NEL.push(e)-1}" role="button" tabindex="0" title="관련 이미지·위치 보기"><time>${hh(e.s)}<small>–${hh(e.e)}</small></time><b>${esc(e.t)}</b><span>${tag(e)} ${esc(e.id?short(byId[e.id]):e.sub||'')}</span><button class="star" aria-pressed="${isF(e)}" aria-label="이 일정 찜" data-fav="${fid(e)}">${isF(e)?'★':'☆'}</button></div>`;
  let h='';
  if(on.length)h+=`<details class="ngrp on"${on.length<=6?' open':''}><summary>앞 시간부터 진행 중 <em>${on.length}</em></summary>${on.map(row).join('')}</details>`;
  let hr=-1;next.forEach(e=>{const k=Math.floor(e.s/60);if(k!==hr){if(hr>=0)h+='</div>';hr=k;h+=`<div class="nhr"><h4>${k}시</h4>`}h+=row(e)});if(hr>=0)h+='</div>';
@@ -2376,10 +2436,11 @@ function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+Stri
  $('#nowlist').innerHTML=h||(nowF?'<p class="note">찜한 일정이 없습니다. 일정 오른쪽의 ☆ 찜을 누르거나 부스를 찜해 두면 여기 모입니다.</p>':'<p class="note">'+(A?'확인된 일정이 없습니다.':'이 시간대에는 확인된 일정이 없습니다.')+'</p>');
  $('#nowsel').innerHTML=NHS.map(v=>`<option value="${v}"${v===nowT?' selected':''}>${v<0?'전체':v/60+'시'}</option>`).join('');
  $('#nowchips').innerHTML=[['A','전체'],['R','RED'],['B','BLUE'],['S','부스 무대'],['C','코스프레']].map(c=>`<button class="tg" data-nk="${c[0]}" aria-pressed="${nowK===c[0]}">${c[1]}</button>`).join('');
- $('#nowbar [data-nf]').setAttribute('aria-pressed',nowF)}
+ $('#nowbar [data-nf]').setAttribute('aria-pressed',nowF);drawSG();if(evCur)drawEv()}
 function showStage(k){if(window.setTab)setTab('map',true);closeSheet();const need=k==='R'?(PORT?1.7:1.2):(PORT?2.3:1.7);if(z<need)setZoom(need);$('#map').scrollIntoView();const g=svg.querySelector('.stg-g.st'+k);if(!g)return;
  requestAnimationFrame(()=>{const r=g.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left+r.width/2-(q.left+q.width/2);sc.scrollTop+=r.top+r.height/2-(q.top+q.height/2);g.classList.add('hot');setTimeout(()=>g.classList.remove('hot'),3200)})}
-$('#nowlist').addEventListener('click',e=>{if(e.target.closest('[data-goto],a,button'))return;const r=e.target.closest('[data-stg]');if(r)showStage(r.dataset.stg)});
+$('#nowlist').addEventListener('click',e=>{if(e.target.closest('a,button'))return;const r=e.target.closest('[data-ev]');if(r){evCur=NEL[+r.dataset.ev];drawEv()}});
+$('#nowlist').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-ev]')){e.preventDefault();evCur=NEL[+e.target.dataset.ev];drawEv()}});
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{const fs=document.fullscreenElement||document.webkitFullscreenElement;if(!fs&&$('#mapwrap').classList.contains('big'))$('[data-big]').click();else setTimeout(()=>{turnFit($('#mapwrap').classList.contains('big'));fitMap();setZoom(z)},120)}));
 window.addEventListener('resize',()=>{if($('#mapwrap').classList.contains('big')){turnFit(true);fitMap()}});
 $('#nowbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
@@ -2393,7 +2454,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b85';
+const BUILD='b86';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
