@@ -896,14 +896,14 @@ main>section>.hint{margin-top:-4px}
 #evp{position:fixed;inset:0;z-index:45;background:rgba(12,16,28,.62);display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top,0px)) max(14px,env(safe-area-inset-right,0px)) max(14px,env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
 #evp[hidden]{display:none}
 .evbox{background:var(--card);color:var(--ink);border-radius:16px;width:min(700px,100%);max-height:100%;overflow:auto;padding:16px;box-shadow:0 20px 60px rgba(12,16,28,.35);display:flex;flex-direction:column;gap:12px}
-.evbox header{display:flex;gap:10px;align-items:flex-start}
+
 .evt{flex:1;min-width:0} .evt b{display:block;font-size:18px;line-height:1.35;overflow-wrap:anywhere} .evt span{display:block;font-size:13.5px;color:var(--muted);margin-top:3px}
 .evbox .gal{padding-bottom:2px}
 .evbox .gal a{max-width:none}
 .evbox .gal img{height:min(48vh,440px);max-width:none;object-fit:contain;background:#fff}
 .evbox .gal .crop{height:min(48vh,440px)}
 .evbox .gal a:only-child{margin:0 auto}
-.evbox footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
 .evbox .note{margin:0;font-size:13px}
 .star.bf::after{content:"부스 찜하기"} .star.bf[aria-pressed=true]::after{content:"부스 찜함"}
 .star.ef::after{content:"일정 찜하기"} .star.ef[aria-pressed=true]::after{content:"일정 찜함"}
@@ -913,8 +913,6 @@ main>section>.hint{margin-top:-4px}
   .evbox{border-radius:18px 18px 0 0;max-height:90vh;padding:14px 14px max(14px,env(safe-area-inset-bottom,0px))}
   body.mt .evbox .gal a{flex:0 0 88%}
   body.mt .evbox .gal img{width:100%;height:auto;max-height:52vh;object-fit:contain}
-  .evbox footer .tg{flex:1 1 100%;justify-content:center}
-  .evbox footer .star{flex:1 1 0;justify-content:center}
 }
 
 /* ===== v89: 일정 검색 (부스 이름·일정) ===== */
@@ -922,6 +920,26 @@ main>section>.hint{margin-top:-4px}
 #nowq::placeholder{color:var(--muted)}
 #nowq:focus-visible{outline:2px solid #1560cf;outline-offset:1px}
 @media (max-width:760px){#nowq{flex:1 1 100%;min-height:42px;font-size:16px}}
+
+/* ===== v91: 팝업 버튼 줄이 휴대폰에서 숨겨지던 문제(전역 footer 규칙) · 세로 가운데 정렬 · 별 아이콘 ===== */
+:root{--st0:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.3l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17.1l-5.38 2.85 1.03-6L3.3 9.7l6-.9z' fill='none' stroke='black' stroke-width='1.9' stroke-linejoin='round'/%3E%3C/svg%3E");--st1:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.3l2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17.1l-5.38 2.85 1.03-6L3.3 9.7l6-.9z' fill='black' stroke='black' stroke-width='1.9' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.star,.nrow .star{font-size:0;gap:0;align-items:center}
+.star::before{content:"";flex:none;width:17px;height:17px;margin-right:5px;background:currentColor;-webkit-mask:var(--st0) center/contain no-repeat;mask:var(--st0) center/contain no-repeat}
+.star[aria-pressed=true]::before{-webkit-mask-image:var(--st1);mask-image:var(--st1)}
+.star::after{line-height:1}
+.nrow .star::before{width:14px;height:14px;margin-right:3px}
+#evp{bottom:auto;height:100vh;height:100dvh}
+.evbox{overflow:hidden}
+.evbox .evhead{display:flex;gap:10px;align-items:center;flex:none}
+.evbox .evbody{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.evbox .evfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:none}
+.evbox .evfoot>*{min-height:42px;margin:0;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;line-height:1.2;padding-top:0;padding-bottom:0}
+.evbox .xbtn{flex:none}
+@media (max-width:640px){
+  .evbox{max-height:calc(100dvh - 20px)}
+  .evbox .evfoot .tg{flex:1 1 100%}
+  .evbox .evfoot .star{flex:1 1 0}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -2482,9 +2500,9 @@ function drawEv(){const e=evCur;let o=$('#evp');if(!e){if(o)o.hidden=true;return
    if(x.target.closest('[data-evloc]')){const c=evCur;evCur=null;drawEv();c.id?focusBooth(c.id):showStage(c.k)}})}
  const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),b=e.id&&byId[e.id],im=evImgs(e),keep=o.querySelector('.gal')?o.querySelector('.gal').scrollLeft:0,same=o.dataset.f===e.fid;
  o.dataset.f=e.fid;
- o.innerHTML=`<div class="evbox" role="dialog" aria-modal="true" aria-label="${esc(e.t)}"><header><div class="evt"><b>${esc(e.t)}</b><span>${STAGE[e.d][0]} ${hh(e.s)}–${hh(e.e)} · ${b?esc(e.id+' '+short(b)):(e.k==='R'?'RED STAGE · 예매 필수':'BLUE STAGE · 자유 관람')}${e.sub?' · '+esc(e.sub):''}</span></div><button class="xbtn" data-evx aria-label="닫기">✕</button></header>`
+ o.innerHTML=`<div class="evbox" role="dialog" aria-modal="true" aria-label="${esc(e.t)}"><div class="evhead"><div class="evt"><b>${esc(e.t)}</b><span>${STAGE[e.d][0]} ${hh(e.s)}–${hh(e.e)} · ${b?esc(e.id+' '+short(b)):(e.k==='R'?'RED STAGE · 예매 필수':'BLUE STAGE · 자유 관람')}${e.sub?' · '+esc(e.sub):''}</span></div><button class="xbtn" data-evx aria-label="닫기">✕</button></div><div class="evbody">`
   +(im.length?`<div class="gal" data-gal="@ev">${(IMG['@ev']=im).map((p,i)=>`<a href="${p[2]?p[1]:iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}">${gimg(p)}<span><b>${esc(p[0])}</b></span></a>`).join('')}</div><p class="note">이미지를 누르면 크게 볼 수 있습니다.</p>`:'<p class="note">이 일정에 연결된 공식 이미지는 아직 없습니다.</p>')
-  +`<footer><button class="tg" data-evloc>${b?'지도에서 부스 위치 보기':'지도에서 무대 위치 보기'}</button>${b?`<button class="star bf" aria-pressed="${fav.has(e.id)}" aria-label="부스 찜" data-fav="${e.id}">${fav.has(e.id)?'★':'☆'}</button>`:''}<button class="star ef" aria-pressed="${fav.has(e.fid)}" aria-label="이 일정 찜" data-fav="${e.fid}">${fav.has(e.fid)?'★':'☆'}</button></footer></div>`;
+  +`</div><div class="evfoot"><button class="tg" data-evloc>${b?'지도에서 부스 위치 보기':'지도에서 무대 위치 보기'}</button>${b?`<button class="star bf" aria-pressed="${fav.has(e.id)}" aria-label="부스 찜" data-fav="${e.id}">${fav.has(e.id)?'★':'☆'}</button>`:''}<button class="star ef" aria-pressed="${fav.has(e.fid)}" aria-label="이 일정 찜" data-fav="${e.fid}">${fav.has(e.fid)?'★':'☆'}</button></div></div>`;
  o.hidden=false;if(same&&keep){const g=o.querySelector('.gal');if(g)g.scrollLeft=keep}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evCur&&!($('#lb')&&!$('#lb').hidden)){evCur=null;drawEv()}});
 let nowT=-1,nowK='A',nowF=false,nowQ='';
@@ -2526,7 +2544,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b90';
+const BUILD='b91';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
