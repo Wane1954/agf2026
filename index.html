@@ -2018,6 +2018,12 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
  const m=B.find(x=>x.id==='A32');if(m){m.more=m.more||[];m.more.push(['굿즈 안내 1 (루리웹 게시)','https://bbs.ruliweb.com/news/board/320108/read/2297881'],['굿즈 안내 2 (루리웹 게시)','https://bbs.ruliweb.com/news/board/320108/read/2297925'])}})();
 /* ---------- 스콘 코스프레 시간표 (12/2 공식 X) ---------- */
 addI('A13',['코스프레 시간표','t:HYgnQmYaYAAXmkQ']);addX('A13',['코스프레 시간표 (12/2)','SCON_Official/status/2127995508568502308']);
+/* ---------- 하나미즈 온천 아카데미 (A19): 12/2 공식 X (메이드장 셀라) ---------- */
+(()=>{const b=B.find(x=>x.id==='A19');if(b){b.desc='Panomoris의 미소녀 연애 어드벤처 (스토브 앞서 해보기 11/15 오픈). 굿즈 판매, 성인 굿즈 포함 (신분증 지참).';if(!b.tags.includes('굿즈'))b.tags.push('굿즈')}
+ addX('A19',['굿즈 공개 예고 · 성인 굿즈 안내 (12/2)','sella_maid/status/2128032487423328273'],['스토브 얼리액세스 오픈 (11/15)','sella_maid/status/2121888596676444522']);
+ addI('A19',['AGF 2026 참가 배너','t:HYhIlqNbQAE_owD']);
+ addD('A19',{zones:['굿즈 판매 (성인 굿즈 포함)'],note:'공식 X(메이드장 셀라, 12/2 16:44) 기준입니다. 굿즈 목록은 12/2 밤에 공개한다고 예고했습니다. 부스에서 성인 굿즈도 선보이므로 신분증을 꼭 챙기세요.'});
+})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2593,7 +2599,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b95';
+const BUILD='b96';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
