@@ -2542,7 +2542,7 @@ const NHS=[-1,540,600,660,720,780,840,900,960,1020];
 function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
  const fid=e=>e.fid||(e.fid='e:'+e.d+':'+(e.id||e.k)+':'+e.s+':'+[...e.t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36));
  const isF=e=>fav.has(fid(e));
- const QT=nowQ.split(/\s+/).filter(Boolean),hay=e=>e.hay||(e.hay=((e.id?e.id+' '+byId[e.id].name:e.w||'')+' '+e.t+' '+(e.sub||'')+' '+(e.b||'')+(e.id==='A11'?' 카오스 제로 나이트메어':'')+(e.k==='R'?' red 레드':e.k==='B'?' blue 블루':'')).toLowerCase());
+ const QT=nowQ.split(/\s+/).filter(Boolean),ALIAS={A10:'트릭컬 리바이브',A12:'브더2 브더',A32:'라오',A17:'nikke',A35:'outerplane',A16:'프로밀리아',A04:'명방 스텔라소라',A05:'소전 소녀전선2'},hay=e=>e.hay||(e.hay=((e.id?e.id+' '+byId[e.id].name+' '+(byId[e.id].desc||'')+' '+(ALIAS[e.id]||''):e.w||'')+' '+e.t+' '+(e.sub||'')+' '+(e.b||'')+(e.id==='A11'?' 카오스 제로 나이트메어':'')+(e.k==='R'?' red 레드':e.k==='B'?' blue 블루':'')).toLowerCase());
  const L=EV.filter(e=>e.d===day&&e.t!=='점심'&&(nowK==='A'||(nowK==='C'?e.c:e.k===nowK))&&(!nowF||isF(e)||(e.id&&fav.has(e.id)))&&(!QT.length||QT.every(t=>hay(e).includes(t))));
  const A=nowT<0,H=nowT,allday=L.filter(e=>e.e-e.s>=180&&(A||(e.s<H+60&&e.e>H))),N=L.filter(e=>e.e-e.s<180);
  const on=A?[]:N.filter(e=>e.s<H&&e.e>H),next=N.filter(e=>A||(e.s>=H&&e.s<H+60));
@@ -2577,7 +2577,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b93';
+const BUILD='b94';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
