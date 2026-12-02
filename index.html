@@ -916,6 +916,12 @@ main>section>.hint{margin-top:-4px}
   .evbox footer .tg{flex:1 1 100%;justify-content:center}
   .evbox footer .star{flex:1 1 0;justify-content:center}
 }
+
+/* ===== v89: 일정 검색 (부스 이름·일정) ===== */
+#nowq{flex:1 1 190px;min-width:0;order:10;min-height:38px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:500 14.5px var(--f);padding:0 14px;-webkit-appearance:none;appearance:none}
+#nowq::placeholder{color:var(--muted)}
+#nowq:focus-visible{outline:2px solid #1560cf;outline-offset:1px}
+@media (max-width:760px){#nowq{flex:1 1 100%;min-height:42px;font-size:16px}}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1003,6 +1009,7 @@ main>section>.hint{margin-top:-4px}
       <div class="ntime"><button class="tstep" data-ts="-1" aria-label="앞 시간대">‹</button><select id="nowsel" aria-label="볼 시간대"></select><button class="tstep" data-ts="1" aria-label="다음 시간대">›</button></div>
       <button class="tg" data-now="-1">지금</button>
       <button class="tg nfav" data-nf aria-pressed="false">★ 찜만</button>
+      <input type="search" id="nowq" placeholder="부스 이름·일정 검색" aria-label="부스 이름이나 일정으로 검색" list="nowql" autocomplete="off" enterkeyhint="search"><datalist id="nowql"></datalist>
       <div class="tagbar nstage" id="nowchips"></div></div>
     <div id="nowlist"></div></div>
   <div class="tlscroll"><div class="tl" id="tl"></div></div>
@@ -2443,12 +2450,13 @@ function drawEv(){const e=evCur;let o=$('#evp');if(!e){if(o)o.hidden=true;return
   +`<footer><button class="tg" data-evloc>${b?'지도에서 부스 위치 보기':'지도에서 무대 위치 보기'}</button>${b?`<button class="star bf" aria-pressed="${fav.has(e.id)}" aria-label="부스 찜" data-fav="${e.id}">${fav.has(e.id)?'★':'☆'}</button>`:''}<button class="star ef" aria-pressed="${fav.has(e.fid)}" aria-label="이 일정 찜" data-fav="${e.fid}">${fav.has(e.fid)?'★':'☆'}</button></footer></div>`;
  o.hidden=false;if(same&&keep){const g=o.querySelector('.gal');if(g)g.scrollLeft=keep}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evCur&&!($('#lb')&&!$('#lb').hidden)){evCur=null;drawEv()}});
-let nowT=-1,nowK='A',nowF=false;
+let nowT=-1,nowK='A',nowF=false,nowQ='';
 const NHS=[-1,540,600,660,720,780,840,900,960,1020];
 function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
  const fid=e=>e.fid||(e.fid='e:'+e.d+':'+(e.id||e.k)+':'+e.s+':'+[...e.t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36));
  const isF=e=>fav.has(fid(e));
- const L=EV.filter(e=>e.d===day&&e.t!=='점심'&&(nowK==='A'||(nowK==='C'?e.c:e.k===nowK))&&(!nowF||isF(e)||(e.id&&fav.has(e.id))));
+ const QT=nowQ.split(/\s+/).filter(Boolean),hay=e=>e.hay||(e.hay=((e.id?e.id+' '+byId[e.id].name:e.w||'')+' '+e.t+' '+(e.sub||'')+(e.k==='R'?' red 레드':e.k==='B'?' blue 블루':'')).toLowerCase());
+ const L=EV.filter(e=>e.d===day&&e.t!=='점심'&&(nowK==='A'||(nowK==='C'?e.c:e.k===nowK))&&(!nowF||isF(e)||(e.id&&fav.has(e.id)))&&(!QT.length||QT.every(t=>hay(e).includes(t))));
  const A=nowT<0,H=nowT,allday=L.filter(e=>e.e-e.s>=180&&(A||(e.s<H+60&&e.e>H))),N=L.filter(e=>e.e-e.s<180);
  const on=A?[]:N.filter(e=>e.s<H&&e.e>H),next=N.filter(e=>A||(e.s>=H&&e.s<H+60));
  const tag=e=>e.k==='R'?'<i class="stg r">RED</i> ':e.k==='B'?'<i class="stg b">BLUE</i> ':'';
@@ -2458,7 +2466,7 @@ function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+Stri
  if(on.length)h+=`<details class="ngrp on"${on.length<=6?' open':''}><summary>앞 시간부터 진행 중 <em>${on.length}</em></summary>${on.map(row).join('')}</details>`;
  let hr=-1;next.forEach(e=>{const k=Math.floor(e.s/60);if(k!==hr){if(hr>=0)h+='</div>';hr=k;h+=`<div class="nhr"><h4>${k}시</h4>`}h+=row(e)});if(hr>=0)h+='</div>';
  if(allday.length)h+=`<details class="ngrp all"${allday.length<=4||nowF||nowK==='C'?' open':''}><summary>종일 운영 <em>${allday.length}</em></summary>${allday.map(row).join('')}</details>`;
- $('#nowlist').innerHTML=h||(nowF?'<p class="note">찜한 일정이 없습니다. 일정 오른쪽의 ☆ 찜을 누르거나 부스를 찜해 두면 여기 모입니다.</p>':'<p class="note">'+(A?'확인된 일정이 없습니다.':'이 시간대에는 확인된 일정이 없습니다.')+'</p>');
+ $('#nowlist').innerHTML=h||(nowF?'<p class="note">찜한 일정이 없습니다. 일정 오른쪽의 ☆ 찜을 누르거나 부스를 찜해 두면 여기 모입니다.</p>':'<p class="note">'+(QT.length?'검색에 맞는 일정이 없습니다.'+(A?'':' 시간대를 「전체」로 바꿔 보세요.'):A?'확인된 일정이 없습니다.':'이 시간대에는 확인된 일정이 없습니다.')+'</p>');
  $('#nowsel').innerHTML=NHS.map(v=>`<option value="${v}"${v===nowT?' selected':''}>${v<0?'전체':v/60+'시'}</option>`).join('');
  $('#nowchips').innerHTML=[['A','전체'],['R','RED'],['B','BLUE'],['S','부스 무대'],['C','코스프레']].map(c=>`<button class="tg" data-nk="${c[0]}" aria-pressed="${nowK===c[0]}">${c[1]}</button>`).join('');
  $('#nowbar [data-nf]').setAttribute('aria-pressed',nowF);drawSG();if(evCur)drawEv()}
@@ -2475,11 +2483,13 @@ $('#nowbar').addEventListener('click',e=>{const b=e.target.closest('button');if(
  else if(+b.dataset.now<0){const d=new Date(),k=new Date(d.getTime()+(d.getTimezoneOffset()+540)*6e4);nowT=Math.min(1020,Math.max(540,k.getHours()*60));if(k.getFullYear()===2026&&k.getMonth()===11&&k.getDate()>=4&&k.getDate()<=6&&day!==k.getDate()-4){day=k.getDate()-4;pick=null;drawTL()}}
  else return;drawNow()});
 $('#nowbar').addEventListener('change',e=>{if(e.target.id==='nowsel'){nowT=+e.target.value;drawNow()}});
+$('#nowq').addEventListener('input',e=>{nowQ=e.target.value.trim().toLowerCase();drawNow()});
+$('#nowql').innerHTML=[...new Set(EV.filter(e=>e.id&&byId[e.id]).map(e=>e.id))].sort().map(id=>`<option value="${esc(short(byId[id]))}">`).join('');
 $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b88';
+const BUILD='b89';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
