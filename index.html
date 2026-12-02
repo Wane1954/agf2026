@@ -2077,6 +2077,11 @@ addI('A13',['코스프레 시간표','t:HYgnQmYaYAAXmkQ']);addX('A13',['코스�
  addD('A06',{note:'게임 안에서도 12/4부터 〈AGF 2026 참가 기념 캠페인〉(특별 미션 추가, 로그인 시 성정석 10개)이 열립니다(공식 X 12/2).'});
  addX('A06',['AGF 참가 기념 캠페인 (12/2)','FateGO_KR/status/2128011671625146415']);
 })();
+/* ---------- 루츠돌 (C11): 12/2 공식 X 참가 안내 ---------- */
+(()=>{const b=B.find(x=>x.id==='C11');if(b){b.desc='구체관절인형 브랜드 루츠돌. 인형 전시, 블라인드 돌 판매, 포토카드 무료 증정과 인형 추첨.';['전시','경품'].forEach(t=>{if(!b.tags.includes(t))b.tags.push(t)})}
+ addD('C11',{zones:['루츠돌 구체관절인형 전시','컬래버레이션 구체관절인형 전시'],buy:['블라인드 돌: 플랜 버닝 스타, 아이언 레퀴엠, 리틀 키 체인'],gifts:[['EVENT 01 · 부스 방문','루츠돌 포토카드 무료 증정'],['EVENT 02 · 현장 추첨','구체관절인형']],note:'공식 X(12/2 17:36) 참가 안내 기준입니다. 이벤트 참여 조건과 추첨 시각은 공지에 없습니다. 안내 이미지에는 위치가 「제1전시장 1홀 · C11」로 적혀 있어, 이 지도의 홀 표기와 다를 수 있습니다.'});
+ addX('C11',['AGF 2026 참가 안내 (12/2)','LUTSCOREA/status/2128045668069765256']);addI('C11',['참가 안내 · 전시·판매·현장 이벤트','t:HYhWO0Oa4AAz3wO']);
+})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2652,7 +2657,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b97';
+const BUILD='b98';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
