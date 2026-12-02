@@ -940,6 +940,9 @@ main>section>.hint{margin-top:-4px}
   .evbox .evfoot .tg{flex:1 1 100%}
   .evbox .evfoot .star{flex:1 1 0}
 }
+
+/* ===== v92: 시각 미공개 일정 표시 ===== */
+.nrow time .tba{display:block;font-weight:600;font-size:11.5px;line-height:1.25;color:var(--muted)}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1991,6 +1994,16 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
   ['A06','HYb9461boAAuRRf','연계 증정 · 아크릴 스탠드'],['A06','HYb9461a8AEyyEF','연계 · 마법사의 밤 극장판'],
   ['D17','HXZiO3UakAAW9Tm','부스 오시는 길'],['D17','HXZiP7gawAAApXA','코스프레 모델 라인업 1'],['D17','HXZiQ9ubUAAImtE','코스프레 모델 라인업 2'],
   ['A04','HYCvoSHaQAAyYhw','작혼 게스트·코스어']].forEach(v=>rl(...v))})();
+/* ---------- 12/2 일정 누락 점검: 라스트오리진(공식 행사 안내) · 크리에이터버스 팬미팅 ---------- */
+(()=>{const R=4593/700,U='https://orvvit-cdn.qijisoft.com/production/editor/user-sdp3w1xc/f4137e8b-104a-4e02-baa9-b170d14d720a/20261130_095147_U3hKxnrl.jpg',c=(l,a,b)=>[l,U,[a,b,R]];
+ addI('A32',c('행사 안내·부스 위치',.095,.285),c('현장 이벤트 · 럭키 드로우',.287,.512),c('무대 타임테이블',.515,.697),c('출전 코스어·코스어 타임테이블',.698,.935));
+ addD('A32',{times:['12/4 13:30–14:00 특대코 털이샤와 함께하는 단체 가위바위보','12/4 15:00–15:30 신작 〈마브러브 걸즈 가든〉 소개','12/4·5 15:30–16:30 Flight of Bravery 콘서트 맛보기','12/5 13:30–14:00 라스트오리진 퀴즈 이벤트 (나는 과연 라잘알인가?)','12/5 15:00–15:30 털이샤의 미니 토크쇼'],
+  gifts:[['밸로프 부스 이벤트 존 방문 + ORVVIT 라스트오리진 공식 라운지 가입 인증 (1인 1회)','럭키 드로우 (꽝 없음): 라스트오리진 굿즈, 스킨 소원권 1명'],['무대 특별 이벤트 참여','AGF 2026 판매 굿즈']],
+  note:'공식 행사 안내(11/30) 기준입니다. 부스는 2홀 쪽에서 직진하면 나옵니다. 출전 코스어는 달샤샤(미호)·갸니(레오나)이고 12/4·12/5 이틀만 나옵니다. 코스어 타임은 11:00–11:30, 13:00–13:30, 14:00–15:30, 16:30–17:30. 타임테이블은 현장 상황에 따라 바뀔 수 있습니다.'});
+ const m=B.find(x=>x.id==='A32');if(m){m.more=m.more||[];m.more.unshift(['공식 행사 안내 (루리웹 게시)','https://bbs.ruliweb.com/news/board/1004/read/2297880'])}
+ if(DETAIL.D11)DETAIL.D11.times=['윤이온 12:00','하루나 코이 13:00','늑붕 13:30','니야 14:00','쿠사나기 키요 14:30','리베 15:00','백아란·그리얌 15:30','코가미 히비키 16:00','라벤 17:00'].map(v=>{const i=v.lastIndexOf(' ');return '12/6 '+v.slice(i+1)+' 파트너즈 팬미팅 · '+v.slice(0,i)});
+ const fx=o=>{for(const k in o){if(typeof o[k]==='string')o[k]=o[k].replace(/설레(?=[)·,\s]|$)/g,'샬레');else if(o[k]&&typeof o[k]==='object')fx(o[k])}};if(DETAIL.A16)fx(DETAIL.A16);
+})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2430,13 +2443,16 @@ const EV=(()=>{const ev=[],mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RG=/(
  return ev.sort((a,b)=>a.s-b.s||a.e-b.e)})();
 /* ---------- 코스프레 일정 (쇼·포토타임·체키). 공식 시간표 기준이고 계정은 싣지 않는다 ---------- */
 (()=>{const mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RX=/코스|포토|체키|회차|탑승|런웨이|촬영회/,ALL=[0,1,2];
- const C=(id,ds,s,e,t)=>{if(!byId[id])return;ds.forEach(d=>{const o={d,s:mx(s),e:mx(e),t,id,k:'S',c:1},i=EV.findIndex(x=>x.id===id&&x.d===d&&x.s===o.s&&x.e===o.e&&RX.test(x.t));if(i>=0)EV[i]=o;else EV.push(o)})};
+ const C=(id,ds,s,e,t,add)=>{if(!byId[id])return;ds.forEach(d=>{const o={d,s:mx(s),e:mx(e),t,id,k:'S',c:1,cc:1},i=add?-1:EV.findIndex(x=>x.id===id&&x.d===d&&x.s===o.s&&x.e===o.e&&!x.cc&&RX.test(x.t));if(i>=0)EV[i]=o;else EV.push(o)})};
+ const p30=t=>{const v=mx(t)+30;return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')};
+ const TBA=(id,ds,t,c)=>{if(byId[id])ds.forEach(d=>EV.push({d,s:600,e:1080,t,id,k:'S',c:c?1:0,cc:1,tba:1}))};
+ EV.forEach(e=>{if(e.id==='A16')e.t=e.t.replace(/설레(?=[)·,\s]|$)/,'샬레')});
  for(let i=EV.length-1;i>=0;i--)if(EV[i].id==='B03'&&EV[i].d===2&&/코스어/.test(EV[i].t))EV.splice(i,1);
  {const k=new Set();for(let i=0;i<EV.length;i++){const x=EV[i];if(!x.id)continue;const q=x.id+'|'+x.d+'|'+x.s+'|'+x.e+'|'+x.t.replace(/팬사인회/g,'사인회').replace(/\s+/g,'').slice(0,14);if(k.has(q)){EV.splice(i,1);i--}else k.add(q)}}
  C('A05',[0,1],'10:00','18:00','코스어 대결 이벤트 (미에로·차냥·모모땅·리세) · 2연승 시 한정 폴라로이드');
  C('A05',[2],'10:00','18:00','코스어 대결 이벤트 (리세·모모땅·요무·바나) · 2연승 시 한정 폴라로이드');
- C('A16',ALL,'10:00','17:00','비밀 포토존 · 코스어 2명씩 30분 교대 (쇼 시간 제외)');
- C('A16',ALL,'12:00','17:00','코스어 1대1 데이트 12:00–14:00 · 15:00–17:00');
+ {const AP={도:'도산소옥',설:'샬레',애:'애니스',멧:'멧사',한:'한요요',캐:'캐시벨',테:'테라라',루:'루루카'};
+  '10:00 비 테루,10:30 비 애멧,11:30 비 애멧,12:00 비 도설,12:00 데 한캐,12:30 데 도설,12:30 비 테루,13:00 비 도설,13:00 데 애멧,13:30 비 한캐,13:30 데 테루,14:30 비 도설,15:00 비 한캐,15:00 데 테루,15:30 비 애멧,15:30 데 한캐,16:00 데 도설,16:00 비 한캐,16:30 데 애멧,16:30 비 테루'.split(',').forEach(v=>{const[t,k,w]=v.split(' ');C('A16',ALL,t,p30(t),(k==='비'?'비밀 포토존':'코스어 1대1 데이트')+' ('+[...w].map(c=>AP[c]).join('·')+')',1)})}
  const P=[['윤선요·에키홀릭','야살·셀포','릴루·슈마'],['릴루·슈마','윤선요·에키홀릭','야살·셀포'],['야살·셀포','릴루·슈마','윤선요·에키홀릭']],G=['야살·윤선요·릴루','슈마·에키홀릭·셀포'];
  ALL.forEach(d=>{C('A17',[d],'09:50','10:20','코스프레 웰컴 오프닝');C('A17',[d],'10:20','10:50','코스프레 쇼');
   [['11:00','11:20'],['11:20','11:40'],['11:40','12:00']].forEach((x,i)=>C('A17',[d],x[0],x[1],'코스어 포토존 ('+P[d][i]+')'));
@@ -2446,7 +2462,13 @@ const EV=(()=>{const ev=[],mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RG=/(
   C('A17',[d],'17:00','17:30','코스어 포토존 ('+P[d][2]+')');C('A17',[d],'17:30','17:50','코스프레 포토 타임');C('A17',[d],'17:50','18:00','코스프레 피날레 무대 인사')});
  [['11:00','12:00'],['13:00','14:00'],['15:00','16:00'],['17:00','18:00']].forEach(x=>C('A20',ALL,x[0],x[1],'코스어 도디 포토타임'));
  C('A30',ALL,'12:00','18:00','코스플레이어 타로와 미니게임');
- C('A35',[0],'09:30','18:00','코스어 포토존 30분 교대 (죠미·RORO)');C('A35',[1,2],'09:30','18:00','코스어 포토존 30분 교대 (강인경·죠미·RORO)');C('A35',ALL,'14:30','15:30','코스어 체키타임');
+ for(let i=EV.length-1;i>=0;i--)if(EV[i].id==='A35'&&EV[i].e-EV[i].s>=180)EV.splice(i,1);
+ [['09:30 RORO,10:00 죠미,10:30 RORO,11:00 죠미,11:30 죠미·RORO,12:30 RORO,13:00 죠미,13:30 RORO,14:00 죠미,15:30 RORO,16:00 죠미,16:30 RORO,17:00 죠미,17:30 RORO',[0]],
+  ['09:30 죠미,10:00 RORO,10:30 강인경,11:00 강인경·죠미·RORO,11:30 죠미,12:30 강인경,13:00 죠미,13:30 RORO,14:00 강인경,15:30 RORO,16:00 죠미,16:30 강인경·죠미·RORO,17:00 RORO,17:30 강인경',[1,2]]].forEach(([l,ds])=>l.split(',').forEach(v=>{const[t,w]=v.split(' ');C('A35',ds,t,p30(t),'아우터플레인 코스어 포토존 ('+w+')',1)}));
+ C('A35',[0],'14:30','15:30','아우터플레인 코스어 체키타임 (죠미·RORO)');C('A35',[1,2],'14:30','15:30','아우터플레인 코스어 체키타임 (강인경·죠미·RORO)');
+ [['11:00','11:30'],['13:00','13:30'],['14:00','15:30'],['16:30','17:30']].forEach(x=>C('A32',[0,1],x[0],x[1],'코스어 타임 (미호 달샤샤 · 레오나 갸니)',1));
+ TBA('A12',ALL,'무대 프로그램: 오디오 쇼 · 글루톡 타임 · 도전! 쁘든벨 · 덕후찌개 피날레 공연');TBA('A12',[1],'개발진과의 만남');TBA('A12',ALL,'참전 코스어 6명 무대 (시간표는 공식 네이버 라운지)',1);
+ TBA('A10',ALL,'출전 코스어 8명',1);TBA('D08',ALL,'미스맥심 코스어 4명 (3일 내내)',1);TBA('C10',ALL,'코스프레 투 샷 이벤트',1);
  C('B07',[2],'14:00','14:30','코스프레 모델 포토타임 (하루·토미아·NYAO)');C('B07',[2],'14:30','15:00','코스프레 모델 매거진 배포');
  C('B07',[2],'15:30','16:00','코스프레 모델 포토타임 (하루·토미아·NYAO)');C('B07',[2],'16:00','16:30','코스프레 모델 매거진 배포');
  const SL=[['11:00','12:00'],['12:30','13:30'],['13:30','14:30'],['15:00','16:00'],['16:00','17:00'],['17:00','17:30']],
@@ -2455,7 +2477,7 @@ const EV=(()=>{const ev=[],mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RG=/(
       ['심유이·자몽·kkom','미오·정제니·정다별이','심유이·자몽·온양갱','미오·정제니·kkom','심유이·자몽·온양갱','미오·정제니·정다별이']],
   DC=[['정다별이','kkom','정다별이','온양갱','심유이','온양갱'],['kkom','온양갱','자몽','정제니','kkom','정다별이'],['미오','자몽','정제니','심유이','미오','심유이']];
  ALL.forEach(d=>SL.forEach((x,i)=>C('D20',[d],x[0],x[1],'체키 ('+CH[d][i]+') · 주사위 이벤트 ('+DC[d][i]+')')));
- const CB=new Set(['A02','A04','A05','A06','A11','A13','A16','A17','A20','A30','A35','B01','B03','B07','D17','D20']),CX=/코스|포토타임|포토 타임|포토존|체키|그리팅|런웨이|촬영회/;
+ const CB=new Set(['A02','A04','A05','A06','A11','A13','A16','A17','A20','A30','A32','A35','B01','B03','B07','D17','D20']),CX=/코스|포토타임|포토 타임|포토존|체키|그리팅|런웨이|촬영회/;
  EV.forEach(e=>{if(e.id&&CB.has(e.id)&&CX.test(e.t))e.c=1});
  EV.sort((a,b)=>a.s-b.s||a.e-b.e)})();
 /* ---------- 무대 공식 이미지 (AGF 공식 계정의 게스트 공개·타임테이블) ---------- */
@@ -2500,7 +2522,7 @@ function drawEv(){const e=evCur;let o=$('#evp');if(!e){if(o)o.hidden=true;return
    if(x.target.closest('[data-evloc]')){const c=evCur;evCur=null;drawEv();c.id?focusBooth(c.id):showStage(c.k)}})}
  const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0'),b=e.id&&byId[e.id],im=evImgs(e),keep=o.querySelector('.gal')?o.querySelector('.gal').scrollLeft:0,same=o.dataset.f===e.fid;
  o.dataset.f=e.fid;
- o.innerHTML=`<div class="evbox" role="dialog" aria-modal="true" aria-label="${esc(e.t)}"><div class="evhead"><div class="evt"><b>${esc(e.t)}</b><span>${STAGE[e.d][0]} ${hh(e.s)}–${hh(e.e)} · ${b?esc(e.id+' '+short(b)):(e.k==='R'?'RED STAGE · 예매 필수':'BLUE STAGE · 자유 관람')}${e.sub?' · '+esc(e.sub):''}</span></div><button class="xbtn" data-evx aria-label="닫기">✕</button></div><div class="evbody">`
+ o.innerHTML=`<div class="evbox" role="dialog" aria-modal="true" aria-label="${esc(e.t)}"><div class="evhead"><div class="evt"><b>${esc(e.t)}</b><span>${STAGE[e.d][0]} ${e.tba?'시각 미공개':hh(e.s)+'–'+hh(e.e)} · ${b?esc(e.id+' '+short(b)):(e.k==='R'?'RED STAGE · 예매 필수':'BLUE STAGE · 자유 관람')}${e.sub?' · '+esc(e.sub):''}</span></div><button class="xbtn" data-evx aria-label="닫기">✕</button></div><div class="evbody">`
   +(im.length?`<div class="gal" data-gal="@ev">${(IMG['@ev']=im).map((p,i)=>`<a href="${p[2]?p[1]:iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}">${gimg(p)}<span><b>${esc(p[0])}</b></span></a>`).join('')}</div><p class="note">이미지를 누르면 크게 볼 수 있습니다.</p>`:'<p class="note">이 일정에 연결된 공식 이미지는 아직 없습니다.</p>')
   +`</div><div class="evfoot"><button class="tg" data-evloc>${b?'지도에서 부스 위치 보기':'지도에서 무대 위치 보기'}</button>${b?`<button class="star bf" aria-pressed="${fav.has(e.id)}" aria-label="부스 찜" data-fav="${e.id}">${fav.has(e.id)?'★':'☆'}</button>`:''}<button class="star ef" aria-pressed="${fav.has(e.fid)}" aria-label="이 일정 찜" data-fav="${e.fid}">${fav.has(e.fid)?'★':'☆'}</button></div></div>`;
  o.hidden=false;if(same&&keep){const g=o.querySelector('.gal');if(g)g.scrollLeft=keep}}
@@ -2516,12 +2538,13 @@ function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+Stri
  const on=A?[]:N.filter(e=>e.s<H&&e.e>H),next=N.filter(e=>A||(e.s>=H&&e.s<H+60));
  const tag=e=>e.k==='R'?'<i class="stg r">RED</i> ':e.k==='B'?'<i class="stg b">BLUE</i> ':'';
  NEL=[];
- const row=e=>`<div class="nrow k${e.k}${e.c?' kC':''}${isF(e)?' isfav':''}" data-ev="${NEL.push(e)-1}" role="button" tabindex="0" title="관련 이미지·위치 보기"><time>${hh(e.s)}<small>–${hh(e.e)}</small></time><b>${esc(e.t)}</b><span>${tag(e)}${esc(e.id?e.id+' · '+short(byId[e.id]):e.sub||'')}</span><button class="star" aria-pressed="${isF(e)}" aria-label="이 일정 찜" data-fav="${fid(e)}">${isF(e)?'★':'☆'}</button></div>`;
+ const bl=e=>{const br=EVBR[e.id],b=br&&(br.find(x=>x!=='김연우'&&e.t.includes(x))||(e.c&&EVCB[e.id]));return b?(b==='니벨'?'니벨아레나':b):e.id==='A32'?'라스트오리진':short(byId[e.id])};
+ const row=e=>`<div class="nrow k${e.k}${e.c?' kC':''}${isF(e)?' isfav':''}" data-ev="${NEL.push(e)-1}" role="button" tabindex="0" title="관련 이미지·위치 보기"><time>${e.tba?'<small class="tba">시각<br>미공개</small>':hh(e.s)+'<small>–'+hh(e.e)+'</small>'}</time><b>${esc(e.t)}</b><span>${tag(e)}${esc(e.id?e.id+' · '+bl(e):e.sub||'')}</span><button class="star" aria-pressed="${isF(e)}" aria-label="이 일정 찜" data-fav="${fid(e)}">${isF(e)?'★':'☆'}</button></div>`;
  let h='';
  if(on.length)h+=`<details class="ngrp on"${on.length<=6?' open':''}><summary>앞 시간부터 진행 중 <em>${on.length}</em></summary>${on.map(row).join('')}</details>`;
+ if(allday.length)h+=`<details class="ngrp all"${allday.length<=8||nowF||nowK==='C'||QT.length?' open':''}><summary>종일 · 시각 미공개 <em>${allday.length}</em></summary>${allday.sort((a,b)=>(a.tba||0)-(b.tba||0)||(a.id<b.id?-1:1)).map(row).join('')}</details>`;
  let hr=-1;next.forEach(e=>{const k=Math.floor(e.s/60);if(k!==hr){if(hr>=0)h+='</div>';hr=k;h+=`<div class="nhr"><h4>${k}시</h4>`}h+=row(e)});if(hr>=0)h+='</div>';
- if(allday.length)h+=`<details class="ngrp all"${allday.length<=4||nowF||nowK==='C'?' open':''}><summary>종일 운영 <em>${allday.length}</em></summary>${allday.map(row).join('')}</details>`;
- $('#nowlist').innerHTML=h||(nowF?'<p class="note">찜한 일정이 없습니다. 일정 오른쪽의 ☆ 찜을 누르거나 부스를 찜해 두면 여기 모입니다.</p>':'<p class="note">'+(QT.length?'검색에 맞는 일정이 없습니다.'+(A?'':' 시간대를 「전체」로 바꿔 보세요.'):A?'확인된 일정이 없습니다.':'이 시간대에는 확인된 일정이 없습니다.')+'</p>');
+ $('#nowlist').innerHTML=h||(nowF?'<p class="note">찜한 일정이 없습니다. 일정 오른쪽의 ☆ 찜을 누르거나 부스를 찜해 두면 여기 모입니다.</p>':'<p class="note">'+(QT.length?(()=>{const o=STAGE.map((d,i)=>[d[0],EV.filter(e=>e.d===i&&e.t!=='점심'&&QT.every(t=>hay(e).includes(t))).length]).filter(v=>v[1]);return o.length?'이 조건으로는 없습니다. 검색어에 맞는 일정: '+o.map(v=>v[0]+' '+v[1]+'건').join(' · ')+'. 날짜·시간대·필터를 바꿔 보세요.':'검색에 맞는 일정이 없습니다.'})():A?'확인된 일정이 없습니다.':'이 시간대에는 확인된 일정이 없습니다.')+'</p>');
  $('#nowsel').innerHTML=NHS.map(v=>`<option value="${v}"${v===nowT?' selected':''}>${v<0?'전체':v/60+'시'}</option>`).join('');
  $('#nowchips').innerHTML=[['A','전체'],['R','RED'],['B','BLUE'],['S','부스 무대'],['C','코스프레']].map(c=>`<button class="tg" data-nk="${c[0]}" aria-pressed="${nowK===c[0]}">${c[1]}</button>`).join('');
  $('#nowbar [data-nf]').setAttribute('aria-pressed',nowF);drawSG();if(evCur)drawEv()}
@@ -2544,7 +2567,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b91';
+const BUILD='b92';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
