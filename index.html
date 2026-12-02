@@ -2123,6 +2123,14 @@ addI('A13',['코스프레 시간표','t:HYgnQmYaYAAXmkQ']);addX('A13',['코스�
  addX('C25',['DORO 트럼프카드 실물 (12/2)','GNFTOYZ/status/2128058264537764299']);
  addX('D07',['유콘 콜라보·방문 예고 (11/26)','ukon60/status/2125866101066330187']);
 })();
+/* ---------- 링크만 걸고 빠뜨렸던 이미지 보충 (12/3) ---------- */
+(()=>{addI('D07',['유콘 × 레노버 리전 콜라보 일러스트','t:HYCXivUbEAAQh0l']);
+ addI('A22',['SPIDER HOTEL 특제 포스터·한국어 전단','t:HYWrvrEbIAAYjeD'],['Myastere Steam 55% 할인','t:HYVreVEaQAAtKcC']);
+ addD('A22',{note:'SPIDER HOTEL은 이번 행사용 특제 포스터와 한국어 전단을 준비했습니다(개발사 X).'});
+ const T='DORO 트럼프 카드는 GNFTOYZ×솜꼬리 부스(C25)와 니케 공식 부스(A17)에서 디자인이 다른 판을 각각 팝니다. 공식 이미지 기준으로 C25판은 크림색, A17판은 짙은 색 케이스입니다(GNFTOYZ X 12/2).';
+ addI('C25',['DORO 트럼프 카드 · C25판과 A17판 비교','t:HYhhgdeaIAAfDnr'],['DORO 트럼프 카드 · C25판','t:HYhhgdfb0AAU9bC']);addD('C25',{note:T});
+ addI('A17',['DORO 트럼프 카드 · C25판과 A17판 비교','t:HYhhgdeaIAAfDnr'],['DORO 트럼프 카드 · A17판','t:HYhhgddagAAAFek']);addD('A17',{note:T});addX('A17',['DORO 트럼프 카드 A17판·C25판 (12/2)','GNFTOYZ/status/2128058264537764299']);
+})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2698,7 +2706,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b99';
+const BUILD='b100';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
