@@ -1024,7 +1024,7 @@ main>section>.hint{margin-top:-4px}
 
 <section id="stage" style="--sec:#1560cf">
   <h2 data-en="TIME TABLE">스테이지</h2>
-  <p class="hint">레드는 좌석 예매 필수, 블루는 자유 관람입니다. 일정을 누르면 관련 공식 이미지와 위치가 뜹니다. 부스 무대와 코스프레 쇼·포토타임은 시각이 확인된 것만 들어 있습니다.</p>
+  <p class="hint">레드는 좌석 예매 필수, 블루는 자유 관람입니다. 일정을 누르면 관련 공식 이미지와 위치가 뜹니다. 일정을 찜하면 그 부스도 함께 찜됩니다. 부스 무대와 코스프레 쇼·포토타임은 시각이 확인된 것만 들어 있습니다.</p>
   <div class="daytabs" id="daytabs"></div>
   <div class="nowp panel" id="nowp"><div class="nowbar" id="nowbar">
       <div class="ntime"><button class="tstep" data-ts="-1" aria-label="앞 시간대">‹</button><select id="nowsel" aria-label="볼 시간대"></select><button class="tstep" data-ts="1" aria-label="다음 시간대">›</button></div>
@@ -2012,6 +2012,12 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
   ['12/6 (일) 미래시',[...M,'16:00–16:30 어게인 미래시 · 럭키드로우','16:30–17:00 미래시 인사 타임 (의원님, 다음에 또 만나요!)']]);
  const p=(IMG.A11||[]).find(p=>p[1].includes('HYay-nZbYAA5b5Q'));if(p)p[0]='미래시 3일 일정표';
  D.note=(D.note||'')+' 미래시 일정은 12/1 공개된 「두근두근 데이트」 일정표 기준이고, 코스어는 엔데 Nene·이츠카 Sithle·티에리아 설화·뉴 먼지·레몬 아이·엠블라 Natsume·이브 댱이·이브 yuri입니다.'})();
+/* ---------- 라스트오리진 굿즈 안내 (공식 공지 11/30·12/1, 루리웹 게시분) ---------- */
+(()=>{addI('A32',['판매 굿즈 · 다키마쿠라 리미티드 에디션','https://i1.ruliweb.com/img/26/11/30/1a22bfdc76b565ce9.webp'],['추가 판매 굿즈 · 베개 쿠션','https://i3.ruliweb.com/img/26/12/01/1a230e72f3417b08.webp'],['추가 판매 굿즈 · 담요','https://i3.ruliweb.com/img/26/12/01/1a230e73cff17b08.webp']);
+ addD('A32',{note:'굿즈: 다키마쿠라 리미티드 에디션(데카르트 보이저 삿갓, 100,000원, 극소량), 베개 쿠션 3종(150,000원), 무릎 담요(50,000원), 망토 담요(95,000원), AGF 2026 포토카드, 티타니아 프로스트 피규어(280,000원, 소량) 등. 카드 결제만 되고, 일부 상품은 19세 이상 신분증 확인 후 살 수 있습니다. 전체 목록은 공식 커뮤니티 ORVVIT에 있습니다(성인 인증 필요).'});
+ const m=B.find(x=>x.id==='A32');if(m){m.more=m.more||[];m.more.push(['굿즈 안내 1 (루리웹 게시)','https://bbs.ruliweb.com/news/board/320108/read/2297881'],['굿즈 안내 2 (루리웹 게시)','https://bbs.ruliweb.com/news/board/320108/read/2297925'])}})();
+/* ---------- 스콘 코스프레 시간표 (12/2 공식 X) ---------- */
+addI('A13',['코스프레 시간표','t:HYgnQmYaYAAXmkQ']);addX('A13',['코스프레 시간표 (12/2)','SCON_Official/status/2127995508568502308']);
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2048,6 +2054,7 @@ addD('A34',{times:['매일 10:30–11:00 부스 스테이지: 라이브 챌린�
  // 소미미디어: 박스판 vol.1 → vol.2 → vol.3 → 박스판
  if(IMG.C08){const o=l=>/vol\.1/.test(l)?1:/vol\.2/.test(l)?2:/vol\.3/.test(l)?3:/박스판/.test(l)?4:0;const L=IMG.C08,H=L.map((p,i)=>({p,i,r:o(p[0])})).filter(x=>x.r>0),slots=H.map(x=>x.i),S2=H.slice().sort((a,b)=>a.r-b.r);slots.forEach((k,j)=>{L[k]=S2[j].p})}})();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let favAuto=new Set(store.get('agf26fava',[]));
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
 const q=encodeURIComponent, byId=Object.fromEntries(B.map(b=>[b.id,b]));
 const short=b=>b.name.split(' (')[0].split(' / ')[0];
@@ -2304,9 +2311,13 @@ document.addEventListener('click',e=>{
  const ts=e.target.closest('[data-slide]');if(ts){const i=CHAP.findIndex(c=>c[0]===ts.dataset.slide);if($('#mapwrap').classList.contains('big'))$('[data-big]').click();closeSheet();if(i>=0)showSlide(i,true);return}
  const g=e.target.closest('[data-goto]');if(g){focusBooth(g.dataset.goto);return}
  if(e.target.closest('[data-close]')){closeSheet();return}
- const s=e.target.closest('[data-fav]');if(!s)return;const id=s.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);store.set('agf26fav',[...fav]);
- document.querySelectorAll(`.chap [data-fav="${id}"]`).forEach(x=>{x.setAttribute('aria-pressed',fav.has(id));x.textContent=fav.has(id)?'★':'☆'});
- if(id.startsWith('s:')||id.startsWith('e:'))drawTL();else{draw();if(sel===id)openBooth(id);else applyMap()}if(typeof drawNow==='function')drawNow()});
+ const s=e.target.closest('[data-fav]');if(!s)return;const id=s.dataset.fav,on=!fav.has(id);on?fav.add(id):fav.delete(id);let bid=null;
+ // 일정을 찜하면 그 부스도 함께 찜한다. 그렇게 자동으로 찜된 부스는 마지막 일정 찜을 풀 때 같이 풀린다
+ if(id.startsWith('e:')){const b=id.split(':')[2];if(byId[b]){if(on){if(!fav.has(b)){fav.add(b);favAuto.add(b);bid=b}}else if(favAuto.has(b)&&![...fav].some(x=>x.startsWith('e:')&&x.split(':')[2]===b)){fav.delete(b);favAuto.delete(b);bid=b}}}
+ else if(!id.startsWith('s:'))favAuto.delete(id);
+ store.set('agf26fav',[...fav]);store.set('agf26fava',[...favAuto]);
+ [id,bid].filter(Boolean).forEach(k=>document.querySelectorAll(`.chap [data-fav="${k}"]`).forEach(x=>{x.setAttribute('aria-pressed',fav.has(k));x.textContent=fav.has(k)?'★':'☆'}));
+ if(id.startsWith('s:')||id.startsWith('e:')){drawTL();if(bid){draw();if(sel===bid)openBooth(bid);else applyMap()}}else{draw();if(sel===id)openBooth(id);else applyMap()}if(typeof drawNow==='function')drawNow()});
 document.querySelector('nav.jump').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)document.getElementById(b.dataset.go).scrollIntoView()});
 
 // 가로 줄을 붙잡고 끌기 (마우스). 터치는 원래 밀어서 넘어간다.
@@ -2475,6 +2486,10 @@ const EV=(()=>{const ev=[],mx=t=>{const[h,m]=t.split(':');return h*60+ +m},RG=/(
   ['09:30 죠미,10:00 RORO,10:30 강인경,11:00 강인경·죠미·RORO,11:30 죠미,12:30 강인경,13:00 죠미,13:30 RORO,14:00 강인경,15:30 RORO,16:00 죠미,16:30 강인경·죠미·RORO,17:00 RORO,17:30 강인경',[1,2]]].forEach(([l,ds])=>l.split(',').forEach(v=>{const[t,w]=v.split(' ');C('A35',ds,t,p30(t),'아우터플레인 코스어 포토존 ('+w+')',1)}));
  C('A35',[0],'14:30','15:30','아우터플레인 코스어 체키타임 (죠미·RORO)');C('A35',[1,2],'14:30','15:30','아우터플레인 코스어 체키타임 (강인경·죠미·RORO)');
  [['11:00','11:30'],['13:00','13:30'],['14:00','15:30'],['16:30','17:30']].forEach(x=>C('A32',[0,1],x[0],x[1],'코스어 타임 (미호 달샤샤 · 레오나 갸니)',1));
+ {const G=['이오몽·미냥이데려오깨·앵보','부쿠키·세노·마젯','제갈금자·하로하·모구구','루시·아홀로 루파'];
+  ['10:30 0,11:00 1,11:30 2,13:30 3,15:30 0,16:00 1,16:30 2,17:00 3','10:30 1,11:00 2,11:30 3,13:30 0,14:30 1,16:30 2,17:00 03','10:30 2,11:00 3,11:30 0,12:00 1'].forEach((l,d)=>l.split(',').forEach(v=>{const[t,g]=v.split(' ');C('A13',[d],t,p30(t),'코스프레 모델 ('+[...g].map(i=>G[+i]).join(' / ')+')',1)}));
+  C('A13',[2],'16:30','17:30','코스프레 모델 전원 등장 (11명)',1);
+  EV.forEach(e=>{if(e.id==='A13'&&e.t==='코스프레 포토타임')e.t='코스프레 단체 포토타임 (부스 무대)'})}
  TBA('A12',ALL,'무대 프로그램: 오디오 쇼 · 글루톡 타임 · 도전! 쁘든벨 · 덕후찌개 피날레 공연');TBA('A12',[1],'개발진과의 만남');TBA('A12',ALL,'참전 코스어 6명 무대 (시간표는 공식 네이버 라운지)',1);
  TBA('A10',ALL,'출전 코스어 8명',1);TBA('D08',ALL,'미스맥심 코스어 4명 (3일 내내)',1);TBA('C10',ALL,'코스프레 투 샷 이벤트',1);
  C('B07',[2],'14:00','14:30','코스프레 모델 포토타임 (하루·토미아·NYAO)');C('B07',[2],'14:30','15:00','코스프레 모델 매거진 배포');
@@ -2534,7 +2549,7 @@ function drawEv(){const e=evCur;let o=$('#evp');if(!e){if(o)o.hidden=true;return
  o.dataset.f=e.fid;
  o.innerHTML=`<div class="evbox" role="dialog" aria-modal="true" aria-label="${esc(e.t)}"><div class="evhead"><div class="evt"><b>${esc(e.t)}</b><span>${STAGE[e.d][0]} ${e.tba?'시각 미공개':hh(e.s)+'–'+hh(e.e)} · ${b?esc(e.id+' '+short(b)):(e.k==='R'?'RED STAGE · 예매 필수':'BLUE STAGE · 자유 관람')}${e.sub?' · '+esc(e.sub):''}</span></div><button class="xbtn" data-evx aria-label="닫기">✕</button></div><div class="evbody">`
   +(im.length?`<div class="gal" data-gal="@ev">${(IMG['@ev']=im).map((p,i)=>`<a href="${p[2]?p[1]:iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}">${gimg(p)}<span><b>${esc(p[0])}</b></span></a>`).join('')}</div><p class="note">이미지를 누르면 크게 볼 수 있습니다.</p>`:'<p class="note">이 일정에 연결된 공식 이미지는 아직 없습니다.</p>')
-  +`</div><div class="evfoot"><button class="tg" data-evloc>${b?'지도에서 부스 위치 보기':'지도에서 무대 위치 보기'}</button>${b?`<button class="star bf" aria-pressed="${fav.has(e.id)}" aria-label="부스 찜" data-fav="${e.id}">${fav.has(e.id)?'★':'☆'}</button>`:''}<button class="star ef" aria-pressed="${fav.has(e.fid)}" aria-label="이 일정 찜" data-fav="${e.fid}">${fav.has(e.fid)?'★':'☆'}</button></div></div>`;
+  +`</div><div class="evfoot"><button class="tg" data-evloc>${b?'지도에서 부스 위치 보기':'지도에서 무대 위치 보기'}</button><button class="star" aria-pressed="${fav.has(e.fid)}" aria-label="${b?'찜하기 (부스도 함께 찜)':'찜하기'}" data-fav="${e.fid}">${fav.has(e.fid)?'★':'☆'}</button></div></div>`;
  o.hidden=false;if(same&&keep){const g=o.querySelector('.gal');if(g)g.scrollLeft=keep}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evCur&&!($('#lb')&&!$('#lb').hidden)){evCur=null;drawEv()}});
 let nowT=-1,nowK='A',nowF=false,nowQ='';
@@ -2542,8 +2557,9 @@ const NHS=[-1,540,600,660,720,780,840,900,960,1020];
 function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
  const fid=e=>e.fid||(e.fid='e:'+e.d+':'+(e.id||e.k)+':'+e.s+':'+[...e.t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36));
  const isF=e=>fav.has(fid(e));
+ const EVB=new Set([...fav].filter(x=>x.startsWith('e:')).map(x=>x.split(':')[2]));
  const QT=nowQ.split(/\s+/).filter(Boolean),ALIAS={A10:'트릭컬 리바이브',A12:'브더2 브더',A32:'라오',A17:'nikke',A35:'outerplane',A16:'프로밀리아',A04:'명방 스텔라소라',A05:'소전 소녀전선2'},hay=e=>e.hay||(e.hay=((e.id?e.id+' '+byId[e.id].name+' '+(byId[e.id].desc||'')+' '+(ALIAS[e.id]||''):e.w||'')+' '+e.t+' '+(e.sub||'')+' '+(e.b||'')+(e.id==='A11'?' 카오스 제로 나이트메어':'')+(e.k==='R'?' red 레드':e.k==='B'?' blue 블루':'')).toLowerCase());
- const L=EV.filter(e=>e.d===day&&e.t!=='점심'&&(nowK==='A'||(nowK==='C'?e.c:e.k===nowK))&&(!nowF||isF(e)||(e.id&&fav.has(e.id)))&&(!QT.length||QT.every(t=>hay(e).includes(t))));
+ const L=EV.filter(e=>e.d===day&&e.t!=='점심'&&(nowK==='A'||(nowK==='C'?e.c:e.k===nowK))&&(!nowF||isF(e)||(e.id&&fav.has(e.id)&&!EVB.has(e.id)))&&(!QT.length||QT.every(t=>hay(e).includes(t))));
  const A=nowT<0,H=nowT,allday=L.filter(e=>e.e-e.s>=180&&(A||(e.s<H+60&&e.e>H))),N=L.filter(e=>e.e-e.s<180);
  const on=A?[]:N.filter(e=>e.s<H&&e.e>H),next=N.filter(e=>A||(e.s>=H&&e.s<H+60));
  const tag=e=>e.k==='R'?'<i class="stg r">RED</i> ':e.k==='B'?'<i class="stg b">BLUE</i> ':'';
@@ -2577,7 +2593,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b94';
+const BUILD='b95';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
