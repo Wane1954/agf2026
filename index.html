@@ -980,6 +980,10 @@ main>section>.hint{margin-top:-4px}
 details.ofd summary span{font-weight:600;color:var(--muted);font-size:13px;margin-left:4px}
 #ofgal h3{margin:14px 0 8px;font-size:15px} #ofgal h3 small{font-weight:600;color:var(--muted);font-size:13px;margin-left:4px}
 #ofgal .gal{margin-bottom:4px}
+
+/* ===== v109: 공식 영상을 재생기로 바로 표시 ===== */
+.vid.play a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vid.play.sh{flex:0 0 min(250px,72%)}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -2383,7 +2387,10 @@ addI('A13',['코스프레 시간표','t:HYgnQmYaYAAXmkQ']);addX('A13',['코스�
  mv('B02','마도카 JS',/^마도카 JS 상품·가격/);mv('B02','초 가구야 공주',/^초 가구야 공주 상품·가격/);
 })();
 /* ---------- 12/3 검수: 서로 어긋나거나 낡은 설명 문구 ---------- */
-(()=>{/* A12: 네오위즈 홈페이지 판 타운맵은 X 판과 같은 그림이라 뺀다 */
+(()=>{/* A15: 영상에서 잡은 장면은 모두 빼고 영상 자체를 띄운다 (12/3 사용자 지적) */
+ if(IMG.A15)for(let i=IMG.A15.length-1;i>=0;i--)if(/\(영상 장면\)$/.test(IMG.A15[i][0]))IMG.A15.splice(i,1);
+ if(DETAIL.A15&&DETAIL.A15.note)DETAIL.A15.note=DETAIL.A15.note.replace(/오즈와 메이크 드라마 : MAD는 안내가 영상으로만 올라와 있어,.*?싣지 않았습니다\)\./,'오즈와 메이크 드라마 : MAD는 안내가 영상으로만 올라와 있어 위에 영상을 그대로 실었습니다. 두 게임의 증정 조건은 그 영상에 나온 내용입니다.');
+ /* A12: 네오위즈 홈페이지 판 타운맵은 X 판과 같은 그림이라 뺀다 */
  if(IMG.A12)for(let i=IMG.A12.length-1;i>=0;i--)if(/cdn\.neowiz\.com\/.*--2-2-AGF-2026/.test(IMG.A12[i][1]))IMG.A12.splice(i,1);
  const D=DETAIL.A16;if(D&&D.note)D.note=D.note.replace('무대 구성은 사흘 동일하지만 정확한 시각표는 확인하지 못했습니다. ','');
  const a=B.find(x=>x.id==='A04');if(a)a.desc='스텔라 소라·명일방주·작혼 세 구역으로 나뉜 부스. 공용 무대, 미니게임과 스탬프 미션, 럭키 드로우, 굿즈 판매.';
@@ -2539,7 +2546,9 @@ function gains(id){if(DETAIL[id])return '';return FREE.filter(f=>f[0]===id).map(
 function links(b){const s='AGF2026 '+short(b);
  return `<div class="lbtn">${b.url?`<a class="main" href="${esc(b.url)}" target="_blank" rel="noopener">공식</a>`:''}${b.more.map(m=>`<a href="${esc(m[1])}" target="_blank" rel="noopener">${esc(m[0])}</a>`).join('')}
  <a href="https://x.com/search?q=${q(s)}&f=live" target="_blank" rel="noopener">X 검색</a><a href="https://www.youtube.com/results?search_query=${q(s)}" target="_blank" rel="noopener">유튜브</a><a href="https://search.naver.com/search.naver?query=${q(s)}" target="_blank" rel="noopener">네이버</a></div>`}
-function vids(id){const L=VID[id];if(!L)return '';return `<div class="vidw"><h4>공식 영상 <small>누르면 재생</small></h4><div class="vids">${L.map(v=>`<a class="vid${v[2]==='s'?' sh':''}" href="https://www.youtube.com/${v[2]==='s'?'shorts/':'watch?v='}${v[1]}" target="_blank" rel="noopener" data-yt="${v[1]}"><img loading="lazy" src="https://i.ytimg.com/vi/${v[1]}/${v[2]==='s'?'oar2':'hqdefault'}.jpg" alt=""><i aria-hidden="true"></i><span>${esc(v[0])}</span></a>`).join('')}</div></div>`}
+const VEMB=/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname);
+function vids(id){const L=VID[id];if(!L)return '';const yu=v=>`https://www.youtube.com/${v[2]==='s'?'shorts/':'watch?v='}${v[1]}`;
+ return `<div class="vidw"><h4>공식 영상${VEMB?'':' <small>누르면 유튜브로 이동</small>'}</h4><div class="vids">${L.map(v=>VEMB?`<div class="vid play${v[2]==='s'?' sh':''}"><iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/${v[1]}?rel=0&playsinline=1" title="${esc(v[0])}" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a href="${yu(v)}" target="_blank" rel="noopener">${esc(v[0])} ↗</a></div>`:`<a class="vid${v[2]==='s'?' sh':''}" href="${yu(v)}" target="_blank" rel="noopener"><img loading="lazy" src="https://i.ytimg.com/vi/${v[1]}/${v[2]==='s'?'oar2':'hqdefault'}.jpg" alt=""><i aria-hidden="true"></i><span>${esc(v[0])}</span></a>`).join('')}</div></div>`}
 function openBooth(id){const b=byId[id];if(!b)return;sel=id;applyMap();
  sheet.style.setProperty('--cc',MC[b.cat]);
  sheet.innerHTML=`<div class="shead"><span class="code" style="${cstyle(b.cat)}">${b.code}</span>${b.hall?`<span class="hallb" style="--hc:var(--h${b.hall})">${b.hall}홀</span>`:''}<span class="sp"></span>
@@ -2681,7 +2690,6 @@ function draw(){const k=$('#q').value.trim().toLowerCase(),c=$('#fCat').value,f=
 $('#fFav').addEventListener('click',e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');draw()});
 
 document.addEventListener('click',e=>{
- const yv=e.target.closest('.vid[data-yt]');if(yv&&/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)){e.preventDefault();const d=document.createElement('div');d.className='vid play'+(yv.classList.contains('sh')?' sh':'');d.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${yv.dataset.yt}?autoplay=1&rel=0&playsinline=1" title="${esc(yv.textContent.trim())}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a href="${yv.href}" target="_blank" rel="noopener">유튜브에서 열기 ↗</a>`;yv.replaceWith(d);return}
  const ts=e.target.closest('[data-slide]');if(ts){const i=CHAP.findIndex(c=>c[0]===ts.dataset.slide);if($('#mapwrap').classList.contains('big'))$('[data-big]').click();closeSheet();if(i>=0)showSlide(i,true);return}
  const g=e.target.closest('[data-goto]');if(g){focusBooth(g.dataset.goto);return}
  if(e.target.closest('[data-close]')){closeSheet();return}
@@ -2973,7 +2981,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b108';
+const BUILD='b109';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
