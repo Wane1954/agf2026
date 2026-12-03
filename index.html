@@ -957,6 +957,24 @@ main>section>.hint{margin-top:-4px}
   .ntime select{padding:0 8px}
   .nowbar #nowq{flex:1 1 100%}
 }
+
+/* ===== v105: 부스 정보의 공식 영상 ===== */
+.vidw{margin:10px 0 4px}
+.vidw h4{margin:0 0 6px} .vidw h4 small{font-weight:500;color:var(--muted);font-size:12.5px;margin-left:4px}
+.vids{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.vid{position:relative;flex:0 0 min(250px,72%);aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0c101c;display:block;color:#fff;text-decoration:none}
+.vid.sh{flex:0 0 132px;aspect-ratio:9/16}
+.vid img{width:100%;height:100%;object-fit:cover;display:block;opacity:.86}
+.vid i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:rgba(12,16,28,.72)}
+.vid i::after{content:"";position:absolute;left:18px;top:13px;border-style:solid;border-width:10px 0 10px 16px;border-color:transparent transparent transparent #fff}
+.vid span{position:absolute;left:0;right:0;bottom:0;padding:18px 9px 8px;font-size:12.5px;font-weight:600;line-height:1.3;background:linear-gradient(transparent,rgba(12,16,28,.88))}
+.vid:hover img{opacity:1} .vid:focus-visible{outline:3px solid #1560cf;outline-offset:2px}
+.vids{align-items:flex-start}
+.vid.play{flex:0 0 min(420px,92%);background:#000;aspect-ratio:auto}
+.vid.play.sh{flex:0 0 min(270px,78%);aspect-ratio:auto}
+.vid.play iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.vid.play.sh iframe{aspect-ratio:9/16}
+.vid.play a{display:block;padding:8px 9px;font-size:12.5px;font-weight:600;color:#fff;text-align:center;text-decoration:none}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1611,6 +1629,8 @@ const dayblock=d=>d.days?`<div class="daycols">${d.days.map(x=>`<div><b>${esc(x[
 const addD=(id,o)=>{const d=DETAIL[id]||(DETAIL[id]={});for(const k in o){if(Array.isArray(o[k])&&Array.isArray(d[k]))d[k].push(...o[k]);else if(k==='note'&&d.note)d.note+=' '+o.note;else d[k]=o[k]}};
 const addX=(id,...p)=>{(XP[id]||(XP[id]=[])).push(...p)};
 const addI=(id,...p)=>{(IMG[id]||(IMG[id]=[])).push(...p)};
+/* 공식 영상: [이름, 유튜브 ID, 's'(쇼츠·세로)] — 누르면 그 자리에서 재생(깃허브 페이지), 그 밖의 환경에서는 유튜브로 연결 */
+const VID={};const addV=(id,...p)=>{(VID[id]||(VID[id]=[])).push(...p)};
 addD('A06',{zones:['‘딱 9초’ 스톱워치 게임','역대 주년 일러스트 전시','포스트잇 방명록'],gifts:[['FGO 부스 방문','스페셜 경품'],['Aniplex 부스(B09)에서 촬영 체험','스페셜 경품 (FGO × Aniplex 연계)']],note:'부스 구성은 팬 캘린더 사이트 정리 기준, 연계 이벤트는 공식 X 기준입니다. 12/5 13:00 레드 스테이지.'});
 addX('A06',['Aniplex 연계 경품','FateGO_KR/status/2127668989413445960']);addI('A06',['연계 이벤트 1','t:HYb9461boAAuRRf'],['연계 이벤트 2','t:HYb9461a8AEyyEF']);
 addD('B09',{gifts:[['Aniplex 부스 촬영 체험','FGO 9주년 연계 스페셜 경품']],note:'귀멸의 칼날, 마법사의 밤, 마도카, 봇치 더 록! 체험형 명소 4곳.'});addX('B09',['FGO 연계 이벤트','FateGO_KR/status/2127668989413445960']);
@@ -2233,6 +2253,22 @@ addI('A13',['코스프레 시간표','t:HYgnQmYaYAAXmkQ']);addX('A13',['코스�
  /* A22: 같은 게임 이미지가 붙어 나오게 */
  if(IMG.A22){const o=['Animaloid','Myastere: Ruins','Myastere Steam','SPIDER HOTEL','MADE IN JAPAN'],r=l=>{const i=o.findIndex(k=>l.includes(k));return i<0?9:i};IMG.A22=IMG.A22.map((p,i)=>({p,i})).sort((a,b)=>r(a.p[0])-r(b.p[0])||a.i-b.i).map(x=>x.p)}
 })();
+/* ---------- 위메이드커넥트 (A15) 전면 정리: 로스트 소드 공식 안내 이미지 · 오즈/메이크 드라마 공식 영상 장면 (12/3) ---------- */
+(()=>{const D=DETAIL.A15;if(!D)return;
+ addV('A15',['로스트 소드 · AGF 2026 행사 안내','isNdlOKq5SE','s'],['오즈 · AGF 2026 행사 안내','5JH4cIMvhZA','s'],['메이크 드라마 : MAD · AGF 2026 행사 안내','N6bp0UaD4Tc','s']);
+ const G='https://imgproxy.shelter.id/sig/w:1200/Z3M6Ly9zaGVsdGVyLW1lZGlhL3Uvbk9rbkhQbXNxY1dKa2NVbFZ2dkUzV3A1Wjg1Mi9pbWFnZXMvMTc5NTA2ODE0ODc1NF9jMzE5ZDUwZS0wZmZhLTQ5YTUtODA5Mi1jZjhjMGJkNWIxYzgucG5n',c=(l,a,b)=>['로스트 소드 · '+l,G,[a,b,9.25]],Y=(v,f)=>'https://i.ytimg.com/vi/'+v+'/oar'+f+'.jpg';
+ IMG.A15=[...(IMG.A15||[]),c('행사 안내 표지·일정',0,.2),c('부스 위치 (3홀 A15)',.357,.455),c('2주년 사전예약 감사 쿠폰',.46,.575),c('굿즈 증정 이벤트',.575,.68),c('판매 굿즈 01–06',.683,.814),c('판매 굿즈 07–12',.814,.915),c('구매 금액별 증정',.915,.975),
+  ['로스트 소드 · 응원·후기 이벤트','t:HYb1Sm3asAArZqg'],
+  ['오즈 · 미러그램 포토부스 (영상 장면)',Y('5JH4cIMvhZA',1)],['오즈 · 굿즈 증정 이벤트 (영상 장면)',Y('5JH4cIMvhZA',2)],
+  ['메이크 드라마 · AGF 2026 안내 (영상 장면)',Y('N6bp0UaD4Tc',1)],['메이크 드라마 · 0.5주년 감사 쿠폰 (영상 장면)',Y('N6bp0UaD4Tc',2)],['메이크 드라마 · 굿즈 증정 이벤트 (영상 장면)',Y('N6bp0UaD4Tc',3)]];
+ IMG.A15.keep=true;
+ D.zones=['로스트 소드 · 공식 굿즈샵 「로소샵」과 증정 이벤트','오즈 · 미러그램 포토부스 (국내 첫 공개)','메이크 드라마 : MAD · 성인 전용 「비밀의 방」'];
+ D.gifts=[['로스트 소드 · 설문조사 참여 인증','미니 아크릴 키링'],['로스트 소드 · 메이크 드라마 또는 오즈 부스 참여 인증','2주년 기념 L홀더'],['로스트 소드 · 2주년 사전예약 참여 인증','감사 쿠폰 (행사 전용)'],['로스트 소드 · 20,000원 이상 구매','일러스트 쇼핑백'],['로스트 소드 · 50,000원 이상 구매','특별 선물'],
+  ['오즈 · 네이버 라운지 + SNS 팔로우 + 설문조사 완료','캔뱃지'],['메이크 드라마 · 설문조사 완료','A6 사이즈 스티커'],['메이크 드라마 · 로스트 소드 또는 오즈 부스 참여 인증','뱃지']];
+ D.buy=['로스트 소드: 멀티 클리너 5,000원 · 홀로그램 캔뱃지 6,000원 · 엽서북 25,000원','로스트 소드: 아크릴 스탠드 18,000원 · 흔들 아크릴 스탠드 22,000원 · 만년 달력 33,000원','로스트 소드: 포토 머그컵 15,000원 · 무릎 담요 39,000원 · 마우스 장패드 35,000원','로스트 소드: 여권 케이스 28,000원 (하루 10개 한정)','로스트 소드: 입체형 마우스패드 소형 28,000원 · 대형 86,000원 (대형은 하루 10개 한정)'];
+ D.note='세 게임이 한 부스에서 각자 이벤트를 엽니다. 무대나 코스프레 시간표는 세 게임 모두 공식 안내에 없습니다. 로스트 소드는 공식 행사 안내(11/19) 이미지 기준이고, 굿즈와 이벤트 경품은 소진되면 일찍 끝날 수 있습니다. 오즈와 메이크 드라마 : MAD는 안내가 영상으로만 올라와 있어, 위 내용은 공식 영상의 장면에서 읽은 것입니다. 전체 내용은 위의 공식 영상에서 확인하세요. 메이크 드라마는 0.5주년 기념 감사 쿠폰도 예고했고(받는 조건은 확인하지 못함), 굿즈 판매는 안내에 없습니다. 로스트 소드는 12/8까지 공식 커뮤니티에 응원 댓글이나 방문 후기를 남기면 보상을 줍니다(후기는 추첨 5명에게 에바 LED 무드등).';
+ const b=B.find(x=>x.id==='A15');if(b){b.more=(b.more||[]).filter(m=>!/안내 영상$/.test(m[0]));b.more.splice(1,0,['로스트 소드 행사 안내 (미밐 게시본 · 긴 이미지 출처)','https://memic.at/articles/854843'],['메이크 드라마 AGF 행사 안내 (아카라이브 공식 글)','https://arca.live/b/makedrama/189630823']);if(!b.tags.includes('경품'))b.tags.push('경품')}
+})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2383,11 +2419,12 @@ function gains(id){if(DETAIL[id])return '';return FREE.filter(f=>f[0]===id).map(
 function links(b){const s='AGF2026 '+short(b);
  return `<div class="lbtn">${b.url?`<a class="main" href="${esc(b.url)}" target="_blank" rel="noopener">공식</a>`:''}${b.more.map(m=>`<a href="${esc(m[1])}" target="_blank" rel="noopener">${esc(m[0])}</a>`).join('')}
  <a href="https://x.com/search?q=${q(s)}&f=live" target="_blank" rel="noopener">X 검색</a><a href="https://www.youtube.com/results?search_query=${q(s)}" target="_blank" rel="noopener">유튜브</a><a href="https://search.naver.com/search.naver?query=${q(s)}" target="_blank" rel="noopener">네이버</a></div>`}
+function vids(id){const L=VID[id];if(!L)return '';return `<div class="vidw"><h4>공식 영상 <small>누르면 재생</small></h4><div class="vids">${L.map(v=>`<a class="vid${v[2]==='s'?' sh':''}" href="https://www.youtube.com/${v[2]==='s'?'shorts/':'watch?v='}${v[1]}" target="_blank" rel="noopener" data-yt="${v[1]}"><img loading="lazy" src="https://i.ytimg.com/vi/${v[1]}/${v[2]==='s'?'oar2':'hqdefault'}.jpg" alt=""><i aria-hidden="true"></i><span>${esc(v[0])}</span></a>`).join('')}</div></div>`}
 function openBooth(id){const b=byId[id];if(!b)return;sel=id;applyMap();
  sheet.style.setProperty('--cc',MC[b.cat]);
  sheet.innerHTML=`<div class="shead"><span class="code" style="${cstyle(b.cat)}">${b.code}</span>${b.hall?`<span class="hallb" style="--hc:var(--h${b.hall})">${b.hall}홀</span>`:''}<span class="sp"></span>
   <button class="star" aria-pressed="${fav.has(id)}" aria-label="찜" data-fav="${id}">${fav.has(id)?'★':'☆'}</button><button class="xbtn" data-close aria-label="닫기">✕</button></div>
-  <h3>${esc(b.name)}</h3><div class="btags">${b.tags.map(t=>`<span>${t}</span>`).join('')}</div><div class="simg">${imgs(id)}</div>${gains(id)}<p>${esc(b.desc)}</p>${CHAP.some(c=>c[0]===id)?`<button class="tg toslide" data-slide="${id}">공략 슬라이드로 보기</button>`:''}<div class="sdet">${detail(id,1)}${links(b)}</div>`;
+  <h3>${esc(b.name)}</h3><div class="btags">${b.tags.map(t=>`<span>${t}</span>`).join('')}</div><div class="simg">${imgs(id)}</div>${vids(id)}${gains(id)}<p>${esc(b.desc)}</p>${CHAP.some(c=>c[0]===id)?`<button class="tg toslide" data-slide="${id}">공략 슬라이드로 보기</button>`:''}<div class="sdet">${detail(id,1)}${links(b)}</div>`;
  sheet.hidden=false;const g=svg.querySelector(`[data-id="${id}"]`);
  if(g){const r=g.getBoundingClientRect(),w=$('#mapwrap').getBoundingClientRect();sheet.classList.toggle('left',r.left+r.width/2>w.left+w.width/2)}}
 const ppu=()=>z*BASE*sc.clientWidth/MW;
@@ -2524,6 +2561,7 @@ function draw(){const k=$('#q').value.trim().toLowerCase(),c=$('#fCat').value,f=
 $('#fFav').addEventListener('click',e=>{const b=e.currentTarget;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');draw()});
 
 document.addEventListener('click',e=>{
+ const yv=e.target.closest('.vid[data-yt]');if(yv&&/(^|\.)github\.io$|^localhost$|^127\./.test(location.hostname)){e.preventDefault();const d=document.createElement('div');d.className='vid play'+(yv.classList.contains('sh')?' sh':'');d.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${yv.dataset.yt}?autoplay=1&rel=0&playsinline=1" title="${esc(yv.textContent.trim())}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe><a href="${yv.href}" target="_blank" rel="noopener">유튜브에서 열기 ↗</a>`;yv.replaceWith(d);return}
  const ts=e.target.closest('[data-slide]');if(ts){const i=CHAP.findIndex(c=>c[0]===ts.dataset.slide);if($('#mapwrap').classList.contains('big'))$('[data-big]').click();closeSheet();if(i>=0)showSlide(i,true);return}
  const g=e.target.closest('[data-goto]');if(g){focusBooth(g.dataset.goto);return}
  if(e.target.closest('[data-close]')){closeSheet();return}
@@ -2807,7 +2845,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b104';
+const BUILD='b105';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
