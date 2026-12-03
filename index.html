@@ -984,6 +984,10 @@ details.ofd summary span{font-weight:600;color:var(--muted);font-size:13px;margi
 /* ===== v109: 공식 영상을 재생기로 바로 표시 ===== */
 .vid.play a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vid.play.sh{flex:0 0 min(250px,72%)}
+
+/* ===== v110: 슬라이드의 공식 영상, 휴대폰 재생기 크기 ===== */
+.chap .vidw{margin:12px 0 4px}
+@media (max-width:640px){.vid.play.sh{flex:0 0 min(200px,58%)} .vid.play{flex:0 0 min(320px,88%)} .vid.play a{font-size:12px;padding:7px 8px}}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -2396,6 +2400,20 @@ addI('A13',['코스프레 시간표','t:HYgnQmYaYAAXmkQ']);addX('A13',['코스�
  const a=B.find(x=>x.id==='A04');if(a)a.desc='스텔라 소라·명일방주·작혼 세 구역으로 나뉜 부스. 공용 무대, 미니게임과 스탬프 미션, 럭키 드로우, 굿즈 판매.';
  const c=B.find(x=>x.id==='C13');if(c)c.desc='피규어 쇼핑몰 부스. 아미코 그리팅, 피규어와 굿즈 판매.';
  ['A21','C20','A27'].forEach(id=>{const b=B.find(x=>x.id===id);if(b&&!/12\/3/.test(b.desc))b.desc=b.desc.replace(/공식 참가사 설명에서 출품작을 확인하지 못했습니다\.|공식 참가사 설명은 확인하지 못했습니다\.|공식 설명이 비어 있습니다\./,'공식 참가사 설명이 비어 있고, 12/3에 검색해도 부스 안내를 찾지 못했습니다.')})})();
+/* ---------- 12/3 전체 중복 검사 2차: 모든 주소의 이미지와 잘라 넣은 이미지까지 881장을 부스별로 비교 ---------- */
+(()=>{const is=(p,m)=>p[1]==='t:'+m,rmI=(id,...M)=>{const A=IMG[id];if(!A)return;for(let i=A.length-1;i>=0;i--)if(M.some(m=>is(A[i],m)))A.splice(i,1)},rnI=(id,m,l)=>{const p=(IMG[id]||[]).find(p=>is(p,m));if(p)p[0]=l};
+ /* C08 소미미디어: 박스 vol.1–3 표지는 상자 색만 다른 같은 그림 → 하나만 남김 */
+ rmI('C08','HXoW6r6acAArkfm','HXty0TrbwAAPAVv');rnI('C08','HXkJ4mjbQAACYBI','비스크 돌 박스 vol.1–3 키 아트');
+ /* C03 디앤씨미디어: 위치 안내가 두 번 */
+ rmI('C03','HYW42OybsAA75wD');rnI('C03','HXxNLARaQAA3mIj','부스 위치 안내 · 2홀 입구가 가까움');
+ /* B03 대원씨아이: 내용 없는 표지 3장은 빼고, 이름을 내용에 맞춤 */
+ rmI('B03','HX76SDBbMAAF0i7','HYbNhrSasAAO5AH','HX2RQNfboAAma-t');
+ rnI('B03','HYbNkVtaIAAhZBr','대원씨아이 선행 판매 도서 특전 · 일러스트 엽서');rnI('B03','HYbNn0iacAA7vQe','대원씨아이 부스 위치 안내 (B03)');
+ /* B03 학산: 「부스 안내」로 적혀 있던 3장은 입장 특전(오리지널 티켓) 안내 */
+ rnI('B03','HX4Da9hbkAEn9MG','학산 입장 특전 · 오리지널 티켓 (블루 아카이브 유우카·노아)');rnI('B03','HX4Da9sbIAAux59','학산 입장 특전 · 오리지널 티켓 (블루 아카이브 리오·코유키)');rnI('B03','HX4Da9ebsAAAXXg','학산 입장 특전 · 오리지널 티켓 (니케)');
+ rnI('B03','HX4DBuObAAAMvIK','학산 입장 특전 목록 (오픈런 이벤트)');rnI('B03','HXeZ7SybsAAPikz','학산 금액별 특전 목록 · PVC 카드와 캔뱃지');
+ (()=>{const A=IMG.B03;if(!A)return;const M=['HX4Da9hbkAEn9MG','HX4Da9sbIAAux59','HX4Da9ebsAAAXXg'].map(m=>A.find(p=>is(p,m))).filter(Boolean);M.forEach(p=>A.splice(A.indexOf(p),1));const i=A.findIndex(p=>is(p,'HX4DBuObAAAMvIK'));A.splice(i<0?0:i+1,0,...M)})();
+})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2605,6 +2623,7 @@ $('#chaps').innerHTML=CHAP.map((c,i)=>{const id=c[0],b=byId[id],d=DETAIL[id]||{}
   <button class="star" aria-pressed="${fav.has(id)}" aria-label="찜" data-fav="${id}">${fav.has(id)?'★':'☆'}</button></header>
   ${c[2]?`<p class="tip">${esc(c[2])}</p>`:''}${sum?`<p class="sum">${sum}</p>`:''}
   ${imgs(id)}
+  ${VID[id]?(PORT?fold('공식 영상',vids(id).replace(/<h4>.*?<\/h4>/,''),VID[id].length):vids(id)):''}
   <div class="locrow" data-loc="${id}"></div>
   <div class="cgrid">${d.map?`<div class="cc"><h4>부스 안 약도</h4>${mini(d)}</div>`:''}
   ${col('구성',d.zones&&d.zones.map(z=>`<span class="tp">${esc(z)}</span>`).join(''))}
@@ -2981,7 +3000,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b109';
+const BUILD='b110';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
