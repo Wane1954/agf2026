@@ -2382,6 +2382,13 @@ addI('A13',['코스프레 시간표','t:HYgnQmYaYAAXmkQ']);addX('A13',['코스�
  rn('A12','크리스마스 타운','크리스마스 타운맵 · 구역 안내');rn('A12','타운 공개 1','키 비주얼 · 3.5주년 크리스마스');rn('A12','타운 공개 2','부스 위치 안내 (1홀 A12)');
  mv('B02','마도카 JS',/^마도카 JS 상품·가격/);mv('B02','초 가구야 공주',/^초 가구야 공주 상품·가격/);
 })();
+/* ---------- 12/3 검수: 서로 어긋나거나 낡은 설명 문구 ---------- */
+(()=>{/* A12: 네오위즈 홈페이지 판 타운맵은 X 판과 같은 그림이라 뺀다 */
+ if(IMG.A12)for(let i=IMG.A12.length-1;i>=0;i--)if(/cdn\.neowiz\.com\/.*--2-2-AGF-2026/.test(IMG.A12[i][1]))IMG.A12.splice(i,1);
+ const D=DETAIL.A16;if(D&&D.note)D.note=D.note.replace('무대 구성은 사흘 동일하지만 정확한 시각표는 확인하지 못했습니다. ','');
+ const a=B.find(x=>x.id==='A04');if(a)a.desc='스텔라 소라·명일방주·작혼 세 구역으로 나뉜 부스. 공용 무대, 미니게임과 스탬프 미션, 럭키 드로우, 굿즈 판매.';
+ const c=B.find(x=>x.id==='C13');if(c)c.desc='피규어 쇼핑몰 부스. 아미코 그리팅, 피규어와 굿즈 판매.';
+ ['A21','C20','A27'].forEach(id=>{const b=B.find(x=>x.id===id);if(b&&!/12\/3/.test(b.desc))b.desc=b.desc.replace(/공식 참가사 설명에서 출품작을 확인하지 못했습니다\.|공식 참가사 설명은 확인하지 못했습니다\.|공식 설명이 비어 있습니다\./,'공식 참가사 설명이 비어 있고, 12/3에 검색해도 부스 안내를 찾지 못했습니다.')})})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2966,7 +2973,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b107';
+const BUILD='b108';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
