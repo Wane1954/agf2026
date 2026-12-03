@@ -943,6 +943,20 @@ main>section>.hint{margin-top:-4px}
 
 /* ===== v92: 시각 미공개 일정 표시 ===== */
 .nrow time .tba{display:block;font-weight:600;font-size:11.5px;line-height:1.25;color:var(--muted)}
+
+/* ===== v101: 일정 찜 / 부스 찜 분리 ===== */
+.nowbar .nfav{white-space:nowrap}
+.nrow.bfav:not(.isfav){box-shadow:inset 3px 0 0 #f2b400}
+.star.bf[aria-pressed=true],.star.ef[aria-pressed=true]{background:#fff6d6;border-color:#f2b400;color:#8a6400}
+.nowbar .nfl{white-space:pre}
+@media (max-width:640px){
+  .nowbar .nfl{display:none}
+  .nowbar>.nfav{flex:1 1 0;min-width:0;justify-content:center;padding-left:5px;padding-right:5px;font-size:13.5px}
+  .nowbar>.tg[data-now]{padding-left:10px;padding-right:10px}
+  .ntime .tstep{width:34px}
+  .ntime select{padding:0 8px}
+  .nowbar #nowq{flex:1 1 100%}
+}
 </style>
 
 <a class="skip" href="#map">본문으로 건너뛰기</a>
@@ -1024,12 +1038,12 @@ main>section>.hint{margin-top:-4px}
 
 <section id="stage" style="--sec:#1560cf">
   <h2 data-en="TIME TABLE">스테이지</h2>
-  <p class="hint">레드는 좌석 예매 필수, 블루는 자유 관람입니다. 일정을 누르면 관련 공식 이미지와 위치가 뜹니다. 일정을 찜하면 그 부스도 함께 찜됩니다. 부스 무대와 코스프레 쇼·포토타임은 시각이 확인된 것만 들어 있습니다.</p>
+  <p class="hint">레드는 좌석 예매 필수, 블루는 자유 관람입니다. 일정을 누르면 관련 공식 이미지와 위치가 뜹니다. 일정 찜과 부스 찜은 따로입니다. 일정은 목록의 ☆로, 부스는 일정을 눌러 뜨는 창에서 찜합니다. 부스 무대와 코스프레 쇼·포토타임은 시각이 확인된 것만 들어 있습니다.</p>
   <div class="daytabs" id="daytabs"></div>
   <div class="nowp panel" id="nowp"><div class="nowbar" id="nowbar">
       <div class="ntime"><button class="tstep" data-ts="-1" aria-label="앞 시간대">‹</button><select id="nowsel" aria-label="볼 시간대"></select><button class="tstep" data-ts="1" aria-label="다음 시간대">›</button></div>
       <button class="tg" data-now="-1">지금</button>
-      <button class="tg nfav" data-nf aria-pressed="false">★ 찜만</button>
+      <button class="tg nfav" data-nf="e" aria-pressed="false" aria-label="찜한 일정만 보기" title="찜한 일정만 보기">★ 일정<span class="nfl"> 찜</span></button><button class="tg nfav" data-nf="b" aria-pressed="false" aria-label="찜한 부스의 일정만 보기" title="찜한 부스의 일정만 보기">★ 부스<span class="nfl"> 찜</span></button>
       <input type="search" id="nowq" placeholder="부스 이름·일정 검색" aria-label="부스 이름이나 일정으로 검색" list="nowql" autocomplete="off" enterkeyhint="search"><datalist id="nowql"></datalist>
       <div class="tagbar nstage" id="nowchips"></div></div>
     <div id="nowlist"></div></div>
@@ -2131,6 +2145,10 @@ addI('A13',['코스프레 시간표','t:HYgnQmYaYAAXmkQ']);addX('A13',['코스�
  addI('C25',['DORO 트럼프 카드 · C25판과 A17판 비교','t:HYhhgdeaIAAfDnr'],['DORO 트럼프 카드 · C25판','t:HYhhgdfb0AAU9bC']);addD('C25',{note:T});
  addI('A17',['DORO 트럼프 카드 · C25판과 A17판 비교','t:HYhhgdeaIAAfDnr'],['DORO 트럼프 카드 · A17판','t:HYhhgddagAAAFek']);addD('A17',{note:T});addX('A17',['DORO 트럼프 카드 A17판·C25판 (12/2)','GNFTOYZ/status/2128058264537764299']);
 })();
+/* ---------- 브라운더스트2 (A12): 공식 홈페이지 공지 (11/26 코스플레이어 소개의 무대 참고사항) ---------- */
+(()=>{const b=B.find(x=>x.id==='A12');if(b){b.more=b.more||[];b.more.unshift(['네이버 라운지 AGF 공지 (무대 시간표)','https://game.naver.com/lounge/BrownDust2/board/detail/8507796'],['공식 홈페이지 · 코스플레이어 소개·무대 참고사항','https://www.browndust2.com/ko-kr/news/view?id=01M8B73GHA6CXFVZNXYJE3KEHR'],['공식 홈페이지 · 크리스마스 타운 살펴보기','https://www.browndust2.com/ko-kr/news/view?id=01M891GJ44Z22CWW81JP8FTTAB'])}
+ addD('A12',{note:'무대 참고사항(공식 홈페이지 11/26): 스마트폰이 아닌 기기로 촬영하면 퇴장 조치될 수 있고, 카메라·삼각대·모노포드처럼 거치할 수 있는 물품은 금지입니다. 무대 앞이 혼잡하면 업적 레벨 45 이상을 기준으로 확인하거나 통제할 수 있습니다. 무대·코스프레 포토타임 시각과 굿즈·구매 특전은 네이버 라운지 글에만 있어 이 페이지에는 옮기지 못했습니다.'});
+})();
 // 세로로 긴 이미지는 내용이 이어지는 단위로 나눈다 (경계는 이미지의 여백 위치)
 (()=>{const T={
  HYW_J5IbAAMxnoR:[3.001,[[0,.36,'키 비주얼'],[.36,.715,'웰컴 굿즈'],[.715,1,'이벤트 안내']]],
@@ -2167,8 +2185,9 @@ addI('A13',['코스프레 시간표','t:HYgnQmYaYAAXmkQ']);addX('A13',['코스�
  // 소미미디어: 박스판 vol.1 → vol.2 → vol.3 → 박스판
  if(IMG.C08){const o=l=>/vol\.1/.test(l)?1:/vol\.2/.test(l)?2:/vol\.3/.test(l)?3:/박스판/.test(l)?4:0;const L=IMG.C08,H=L.map((p,i)=>({p,i,r:o(p[0])})).filter(x=>x.r>0),slots=H.map(x=>x.i),S2=H.slice().sort((a,b)=>a.r-b.r);slots.forEach((k,j)=>{L[k]=S2[j].p})}})();
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let favAuto=new Set(store.get('agf26fava',[]));
 let fav=new Set(store.get('agf26fav',[])), done=new Set(store.get('agf26chk',[]));
+/* b101: 일정 찜과 부스 찜을 다시 나눔. b95–b100에서 일정 찜 때문에 자동으로 찜됐던 부스는 여기서 한 번 푼다 */
+(()=>{const a=store.get('agf26fava',[]);if(a&&a.length){a.forEach(b=>fav.delete(b));store.set('agf26fav',[...fav]);store.set('agf26fava',[])}})();
 const q=encodeURIComponent, byId=Object.fromEntries(B.map(b=>[b.id,b]));
 const short=b=>b.name.split(' (')[0].split(' / ')[0];
 const cstyle=c=>`--cc:${MC[c]};--ci:${c==='B'?'#2b1d00':'#fff'}`;
@@ -2424,11 +2443,9 @@ document.addEventListener('click',e=>{
  const ts=e.target.closest('[data-slide]');if(ts){const i=CHAP.findIndex(c=>c[0]===ts.dataset.slide);if($('#mapwrap').classList.contains('big'))$('[data-big]').click();closeSheet();if(i>=0)showSlide(i,true);return}
  const g=e.target.closest('[data-goto]');if(g){focusBooth(g.dataset.goto);return}
  if(e.target.closest('[data-close]')){closeSheet();return}
- const s=e.target.closest('[data-fav]');if(!s)return;const id=s.dataset.fav,on=!fav.has(id);on?fav.add(id):fav.delete(id);let bid=null;
- // 일정을 찜하면 그 부스도 함께 찜한다. 그렇게 자동으로 찜된 부스는 마지막 일정 찜을 풀 때 같이 풀린다
- if(id.startsWith('e:')){const b=id.split(':')[2];if(byId[b]){if(on){if(!fav.has(b)){fav.add(b);favAuto.add(b);bid=b}}else if(favAuto.has(b)&&![...fav].some(x=>x.startsWith('e:')&&x.split(':')[2]===b)){fav.delete(b);favAuto.delete(b);bid=b}}}
- else if(!id.startsWith('s:'))favAuto.delete(id);
- store.set('agf26fav',[...fav]);store.set('agf26fava',[...favAuto]);
+ const s=e.target.closest('[data-fav]');if(!s)return;const id=s.dataset.fav,on=!fav.has(id);on?fav.add(id):fav.delete(id);const bid=null;
+ // 일정 찜(e:…)·무대 찜(s:…)·부스 찜(부스 번호)은 서로 영향을 주지 않는다
+ store.set('agf26fav',[...fav]);
  [id,bid].filter(Boolean).forEach(k=>document.querySelectorAll(`.chap [data-fav="${k}"]`).forEach(x=>{x.setAttribute('aria-pressed',fav.has(k));x.textContent=fav.has(k)?'★':'☆'}));
  if(id.startsWith('s:')||id.startsWith('e:')){drawTL();if(bid){draw();if(sel===bid)openBooth(bid);else applyMap()}}else{draw();if(sel===id)openBooth(id);else applyMap()}if(typeof drawNow==='function')drawNow()});
 document.querySelector('nav.jump').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)document.getElementById(b.dataset.go).scrollIntoView()});
@@ -2662,31 +2679,30 @@ function drawEv(){const e=evCur;let o=$('#evp');if(!e){if(o)o.hidden=true;return
  o.dataset.f=e.fid;
  o.innerHTML=`<div class="evbox" role="dialog" aria-modal="true" aria-label="${esc(e.t)}"><div class="evhead"><div class="evt"><b>${esc(e.t)}</b><span>${STAGE[e.d][0]} ${e.tba?'시각 미공개':hh(e.s)+'–'+hh(e.e)} · ${b?esc(e.id+' '+short(b)):(e.k==='R'?'RED STAGE · 예매 필수':'BLUE STAGE · 자유 관람')}${e.sub?' · '+esc(e.sub):''}</span></div><button class="xbtn" data-evx aria-label="닫기">✕</button></div><div class="evbody">`
   +(im.length?`<div class="gal" data-gal="@ev">${(IMG['@ev']=im).map((p,i)=>`<a href="${p[2]?p[1]:iurl(p[1],'4096x4096')}" target="_blank" rel="noopener" data-i="${i}">${gimg(p)}<span><b>${esc(p[0])}</b></span></a>`).join('')}</div><p class="note">이미지를 누르면 크게 볼 수 있습니다.</p>`:'<p class="note">이 일정에 연결된 공식 이미지는 아직 없습니다.</p>')
-  +`</div><div class="evfoot"><button class="tg" data-evloc>${b?'지도에서 부스 위치 보기':'지도에서 무대 위치 보기'}</button><button class="star" aria-pressed="${fav.has(e.fid)}" aria-label="${b?'찜하기 (부스도 함께 찜)':'찜하기'}" data-fav="${e.fid}">${fav.has(e.fid)?'★':'☆'}</button></div></div>`;
+  +`</div><div class="evfoot"><button class="tg" data-evloc>${b?'지도에서 부스 위치 보기':'지도에서 무대 위치 보기'}</button><button class="star ef" aria-pressed="${fav.has(e.fid)}" aria-label="이 일정 찜" data-fav="${e.fid}">${fav.has(e.fid)?'★':'☆'}</button>${b?`<button class="star bf" aria-pressed="${fav.has(e.id)}" aria-label="이 부스 찜" data-fav="${e.id}">${fav.has(e.id)?'★':'☆'}</button>`:''}</div></div>`;
  o.hidden=false;if(same&&keep){const g=o.querySelector('.gal');if(g)g.scrollLeft=keep}}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&evCur&&!($('#lb')&&!$('#lb').hidden)){evCur=null;drawEv()}});
-let nowT=-1,nowK='A',nowF=false,nowQ='';
+let nowT=-1,nowK='A',nowF=false,nowFB=false,nowQ='';
 const NHS=[-1,540,600,660,720,780,840,900,960,1020];
 function drawNow(){const hh=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
  const fid=e=>e.fid||(e.fid='e:'+e.d+':'+(e.id||e.k)+':'+e.s+':'+[...e.t].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36));
  const isF=e=>fav.has(fid(e));
- const EVB=new Set([...fav].filter(x=>x.startsWith('e:')).map(x=>x.split(':')[2]));
  const QT=nowQ.split(/\s+/).filter(Boolean),ALIAS={A10:'트릭컬 리바이브',A12:'브더2 브더',A32:'라오',A17:'nikke',A35:'outerplane',A16:'프로밀리아',A04:'명방 스텔라소라',A05:'소전 소녀전선2'},hay=e=>e.hay||(e.hay=((e.id?e.id+' '+byId[e.id].name+' '+(byId[e.id].desc||'')+' '+(ALIAS[e.id]||''):e.w||'')+' '+e.t+' '+(e.sub||'')+' '+(e.b||'')+(e.id==='A11'?' 카오스 제로 나이트메어':'')+(e.k==='R'?' red 레드':e.k==='B'?' blue 블루':'')).toLowerCase());
- const L=EV.filter(e=>e.d===day&&e.t!=='점심'&&(nowK==='A'||(nowK==='C'?e.c:e.k===nowK))&&(!nowF||isF(e)||(e.id&&fav.has(e.id)&&!EVB.has(e.id)))&&(!QT.length||QT.every(t=>hay(e).includes(t))));
+ const L=EV.filter(e=>e.d===day&&e.t!=='점심'&&(nowK==='A'||(nowK==='C'?e.c:e.k===nowK))&&(!(nowF||nowFB)||(nowF&&isF(e))||(nowFB&&e.id&&fav.has(e.id)))&&(!QT.length||QT.every(t=>hay(e).includes(t))));
  const A=nowT<0,H=nowT,allday=L.filter(e=>e.e-e.s>=180&&(A||(e.s<H+60&&e.e>H))),N=L.filter(e=>e.e-e.s<180);
  const on=A?[]:N.filter(e=>e.s<H&&e.e>H),next=N.filter(e=>A||(e.s>=H&&e.s<H+60));
  const tag=e=>e.k==='R'?'<i class="stg r">RED</i> ':e.k==='B'?'<i class="stg b">BLUE</i> ':'';
  NEL=[];
  const bl=e=>{const br=EVBR[e.id],b=e.b||(br&&(br.find(x=>x!=='김연우'&&e.t.includes(x))||(e.c&&EVCB[e.id])));return b?(b==='니벨'?'니벨아레나':b):e.id==='A32'?'라스트오리진':short(byId[e.id])};
- const row=e=>`<div class="nrow k${e.k}${e.c?' kC':''}${isF(e)?' isfav':''}" data-ev="${NEL.push(e)-1}" role="button" tabindex="0" title="관련 이미지·위치 보기"><time>${e.tba?'<small class="tba">시각<br>미공개</small>':hh(e.s)+'<small>–'+hh(e.e)+'</small>'}</time><b>${esc(e.t)}</b><span>${tag(e)}${esc(e.id?e.id+' · '+bl(e):e.sub||'')}</span><button class="star" aria-pressed="${isF(e)}" aria-label="이 일정 찜" data-fav="${fid(e)}">${isF(e)?'★':'☆'}</button></div>`;
+ const row=e=>`<div class="nrow k${e.k}${e.c?' kC':''}${isF(e)?' isfav':''}${e.id&&fav.has(e.id)?' bfav':''}" data-ev="${NEL.push(e)-1}" role="button" tabindex="0" title="관련 이미지·위치 보기"><time>${e.tba?'<small class="tba">시각<br>미공개</small>':hh(e.s)+'<small>–'+hh(e.e)+'</small>'}</time><b>${esc(e.t)}</b><span>${tag(e)}${esc(e.id?e.id+' · '+bl(e):e.sub||'')}</span><button class="star" aria-pressed="${isF(e)}" aria-label="이 일정 찜" data-fav="${fid(e)}">${isF(e)?'★':'☆'}</button></div>`;
  let h='';
  if(on.length)h+=`<details class="ngrp on"${on.length<=6?' open':''}><summary>앞 시간부터 진행 중 <em>${on.length}</em></summary>${on.map(row).join('')}</details>`;
- if(allday.length)h+=`<details class="ngrp all"${allday.length<=8||nowF||nowK==='C'||QT.length?' open':''}><summary>종일 · 시각 미공개 <em>${allday.length}</em></summary>${allday.sort((a,b)=>(a.tba||0)-(b.tba||0)||(a.id<b.id?-1:1)).map(row).join('')}</details>`;
+ if(allday.length)h+=`<details class="ngrp all"${allday.length<=8||nowF||nowFB||nowK==='C'||QT.length?' open':''}><summary>종일 · 시각 미공개 <em>${allday.length}</em></summary>${allday.sort((a,b)=>(a.tba||0)-(b.tba||0)||(a.id<b.id?-1:1)).map(row).join('')}</details>`;
  let hr=-1;next.forEach(e=>{const k=Math.floor(e.s/60);if(k!==hr){if(hr>=0)h+='</div>';hr=k;h+=`<div class="nhr"><h4>${k}시</h4>`}h+=row(e)});if(hr>=0)h+='</div>';
- $('#nowlist').innerHTML=h||(nowF?'<p class="note">찜한 일정이 없습니다. 일정 오른쪽의 ☆ 찜을 누르거나 부스를 찜해 두면 여기 모입니다.</p>':'<p class="note">'+(QT.length?(()=>{const o=STAGE.map((d,i)=>[d[0],EV.filter(e=>e.d===i&&e.t!=='점심'&&QT.every(t=>hay(e).includes(t))).length]).filter(v=>v[1]);return o.length?'이 조건으로는 없습니다. 검색어에 맞는 일정: '+o.map(v=>v[0]+' '+v[1]+'건').join(' · ')+'. 날짜·시간대·필터를 바꿔 보세요.':'검색에 맞는 일정이 없습니다.'})():A?'확인된 일정이 없습니다.':'이 시간대에는 확인된 일정이 없습니다.')+'</p>');
+ $('#nowlist').innerHTML=h||(nowF||nowFB?'<p class="note">'+(nowF&&nowFB?'이 날짜에는 찜한 일정도, 찜한 부스의 일정도 없습니다.':nowF?'이 날짜에 찜한 일정이 없습니다. 일정 오른쪽의 ☆ 찜을 누르면 여기 모입니다.':'이 날짜에 찜한 부스의 일정이 없습니다. 일정을 눌러 뜨는 창이나 지도에서 부스를 찜해 두면 그 부스의 일정이 여기 모입니다.')+'</p>':'<p class="note">'+(QT.length?(()=>{const o=STAGE.map((d,i)=>[d[0],EV.filter(e=>e.d===i&&e.t!=='점심'&&QT.every(t=>hay(e).includes(t))).length]).filter(v=>v[1]);return o.length?'이 조건으로는 없습니다. 검색어에 맞는 일정: '+o.map(v=>v[0]+' '+v[1]+'건').join(' · ')+'. 날짜·시간대·필터를 바꿔 보세요.':'검색에 맞는 일정이 없습니다.'})():A?'확인된 일정이 없습니다.':'이 시간대에는 확인된 일정이 없습니다.')+'</p>');
  $('#nowsel').innerHTML=NHS.map(v=>`<option value="${v}"${v===nowT?' selected':''}>${v<0?'전체':v/60+'시'}</option>`).join('');
  $('#nowchips').innerHTML=[['A','전체'],['R','RED'],['B','BLUE'],['S','부스 무대'],['C','코스프레']].map(c=>`<button class="tg" data-nk="${c[0]}" aria-pressed="${nowK===c[0]}">${c[1]}</button>`).join('');
- $('#nowbar [data-nf]').setAttribute('aria-pressed',nowF);drawSG();if(evCur)drawEv()}
+ $('#nowbar [data-nf="e"]').setAttribute('aria-pressed',nowF);$('#nowbar [data-nf="b"]').setAttribute('aria-pressed',nowFB);drawSG();if(evCur)drawEv()}
 function showStage(k){if(window.setTab)setTab('map',true);closeSheet();const need=k==='R'?(PORT?1.7:1.2):(PORT?2.3:1.7);if(z<need)setZoom(need);$('#map').scrollIntoView();const g=svg.querySelector('.stg-g.st'+k);if(!g)return;
  requestAnimationFrame(()=>{const r=g.getBoundingClientRect(),q=sc.getBoundingClientRect();sc.scrollLeft+=r.left+r.width/2-(q.left+q.width/2);sc.scrollTop+=r.top+r.height/2-(q.top+q.height/2);g.classList.add('hot');setTimeout(()=>g.classList.remove('hot'),3200)})}
 $('#nowlist').addEventListener('click',e=>{if(e.target.closest('a,button'))return;const r=e.target.closest('[data-ev]');if(r){evCur=NEL[+r.dataset.ev];drawEv()}});
@@ -2695,7 +2711,8 @@ $('#nowlist').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&
 window.addEventListener('resize',()=>{if($('#mapwrap').classList.contains('big')){turnFit(true);fitMap()}});
 $('#nowbar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.nk)nowK=b.dataset.nk;
- else if('nf' in b.dataset)nowF=!nowF;
+ else if(b.dataset.nf==='e')nowF=!nowF;
+ else if(b.dataset.nf==='b')nowFB=!nowFB;
  else if(b.dataset.ts){nowT=NHS[Math.min(NHS.length-1,Math.max(0,NHS.indexOf(nowT)+ +b.dataset.ts))]}
  else if(+b.dataset.now<0){const d=new Date(),k=new Date(d.getTime()+(d.getTimezoneOffset()+540)*6e4);nowT=Math.min(1020,Math.max(540,k.getHours()*60));if(k.getFullYear()===2026&&k.getMonth()===11&&k.getDate()>=4&&k.getDate()<=6&&day!==k.getDate()-4){day=k.getDate()-4;pick=null;drawTL()}}
  else return;drawNow()});
@@ -2706,7 +2723,7 @@ $('#daytabs').addEventListener('click',()=>drawNow());
 drawNow();
 
 /* 오래된 캐시로 열렸으면 새 버전으로 다시 연다 */
-const BUILD='b100';
+const BUILD='b101';
 if(location.protocol.startsWith('http'))fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{const m=h.match(/const BUILD='(\w+)'/);if(m&&m[1]!==BUILD&&!location.search.includes('b='+m[1]))location.replace(location.pathname+'?b='+m[1])}).catch(()=>{});
 
 /* ---------- 휴대폰: 하단 탭 + 요약 먼저, 누르면 펼침 ---------- */
